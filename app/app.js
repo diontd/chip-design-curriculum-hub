@@ -783,6 +783,26 @@ function getLevelIcon(slug) {
   return `<svg class="level-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 
+const CARD_STYLES = {
+  1: { grad: "linear-gradient(135deg, #2962FF 0%, #00B0FF 100%)", dark: false },
+  2: { grad: "linear-gradient(135deg, #00C853 0%, #00BFA5 100%)", dark: false },
+  3: { grad: "linear-gradient(135deg, #FF6D00 0%, #FF1744 100%)", dark: false },
+  4: { grad: "linear-gradient(135deg, #651FFF 0%, #D500F9 100%)", dark: false },
+  5: { grad: "linear-gradient(135deg, #00B0FF 0%, #00E676 100%)", dark: true },
+  6: { grad: "linear-gradient(135deg, #FF3D00 0%, #FFAB00 100%)", dark: false },
+  7: { grad: "linear-gradient(135deg, #00E5FF 0%, #651FFF 100%)", dark: false },
+  8: { grad: "linear-gradient(135deg, #D500F9 0%, #304FFE 100%)", dark: false },
+  9: { grad: "linear-gradient(135deg, #F50057 0%, #651FFF 100%)", dark: false },
+  10: { grad: "linear-gradient(135deg, #FFD600 0%, #FF3D00 100%)", dark: true },
+};
+
+let activeHubFilter = "all";
+
+function getCardStyle(slug) {
+  const m = slug.match(/^chip-l(\d+)/i);
+  return CARD_STYLES[m ? Number(m[1]) : 1] || CARD_STYLES[1];
+}
+
 function getLevelBadge(slug) {
   const m = slug.match(/^chip-l(\d+[a-z]?)-/i);
   return m ? `L${m[1].toUpperCase()}` : "LVL";
@@ -797,59 +817,109 @@ function showLevelHub() {
 }
 
 function renderLevelHub(list) {
-  const groups = [
+  const allGroups = [
     {
+      key: "base",
+      tag: "shared",
       title: "Fondasi & Core ASIC (L1–L6)",
-      gridClass: "level-grid level-grid--base",
       items: list.filter((c) => /^chip-l[1-6]-/.test(c.slug)),
     },
     {
+      key: "a",
+      tag: "digital",
       title: "Track A · Microarchitecture & RTL (L7A–L10A)",
-      gridClass: "level-grid",
       items: list.filter((c) => /^chip-l\d+a-/.test(c.slug)),
     },
     {
+      key: "b",
+      tag: "shared",
       title: "Track B · Design Verification & Formal (L7B–L10B)",
-      gridClass: "level-grid",
       items: list.filter((c) => /^chip-l\d+b-/.test(c.slug)),
     },
     {
+      key: "c",
+      tag: "ams",
       title: "Track C · Physical Design & STA (L7C–L10C)",
-      gridClass: "level-grid",
       items: list.filter((c) => /^chip-l\d+c-/.test(c.slug)),
     },
   ].filter((g) => g.items.length > 0);
 
+  const visibleGroups =
+    activeHubFilter === "all" ? allGroups : allGroups.filter((g) => g.key === activeHubFilter);
+
+  const filterBar = `
+    <div class="oled-filter-strip" role="tablist" aria-label="Filter Jalur Piramida">
+      ${[
+        ["all", "All Levels (18)"],
+        ["base", "Fondasi L1–L6"],
+        ["a", "Track A · RTL"],
+        ["b", "Track B · DV"],
+        ["c", "Track C · PD"],
+      ]
+        .map(
+          ([k, label]) =>
+            `<button type="button" class="oled-pill ${activeHubFilter === k ? "is-active" : ""}" data-hub-filter="${k}">${label}</button>`
+        )
+        .join("")}
+    </div>
+  `;
+
   let cardIndex = 0;
-  els.levelHubGroups.innerHTML = groups
-    .map((g, gi) => {
-      const track = ["base", "a", "b", "c"][gi] || "base";
-      return `
-      <div class="pyramid-group track-${track}">
-        <h2 class="pyramid-group-title"><span class="track-dot" aria-hidden="true"></span>${escapeHtml(g.title)}</h2>
-        <div class="${g.gridClass}">
-          ${g.items
-            .map(
-              (item) => `
-            <button type="button" class="level-card" data-slug="${escapeHtml(item.slug)}" style="--i:${cardIndex++}">
-              <div class="level-card-top">
-                <span class="level-icon-wrap">${getLevelIcon(item.slug)}</span>
-                <span class="level-badge">${escapeHtml(getLevelBadge(item.slug))}</span>
+  const groupsHtml = visibleGroups
+    .map(
+      (g) => `
+      <div class="oled-branch-divider">
+        <span class="oled-branch-tag tag-${g.tag}">${escapeHtml(g.title)}</span>
+        <div class="oled-branch-line"></div>
+      </div>
+      <div class="oled-cards-stack">
+        ${g.items
+          .map((item) => {
+            const st = getCardStyle(item.slug);
+            return `
+            <button type="button" class="oled-level-card ${st.dark ? "dark-ink" : ""}" data-slug="${escapeHtml(item.slug)}" style="background:${st.grad};--i:${cardIndex++}">
+              <div class="oled-card-art" aria-hidden="true">${getLevelIcon(item.slug)}</div>
+              <div class="oled-card-body">
+                <div class="oled-meta-row">
+                  <span class="oled-level-pill">${escapeHtml(getLevelBadge(item.slug))}</span>
+                  <span class="oled-time-pill">${item.node_count} modul · ${item.estimated_hours} jam</span>
+                </div>
+                <div class="oled-card-title">${escapeHtml(item.title.replace(/^Chip Design L\d+[A-Z]?:\s*/i, ""))}</div>
               </div>
-              <div class="level-card-title">${escapeHtml(item.title.replace(/^Chip Design L\d+[A-Z]?:\s*/i, ""))}</div>
-              <div class="level-card-foot">
-                <span class="level-meta">${item.node_count} modul · ${item.estimated_hours} jam</span>
-                <span class="level-arrow" aria-hidden="true">→</span>
-              </div>
-            </button>`
-            )
-            .join("")}
-        </div>
-      </div>`;
-    })
+            </button>`;
+          })
+          .join("")}
+      </div>`
+    )
     .join("");
 
-  els.levelHubGroups.querySelectorAll(".level-card").forEach((btn) => {
+  const totalModules = list.reduce((acc, c) => acc + (c.node_count || 0), 0);
+  const totalHours = Math.round(list.reduce((acc, c) => acc + (c.estimated_hours || 0), 0));
+  const bentoHtml = `
+    <div class="oled-bento-row">
+      <div class="oled-bento oled-bento-yellow">
+        <span class="oled-bento-kicker">Total Pyramid</span>
+        <div class="oled-bento-big">${list.length}</div>
+        <div class="oled-bento-sub">Level kurikulum (L1–L6 + 3 Track Puncak)</div>
+      </div>
+      <div class="oled-bento oled-bento-mint">
+        <span class="oled-bento-kicker">Kurikulum Inti</span>
+        <div class="oled-bento-big">${totalModules}</div>
+        <div class="oled-bento-sub">Modul tervalidasi · ~${totalHours} jam belajar</div>
+      </div>
+    </div>
+  `;
+
+  els.levelHubGroups.innerHTML = filterBar + groupsHtml + bentoHtml;
+
+  els.levelHubGroups.querySelectorAll("[data-hub-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeHubFilter = btn.getAttribute("data-hub-filter") || "all";
+      renderLevelHub(list);
+    });
+  });
+
+  els.levelHubGroups.querySelectorAll(".oled-level-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       const slug = btn.getAttribute("data-slug");
       if (!slug) return;

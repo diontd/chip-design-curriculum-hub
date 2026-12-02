@@ -1633,3 +1633,186 @@ input:focus-visible {
   }
   .level-card, .level-icon-wrap, .level-arrow, .level-card::before { transition: none !important; }
 }
+
+/* ===== SiliconPath OLED Anti-Slop Theme Override ===== */
+:root {
+  --bg-canvas: #000000;
+  --bg-surface: #0b0b0d;
+  --bg-elevated: #121216;
+  --border-hairline: #23232a;
+}
+html, body {
+  background-color: #000000 !important;
+}
+.level-hub-view {
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  gap: 16px;
+}
+.level-hub-header {
+  background: #0b0b0d;
+  border: 1.5px solid #23232a;
+  border-radius: 22px;
+  padding: 18px 22px;
+}
+.oled-filter-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+}
+.oled-filter-strip::-webkit-scrollbar { display: none; }
+.oled-pill {
+  border-radius: 999px;
+  padding: 9px 15px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: 1.5px solid #2a2a35;
+  background: #0e0e12;
+  color: #e5e5ee;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+.oled-pill:hover { border-color: #ffffff; color: #ffffff; }
+.oled-pill.is-active {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.22);
+}
+.oled-branch-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 10px;
+}
+.oled-branch-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: #000000;
+  background: #ffffff;
+  white-space: nowrap;
+}
+.oled-branch-tag.tag-digital { background: #00e5ff; }
+.oled-branch-tag.tag-shared { background: #e040fb; }
+.oled-branch-tag.tag-ams { background: #ff6d00; }
+.oled-branch-line { height: 1.5px; flex: 1; background: #23232d; }
+
+.oled-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.oled-level-card {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  border-radius: 22px;
+  padding: 20px 22px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+  animation: card-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.oled-level-card:hover {
+  transform: translateY(-3px) scale(1.006);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+}
+.oled-level-card:active { transform: scale(0.99); }
+.oled-card-art {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.28;
+  pointer-events: none;
+  color: #ffffff;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.oled-card-art svg { width: 84px; height: 84px; stroke-width: 1.6; }
+.oled-level-card:hover .oled-card-art {
+  transform: translateY(-54%) rotate(6deg) scale(1.08);
+  opacity: 0.42;
+}
+.oled-card-body { position: relative; z-index: 2; max-width: 82%; }
+.oled-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.oled-level-pill {
+  background: rgba(0, 0, 0, 0.38);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.oled-time-pill {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.oled-card-title {
+  font-size: 1.28rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+}
+.oled-level-card.dark-ink .oled-card-title { color: #000000; text-shadow: none; }
+.oled-level-card.dark-ink .oled-card-art { color: #000000; }
+.oled-level-card.dark-ink .oled-level-pill { background: #000000; color: #ffffff; }
+.oled-level-card.dark-ink .oled-time-pill { background: rgba(0, 0, 0, 0.14); color: #000000; }
+
+.oled-bento-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.oled-bento {
+  border-radius: 22px;
+  padding: 18px;
+  color: #000000;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 132px;
+}
+.oled-bento-yellow { background: #ffd600; }
+.oled-bento-mint { background: #00e676; }
+.oled-bento-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.oled-bento-big {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin: 8px 0 6px;
+}
+.oled-bento-sub { font-size: 0.78rem; font-weight: 700; opacity: 0.88; }
