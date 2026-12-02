@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillByte — Curriculum Hub & Progress Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="15" height="15" rx="3" stroke="#FFFFFF" stroke-width="2.4" />
+          <circle cx="19.5" cy="19.5" r="8.5" stroke="#FF9F1C" stroke-width="2.4" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">SkillByte</span>
+          <span class="brand-sub">Curriculum Hub</span>
+        </div>
+      </div>
+
+      <!-- Byte-inspired Floating White Command / Switcher Pill -->
+      <div class="command-pill" role="search">
+        <button id="btn-level-menu" type="button" class="pill-level-btn" aria-label="Buka Menu Level Chip Design">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+          <span id="btn-level-menu-label">Semua Level</span>
+        </button>
+        <span class="pill-divider" aria-hidden="true"></span>
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <label class="sr-only" for="node-search">Cari modul atau konsep</label>
+        <input id="node-search" class="pill-input" type="search" placeholder="Cari modul..." autocomplete="off" />
+      </div>
+
+      <div class="topbar-actions">
+        <span id="sync-badge" class="sync-badge" aria-live="polite">Menghubungkan...</span>
+        <button id="btn-open-spec" type="button" class="action-pill">Mastery Spec</button>
+        <button id="btn-open-backup" type="button" class="action-pill">Backup JSON</button>
+      </div>
+    </header>
+
+    <!-- Error / Status Banner -->
+    <div id="status-banner" class="status-banner hidden" role="alert">
+      <span id="status-banner-text"></span>
+      <button id="btn-retry" type="button" class="btn-retry">Coba Lagi</button>
+    </div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+      <!-- Loading Skeleton -->
+      <section id="loading-view" class="state-card" aria-busy="true">
+        <div class="skeleton-hero">
+          <div class="skeleton-box"></div>
+          <div class="skeleton-box"></div>
+        </div>
+        <div class="skeleton-list">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-view" class="state-card empty-state hidden">
+        <div class="empty-badge">Belum Ada Kurikulum</div>
+        <h1>Workspace siap untuk kurikulum pertamamu</h1>
+        <p>Jalankan <strong>Curriculum Copilot</strong> di chat untuk menyusun kurikulum baru ke <code>curricula/&lt;slug&gt;/curriculum.json</code>, atau muat file JSON lokal untuk pratinjau cepat.</p>
+        <div class="empty-actions">
+          <label class="btn-primary file-label">
+            Muat File curriculum.json
+            <input id="local-json-input" type="file" accept=".json,application/json" hidden />
+          </label>
+        </div>
+      </section>
+
+      <!-- Unified Level Menu (Pyramid Grid) -->
+      <section id="level-hub-view" class="level-hub-view hidden" aria-label="Menu Level Chip Design">
+        <div class="level-hub-header">
+          <div class="level-hub-copy">
+            <span class="eyebrow">Chip Design Mastery · 10 Level</span>
+            <h1 class="level-hub-title">Dari Nol ke Chip Designer</h1>
+            <p class="level-hub-lead">Bangun fondasi di L1–L6, lalu pilih satu jalur puncak.</p>
+          </div>
+          <svg class="pyramid-art" viewBox="0 0 220 120" role="img" aria-label="Piramida: fondasi L1 sampai L6 di dasar, tiga jalur spesialisasi di puncak">
+            <path class="py-layer py-l1" d="M10 112h200l-18-26H28z"/>
+            <path class="py-layer py-l2" d="M32 80h156l-16-24H48z"/>
+            <path class="py-layer py-l3" d="M54 50h112l-15-22H69z"/>
+            <path class="py-peak py-a" d="M73 22h26l-13-18z"/>
+            <path class="py-peak py-b" d="M103 22h26l-13-18z"/>
+            <path class="py-peak py-c" d="M133 22h26l-13-18z"/>
+          </svg>
+        </div>
+        <div id="level-hub-groups" class="level-hub-groups"></div>
+      </section>
+
+      <!-- Populated Hub -->
+      <div id="hub-view" class="hub-view hidden">
+        <!-- Hero Color-Block Row -->
+        <section id="section-spotlight" class="hero-grid" aria-label="Spotlight dan Progres">
+          <!-- Amber Spotlight Card: Next Actionable Step -->
+          <article class="block-card block-amber" id="spotlight-card">
+            <svg class="geo-pattern" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+              <polygon points="250,14 258,32 278,34 263,47 267,66 250,56 233,66 237,47 222,34 242,32" fill="rgba(255,255,255,0.22)" />
+              <rect x="195" y="95" width="32" height="32" rx="7" transform="rotate(18 195 95)" fill="rgba(9,11,14,0.10)" />
+              <circle cx="290" cy="126" r="22" fill="rgba(255,255,255,0.18)" />
+            </svg>
+            <div class="block-content">
+              <div class="block-eyebrow-row">
+                <span id="spotlight-eyebrow" class="dark-chip">SPOTLIGHT · NEXT STEP</span>
+                <span id="spotlight-load-chip" class="dark-chip"></span>
+              </div>
+              <h1 id="spotlight-title" class="block-title">-</h1>
+              <p id="spotlight-summary" class="block-desc">-</p>
+              <div class="spotlight-footer">
+                <span id="spotlight-meta" class="block-meta">-</span>
+                <button id="btn-start-next" type="button" class="btn-dark-cta">Mulai Sesi →</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cyan Progress & Daily 40m Filter Card -->
+          <article class="block-card block-cyan">
+            <svg class="geo-pattern" viewBox="0 0 320 180" fill="none" aria-hidden="true">
+              <rect x="210" y="14" width="52" height="22" rx="11" transform="rotate(-14 210 14)" fill="rgba(255,255,255,0.22)" />
+              <rect x="255" y="80" width="36" height="36" rx="8" transform="rotate(24 255 80)" fill="rgba(9,11,14,0.09)" />
+              <circle cx="195" cy="130" r="16" fill="rgba(255,255,255,0.20)" />
+            </svg>
+            <div class="block-content">
+              <div class="block-eyebrow-row">
+                <span id="curriculum-domain-chip" class="dark-chip">DOMAIN</span>
+                <span id="daily-budget-chip" class="dark-chip">40m / hari</span>
+              </div>
+              <div class="progress-headline">
+                <span id="progress-percent" class="progress-big">0%</span>
+                <div class="progress-stats">
+                  <span id="progress-gates">0 / 0 Mastery Gates</span>
+                  <span id="progress-drills">0 / 0 Drills selesai</span>
+                </div>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="energy-filter" role="group" aria-label="Filter beban energi harian">
+                <span class="filter-label">Energi hari ini:</span>
+                <div class="filter-pills">
+                  <button type="button" class="filter-pill is-active" data-load="all">Semua</button>
+                  <button type="button" class="filter-pill" data-load="ringan">Ringan</button>
+                  <button type="button" class="filter-pill" data-load="sedang">Sedang</button>
+                  <button type="button" class="filter-pill" data-load="berat">Berat</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Master-Detail Workspace -->
+        <div class="workspace-grid">
+          <!-- Left: Roadmap & Dependency Map -->
+          <section id="section-roadmap" class="roadmap-panel" aria-label="Peta Skill dan Prasyarat">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Skill Roadmap</h2>
+                <p id="roadmap-subtitle" class="panel-subtitle">Klik modul untuk lihat teori, drill 40 menit, dan mastery gate.</p>
+              </div>
+              <div class="view-toggle" role="group" aria-label="Mode tampilan roadmap">
+                <button id="view-tiers" type="button" class="toggle-btn is-active">Tier Feed</button>
+                <button id="view-dag" type="button" class="toggle-btn">Peta DAG</button>
+              </div>
+            </div>
+
+            <div id="roadmap-tiers-container" class="tiers-container"></div>
+            <div id="roadmap-dag-container" class="dag-container hidden" aria-label="Diagram Ketergantungan DAG"></div>
+          </section>
+
+          <!-- Right: Node Inspector -->
+          <aside id="section-inspector" class="inspector-panel" aria-label="Detail Modul Terpilih">
+            <div id="inspector-empty" class="inspector-empty">
+              <p>Pilih salah satu modul di sebelah kiri untuk mulai belajar dan mencentang progres.</p>
+            </div>
+
+            <div id="inspector-body" class="inspector-body hidden">
+              <div class="inspector-header">
+                <div class="inspector-badges">
+                  <span id="ins-id" class="mono-badge">M01</span>
+                  <span id="ins-status" class="status-pill">Ready</span>
+                  <span id="ins-load" class="load-pill">Ringan</span>
+                  <span id="ins-time" class="time-pill">40m × 2</span>
+                </div>
+                <h2 id="ins-title" class="inspector-title">-</h2>
+                <p id="ins-summary" class="inspector-summary">-</p>
+                <div id="ins-dims" class="dim-chips"></div>
+                <div id="ins-prereq-bar" class="prereq-bar hidden"></div>
+              </div>
+
+              <!-- Locked Prerequisite Guardrail Banner -->
+              <div id="ins-locked-guard" class="locked-guard hidden" role="status">
+                <div class="locked-guard-top">
+                  <strong>Modul Terkunci</strong>
+                  <label class="override-toggle">
+                    <input id="chk-override-lock" type="checkbox" />
+                    <span>Override prasyarat</span>
+                  </label>
+                </div>
+                <p id="ins-locked-text" class="locked-guard-text"></p>
+              </div>
+
+              <div id="ins-scaffold" class="scaffold-box hidden">
+                <strong>Catatan Scaffolding:</strong>
+                <span id="ins-scaffold-text"></span>
+              </div>
+
+              <!-- Theory -->
+              <section class="ins-section">
+                <h3>1. Just-in-Time Theory</h3>
+                <p id="ins-takeaway" class="takeaway-box"></p>
+                <ul id="ins-concepts" class="concept-list"></ul>
+              </section>
+
+              <!-- Drills -->
+              <section class="ins-section">
+                <div class="section-head-row">
+                  <h3>2. Deliberate Drills</h3>
+                  <span id="ins-drill-count" class="count-chip">0/0</span>
+                </div>
+                <div id="ins-drills" class="check-list"></div>
+              </section>
+
+              <!-- Mini-Project -->
+              <section class="ins-section">
+                <h3>3. Mini-Project</h3>
+                <div class="project-card">
+                  <div id="ins-project-title" class="project-title"></div>
+                  <p id="ins-project-desc" class="project-desc"></p>
+                  <ul id="ins-project-constraints" class="constraint-list"></ul>
+                </div>
+              </section>
+
+              <!-- Mastery Gates -->
+              <section class="ins-section">
+                <div class="section-head-row">
+                  <h3>4. Mastery Gates (Pass/Fail)</h3>
+                  <span id="ins-gate-count" class="count-chip">0/0</span>
+                </div>
+                <p class="gate-hint">Centang semua gate setelah benar-benar lolos kriteria terukur untuk membuka modul lanjutan.</p>
+                <div id="ins-gates" class="check-list"></div>
+              </section>
+
+              <!-- Resources -->
+              <section class="ins-section">
+                <h3>5. Referensi &amp; Alat</h3>
+                <div id="ins-resources" class="resource-list"></div>
+              </section>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Bar (Byte-inspired 5-icon navigation) -->
+    <nav class="mobile-nav" aria-label="Navigasi Mobile">
+      <button type="button" class="mnav-btn is-active" data-target="spotlight">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+        <span>Next</span>
+      </button>
+      <button type="button" class="mnav-btn" data-target="roadmap">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="8.5" y="14" width="7" height="7" rx="1.5" /><path d="M6.5 10v2h11v-2M12 12v2" /></svg>
+        <span>Roadmap</span>
+      </button>
+      <button type="button" class="mnav-btn" data-target="inspector">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
+        <span>Modul</span>
+      </button>
+      <button type="button" class="mnav-btn" data-target="spec">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg>
+        <span>Spec</span>
+      </button>
+      <button type="button" class="mnav-btn" data-target="backup">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+        <span>Backup</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Mastery Spec & Non-Goals Modal -->
+  <dialog id="spec-dialog" class="hub-dialog" aria-labelledby="spec-dialog-title">
+    <div class="dialog-head">
+      <h2 id="spec-dialog-title">Mastery Spec &amp; Non-Goals</h2>
+      <button type="button" class="btn-close" data-close-dialog="spec-dialog" aria-label="Tutup">✕</button>
+    </div>
+    <div id="spec-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Backup / Import Progress Modal -->
+  <dialog id="backup-dialog" class="hub-dialog" aria-labelledby="backup-dialog-title">
+    <div class="dialog-head">
+      <h2 id="backup-dialog-title">Kelola Progres &amp; Backup JSON</h2>
+      <button type="button" class="btn-close" data-close-dialog="backup-dialog" aria-label="Tutup">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p class="dialog-note">Progres Anda otomatis disimpan ke <code>curricula/&lt;slug&gt;/progress.json</code> saat server lokal aktif, dan dicadangkan di browser.</p>
+      <div class="backup-actions">
+        <button id="btn-export-progress" type="button" class="btn-primary">Export progress.json</button>
+        <label class="btn-secondary file-label">
+          Import progress.json
+          <input id="import-progress-input" type="file" accept=".json,application/json" hidden />
+        </label>
+        <button id="btn-reset-progress" type="button" class="btn-danger">Reset Progres Kurikulum Ini</button>
+      </div>
+      <div id="backup-feedback" class="backup-feedback" aria-live="polite"></div>
+    </div>
+  </dialog>
+
+  <script src="./app.js"></script>
+</body>
+</html>

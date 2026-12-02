@@ -1,0 +1,635 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l10c-signoff-eco-apex",
+  "title": "Chip Design L10C: Apex Physical Signoff, ECO & Tape-Out GDSII",
+  "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 9C: mahir CTS, routing SI, UPF, dan DFT"
+    ],
+    "non_goals": [
+      "Custom RF dan analog transistor amplifier design",
+      "SystemVerilog OOP UVM verification framework",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source (OpenROAD, OpenSTA, KLayout, Magic, Netgen, Sky130)"
+    ],
+    "target_output": "Mengawal blok SoC multi-macro & multi-clock hingga Tape-Out Ready GDSII (multi-corner WNS >= 0 ps, 0 DRC/LVS, IR-drop clean) serta demonstrasi perbaikan timing/bug via ECO."
+  },
+  "tiers": [
+    {
+      "description": "Menguasai DRC/LVS mendalam dan korelasi STA post-route.",
+      "id": "T1",
+      "name": "Physical Signoff & STA Correlation",
+      "order": 1
+    },
+    {
+      "description": "Menjalankan Timing & Functional ECO tanpa full re-route.",
+      "id": "T2",
+      "name": "Timing & Functional ECO Closure",
+      "order": 2
+    },
+    {
+      "description": "Menuntaskan Tape-Out Checklist hingga Apex GDSII Capstone.",
+      "id": "T3",
+      "name": "Tape-Out & Level 10C Apex Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M01-D1",
+          "instructions": "Jalankan batch DRC pada GDSII/MAG hasil routing di Magic dan KLayout menggunakan deck Sky130. Catat jumlah pelanggaran di kedua tool, lalu periksa minimal 2 marker error untuk membedakan false-positive vs real violation.",
+          "title": "Dual-Engine DRC Signoff (Magic & KLayout)"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D2",
+          "instructions": "Ekstrak netlist SPICE dari layout di Magic, lalu jalankan Netgen LVS terhadap netlist referensi. Telusuri laporan mismatch jika ada, perbaiki koneksi di layout, dan ulangi hingga statusnya match uniquely.",
+          "title": "Magic ext2spice & Netgen LVS Debugging"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M01-D3",
+          "instructions": "Sisipkan dummy metal fill di KLayout pada GDSII yang sudah LVS-clean untuk mengisi area kosong. Periksa rasio densitas per layer metal, lalu jalankan ulang post-fill DRC untuk memastikan tidak ada spacing violation baru.",
+          "title": "Dummy Metal Fill & Post-Fill DRC Check"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Laporan signoff DRC menunjukkan tepat 0 violation di Magic dan 0 violation di KLayout untuk blok target Sky130.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Laporan Netgen LVS berstatus 'Circuits match uniquely' dengan 0 mismatch antara netlist ekstraksi dan referensi.",
+          "id": "M01-G2"
+        },
+        {
+          "criterion": "Seluruh layer metal memenuhi rentang densitas 30%-70% setelah dummy fill dengan 0 post-fill DRC violation.",
+          "id": "M01-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Berjalan di WSL2 Ubuntu (16 GB RAM) dengan Sky130A PDK, Magic, KLayout, dan Netgen.",
+          "Eksekusi dibagi dalam 3 sesi fokus masing-masing <= 60 menit.",
+          "Fokus murni pada physical verification dan metal fill tanpa mengubah RTL atau constraint timing."
+        ],
+        "description": "Jalankan alur verifikasi fisik lengkap pada satu blok digital Sky130 hasil routing: selesaikan dual-engine DRC di Magic dan KLayout, capai LVS clean di Netgen, lalu sisipkan dummy metal fill. Verifikasi ulang post-fill DRC dan rasio densitas hingga seluruh gerbang signoff bersih.",
+        "title": "Signoff Verification Pack untuk Blok Digital Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan menjalankan DRC pada GDSII hasil routing yang sudah ada (concrete-before-abstract) agar pembelajar langsung melihat marker visual di Magic dan KLayout sebelum mendalami aturan LVS dan metal fill.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "SkyWater Technology & Google",
+          "note": "Dokumentasi resmi SkyWater 130nm PDK untuk aturan desain, layer, dan setup lingkungan PDK.",
+          "title": "SkyWater SKY130 PDK Documentation",
+          "type": "docs",
+          "url": "https://skywater-pdk.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "Matthias Köfferlein (KLayout)",
+          "note": "Panduan resmi menjalankan DRC runset, operasi geometri, dan tiling di KLayout.",
+          "title": "KLayout Layout Viewer And Editor",
+          "type": "docs",
+          "url": "https://www.klayout.de/doc/manual/drc.html",
+          "verified": true
+        },
+        {
+          "author": "Tim Edwards (Open Circuit Design)",
+          "note": "Referensi resmi perintah `ext2spice lvs` di Magic untuk ekstraksi netlist SPICE siap-LVS.",
+          "title": "Magic ext2spice Command Reference",
+          "type": "docs",
+          "url": "http://opencircuitdesign.com/magic/commandref/ext2spice.html",
+          "verified": true
+        },
+        {
+          "author": "Tim Edwards (Open Circuit Design)",
+          "note": "Referensi resmi Netgen untuk eksekusi LVS batch mode dan konfigurasi `setup.tcl`.",
+          "title": "Netgen",
+          "type": "docs",
+          "url": "http://opencircuitdesign.com/netgen/netgen.html",
+          "verified": true
+        }
+      ],
+      "summary": "Verifikasi fisik signoff (DRC, LVS, dan metal fill) pada blok digital Sky130 menggunakan Magic, KLayout, dan Netgen.",
+      "theory": {
+        "core_concepts": [
+          "Dual-Engine DRC: Menjalankan DRC di Magic (tile-based) dan KLayout (polygon-based) menutup blind spot aturan Sky130 sebelum tape-out.",
+          "LVS Equivalence: Ekstraksi SPICE dari layout dan perbandingan topologis di Netgen memastikan koneksi fisik identik dengan netlist referensi.",
+          "CMP Metal Density: Dummy metal fill menjaga densitas 30%-70% agar permukaan wafer rata saat CMP tanpa memicu DRC baru."
+        ],
+        "key_takeaway": "Tape-out signoff menuntut 0 DRC di Magic dan KLayout, LVS clean di Netgen, serta verifikasi ulang DRC dan densitas pasca-fill."
+      },
+      "tier_id": "T1",
+      "title": "Deep Physical Verification (DRC, LVS & Metal Fill)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M02-D1",
+          "instructions": "Muat DEF hasil detailed route dan file aturan OpenRCX Sky130A pada OpenROAD. Jalankan ekstraksi parasitik untuk menghasilkan file .spef, lalu catat ukuran file dan pastikan log bebas error.",
+          "title": "Ekstraksi Parastik Post-Route dengan OpenRCX"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D2",
+          "instructions": "Muat library, netlist, constraint, dan file .spef hasil ekstraksi di OpenSTA. Jalankan laporan cakupan anotasi parasitik dan pastikan 100% net teranotasi tanpa unannotated net.",
+          "title": "Anotasi SPEF dan Verifikasi Cakupan di OpenSTA"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D3",
+          "instructions": "Bandingkan WNS, TNS, dan 5 path terburuk di OpenSTA sebelum dan sesudah anotasi .spef. Tandai 3 net dengan lonjakan delay terbesar dan klasifikasikan apakah dipicu resistansi kawat atau coupling capacitance.",
+          "title": "Korelasi WNS/TNS Pra- dan Pasca-Ekstraksi"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "File .spef valid pada corner nom dan max menghasilkan 100% cakupan anotasi net di OpenSTA tanpa error.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Tabel korelasi menyajikan selisih (delta) WNS dan TNS dalam picosecond (ps) untuk minimal 5 critical path teratas.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Terdapat identifikasi minimal 3 net penyumbang deviasi delay terbesar beserta rekomendasi mitigasi spesifik.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Berjalan di WSL2 Ubuntu (16 GB RAM) dengan OpenROAD (OpenRCX), OpenSTA, dan Sky130A PDK.",
+          "Cakupan anotasi parasitik di OpenSTA wajib mencapai 100% untuk seluruh signal net."
+        ],
+        "description": "Ekstrak parasitik post-route (.spef) untuk corner RC nom dan max dari blok Sky130 hasil M01. Jalankan korelasi Signoff STA di OpenSTA untuk memetakan pergeseran WNS/TNS serta akar masalah deviasi timing.",
+        "title": "Laporan Korelasi Signoff STA Blok Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan menjalankan ekstraksi pada 1 corner (nom) terlebih dahulu menggunakan template skrip OpenRCX sebelum membandingkan multi-corner di OpenSTA agar beban kognitif tetap terjaga.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi OpenROAD termasuk modul OpenRCX (extract_parasitics dan write_spef).",
+          "title": "OpenROAD Documentation — OpenRCX",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "J. Bhasker, Rakesh Chadha",
+          "note": "Referensi standar industri mengenai konsep parasitik interkoneksi dan korelasi Static Timing Analysis.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Ekstraksi parasitik post-route (.spef) dengan OpenRCX dan korelasi Signoff STA di OpenSTA.",
+      "theory": {
+        "core_concepts": [
+          "OpenRCX Extraction: Mengekstrak resistansi, kapasitansi, dan coupling capacitance kawat dari database fisik menjadi file .spef.",
+          "SPEF Annotation: Mengganti estimasi delay routing dengan parasitik aktual di OpenSTA dan memverifikasi cakupan anotasi 100%.",
+          "Timing Deviation Diagnosis: Membedakan degradasi WNS/TNS akibat resistansi via/kawat sempit, coupling capacitance, atau corner RC."
+        ],
+        "key_takeaway": "Signoff STA hanya valid setelah 100% net kritis teranotasi file .spef hasil ekstraksi post-route pada corner RC yang sesuai."
+      },
+      "tier_id": "T1",
+      "title": "Post-Route Parasitic Extraction & Signoff STA Correlation"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 20,
+          "id": "M03-D1",
+          "instructions": "Muat database post-route beserta .spef di OpenSTA untuk mengekstrak 5 path setup dan 5 path hold terburuk. Catat cell yang mendominasi delay sebagai target ECO.",
+          "spaced_review_of": [
+            "M01",
+            "M02"
+          ],
+          "title": "Spaced Review: Ekstraksi Path Kritis Multi-Corner dari SPEF"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D2",
+          "instructions": "Jalankan perbaikan timing setup dan hold menggunakan OpenROAD Resizer, lalu uji pembatasan varian HVT/LVT untuk mengamati dampak Vt swap pada WNS dan leakage. Legalisasi placement dan pastikan tidak ada overlap atau pelanggaran DRC elektrik.",
+          "title": "Gate Sizing & Vt Swap via OpenROAD Resizer"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D3",
+          "instructions": "Sisipkan minimal 10 spare cell bertipe campuran dengan input ter-tie-off aman ke VDD/VSS. Simulasikan metal-only ECO dengan memutus satu path fungsional dan menyambungkannya melalui spare gate, lalu cek ulang konektivitas dan timing.",
+          "title": "Spare-Cell Tie-Off & Simulasi Metal-Only ECO"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Seluruh pelanggaran setup dan hold tertutup di OpenROAD hingga WNS >= 0 ps dan TNS = 0 ps tanpa full re-route.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Legalisasi placement pasca-ECO menghasilkan 0 cell overlap serta 0 pelanggaran max_transition dan max_capacitance di OpenSTA.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Simulasi 1 skenario metal-only ECO menggunakan spare cell selesai dengan 0 floating input dan 0 error konektivitas.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Eksekusi di WSL2 Ubuntu (16 GB RAM) menggunakan OpenROAD, OpenSTA, dan Sky130 PDK.",
+          "Dilarang menjalankan full placement atau full routing ulang dari nol; hanya incremental ECO dan legalisasi.",
+          "Struktur clock tree hasil CTS dipertahankan agar skew tidak bergeser melewati batas awal."
+        ],
+        "description": "Ambil blok multi-clock Sky130 yang masih memiliki pelanggaran setup dan hold pasca-routing. Tutup pelanggaran secara bertahap menggunakan gate sizing, Vt swap selektif, dan 1 spare-cell patch, lalu legalisasi placement dan verifikasi WNS/TNS final.",
+        "title": "Incremental Timing & Spare-Cell ECO pada Blok Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 diawali dengan worked-example skrip Tcl OpenROAD (`repair_timing` + `report_checks`) agar transisi dari sign-off STA/parasitik (M01-M02) ke incremental ECO mulus.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01",
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "The OpenROAD Project",
+          "note": "Referensi perintah Tcl OpenROAD untuk Resizer (`rsz`: `repair_timing`, `repair_design`, `set_dont_use`) serta `detailed_placement`.",
+          "title": "OpenROAD Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Manual perintah OpenSTA (`read_spef`, `report_checks`, `report_wns`, `report_tns`) untuk verifikasi timing inkremental.",
+          "title": "OpenSTA Documentation",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Timing ECO (gate sizing, Vt swap, dan spare cells) untuk menutup setup/hold tanpa full re-route.",
+      "theory": {
+        "core_concepts": [
+          "Gate Sizing: Memperbesar drive strength cell pada path kritis untuk menekan delay tanpa membebani stage sebelumnya secara berlebihan.",
+          "Vt Swap: Menukar varian threshold voltage (HVT/SVT/LVT) pada footprint sama untuk menyeimbangkan kecepatan dan leakage power.",
+          "Spare-Cell ECO: Menempatkan gate cadangan dengan input ter-tie-off aman agar perbaikan late-stage cukup mengubah layer metal."
+        ],
+        "key_takeaway": "Timing ECO yang efektif menutup pelanggaran setup/hold lewat sizing, Vt swap, dan spare cell tanpa memicu re-route penuh."
+      },
+      "tier_id": "T2",
+      "title": "Timing ECO (Gate Sizing, Vt Swap & Spare Cells)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M04-D1",
+          "instructions": "Buka DEF dan netlist pasca-ECO dari M03 di OpenSTA untuk memeriksa WNS/TNS. Identifikasi 3 jalur kritis teratas dan pastikan bebas pelanggaran setup/hold sebelum modifikasi.",
+          "spaced_review_of": [
+            "M03"
+          ],
+          "title": "Spaced Review: Incremental Timing & Netlist Inspection"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M04-D2",
+          "instructions": "Query seluruh instance spare cell pada database OpenDB di OpenROAD untuk mencatat tipe sel dan koordinatnya. Verifikasi bahwa seluruh pin input spare cell sudah terhubung ke const0/const1 tanpa floating input.",
+          "title": "Audit Inventaris Spare Cells & Tie-Off di OpenDB"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M04-D3",
+          "instructions": "Simulasikan satu bug logika sederhana pada netlist post-route, lalu putus koneksi lama dan sambungkan ulang ke spare cell terdekat melalui OpenDB/Tcl. Jalankan incremental routing tanpa menggeser posisi sel lain.",
+          "title": "Patching Netlist & Metal-Only Reconnection"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Netlist dan DEF hasil Functional ECO mempertahankan 100% sel non-spare pada koordinat aslinya (0 cell displacement).",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Laporan OpenSTA pasca-ECO memenuhi target timing dengan WNS >= 0 ps dan 0 hold violation.",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Verifikasi fisik pasca-ECO menghasilkan 0 DRC error di Magic/KLayout dan 0 LVS mismatch di Netgen.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dilarang menggeser atau menambah base-layer cell baru; wajib memakai spare cells yang tersedia.",
+          "Berjalan di WSL2 Ubuntu (16 GB RAM) dengan OpenROAD, OpenSTA, Magic/KLayout, dan Netgen.",
+          "Target signoff: WNS >= 0 ps di OpenSTA serta 0 DRC/LVS error."
+        ],
+        "description": "Perbaiki satu bug logika pada netlist post-route blok Sky130 menggunakan spare cells yang sudah terpasang di floorplan. Lakukan incremental routing khusus layer metal dan selesaikan verifikasi signoff (STA + DRC/LVS) dalam 3 sesi fokus 60 menit.",
+        "title": "Metal-Only Functional ECO & Sign-off pada Blok Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan memetakan inventaris spare cells yang sudah ada di DEF post-route sebelum melakukan modifikasi netlist dan metal-only routing di OpenROAD.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi OpenROAD untuk manipulasi database OpenDB, perintah incremental sizing, dan buffering.",
+          "title": "OpenROAD Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Repositori sumber OpenROAD (src/odb, src/rsz) untuk referensi API Tcl/Python dalam melakukan koneksi ulang pin ECO.",
+          "title": "The OpenROAD Project GitHub Repository",
+          "type": "tool",
+          "url": "https://github.com/The-OpenROAD-Project/OpenROAD",
+          "verified": true
+        }
+      ],
+      "summary": "Functional ECO menggunakan spare cells untuk memperbaiki bug logika pada netlist post-route.",
+      "theory": {
+        "core_concepts": [
+          "Spare Cell Allocation: Sel cadangan (INV, BUF, NAND2, DFF) disebar di floorplan dengan input ter-tie ke VDD/VSS agar bebas leakage.",
+          "Metal-Only Constraint: Pada fase post-route beku, base silicon tidak boleh berubah sehingga patch hanya memodifikasi metal dan via.",
+          "Incremental Signoff Loop: Menyambung ulang pin ke spare cell di OpenDB, menjalankan incremental routing, lalu memverifikasi ulang STA dan DRC/LVS."
+        ],
+        "key_takeaway": "Functional ECO yang aman memetakan perbaikan logika ke spare cells lewat perubahan metal saja, lalu membuktikan STA dan DRC/LVS tetap bersih."
+      },
+      "tier_id": "T2",
+      "title": "Functional ECO & Spare Cell Utilization"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 20,
+          "id": "M05-D1",
+          "instructions": "Buka database routed pasca-ECO dari M04 di OpenSTA untuk menjalankan pemeriksaan multi-corner timing (min/max). Catat nilai WNS dan TNS pada log untuk memastikan tidak ada regresi.",
+          "spaced_review_of": [
+            "M04"
+          ],
+          "title": "Spaced Review: Verifikasi Multi-Corner STA Pasca-ECO"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D2",
+          "instructions": "Jalankan GDSII stream-out dari database desain menggunakan Magic dan KLayout secara paralel pada PDK Sky130A. Bandingkan kedua file .gds dengan KLayout XOR check dan pastikan hasilnya 0 perbedaan poligon.",
+          "title": "GDSII Stream-Out & KLayout XOR Verification"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D3",
+          "instructions": "Jalankan signoff fisik akhir pada GDSII hasil stream-out meliputi full DRC di Magic, LVS di Netgen, serta cek antenna dan metal density. Catat seluruh metrik ke dalam Final Tape-Out Checklist.",
+          "title": "Final DRC, Netgen LVS & Antenna Signoff"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "File GDSII final menghasilkan 0 DRC errors di Magic, 0 LVS mismatches di Netgen, dan 0 perbedaan poligon pada KLayout XOR check.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Sebanyak 100% item Final Tape-Out Checklist terisi dengan bukti log: multi-corner WNS >= 0 ps, TNS = 0 ps, dan 0 antenna violations.",
+          "id": "M05-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Eksekusi di WSL2 Ubuntu (16 GB RAM) dengan toolchain open-source dan Sky130 PDK.",
+          "Wajib lolos 0 DRC, 0 LVS mismatch, dan 0 XOR difference sebelum paket GDSII dinyatakan siap tape-out."
+        ],
+        "description": "Kompilasi paket Tape-Out Ready GDSII dari blok SoC hasil M04 dalam 2 sesi 60 menit. Sesi 1 fokus pada stream-out (Magic + KLayout) dan XOR check; Sesi 2 fokus pada full DRC, Netgen LVS, antenna check, dan penyusunan Final Tape-Out Checklist.",
+        "title": "Tape-Out Ready GDSII Package & Signoff Dossier"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari file .def yang sudah clean di M04. Gunakan template skrip stream-out dan XOR bawaan OpenROAD-Flow-Scripts / OpenLane terlebih dahulu sebelum menulis perintah Magic/Netgen manual.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [
+        "M04"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi alur akhir OpenROAD-Flow-Scripts termasuk tahap finishing, stream-out, dan pelaporan untuk target sky130hd/sky130hs.",
+          "title": "OpenROAD Flow Scripts Documentation",
+          "type": "docs",
+          "url": "https://openroad-flow-scripts.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Referensi variabel konfigurasi stream-out (RUN_MAGIC_STREAMOUT, RUN_KLAYOUT_STREAMOUT, RUN_KLAYOUT_XOR) dan signoff DRC/LVS.",
+          "title": "OpenLane Documentation",
+          "type": "docs",
+          "url": "https://openlane.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi SkyWater 130nm PDK mengenai aturan layer, DRC, dan panduan verifikasi fisik.",
+          "title": "SkyWater SKY130 PDK Documentation",
+          "type": "docs",
+          "url": "https://skywater-pdk.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi KLayout untuk impor DEF/LEF, layer mapping (.lyt), dan eksekusi XOR check antar file GDSII.",
+          "title": "KLayout Documentation",
+          "type": "tool",
+          "url": "https://www.klayout.de/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Magic VLSI untuk ekstraksi layout, DRC, dan stream-out GDSII pada teknologi Sky130.",
+          "title": "Magic VLSI Documentation",
+          "type": "tool",
+          "url": "http://opencircuitdesign.com/magic/",
+          "verified": true
+        }
+      ],
+      "summary": "Final Tape-Out Checklist, GDSII stream-out, dan verifikasi silang sebelum fabrikasi.",
+      "theory": {
+        "core_concepts": [
+          "GDSII Stream-Out: Konversi database routing menjadi poligon fisik GDSII di Magic dan KLayout sesuai layer map Sky130.",
+          "GDS-to-GDS XOR: Membandingkan output GDSII dari Magic dan KLayout untuk mendeteksi cacat translasi geometri sebelum dikirim ke foundry.",
+          "Final Signoff Checklist: Audit terpadu multi-corner STA, 0 DRC/LVS, antenna rule, dan metal density sebelum pengemasan GDSII."
+        ],
+        "key_takeaway": "Tape-out menuntut pembuktian silang bahwa geometri fisik, konektivitas netlist, dan batas timing/fisik seluruhnya konsisten tanpa cacat."
+      },
+      "tier_id": "T3",
+      "title": "Final Tape-Out Checklist & GDSII Stream-Out"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M06-D1",
+          "instructions": "Jalankan laporan OpenSTA multi-corner (ss, tt, ff) pada blok hasil desain sebelumnya dengan anotasi .spef. Identifikasi 3 path paling kritis untuk setup dan hold, lalu catat selisih slack akibat crosstalk.",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Spaced Review: Multi-Corner STA & Crosstalk Audit"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D2",
+          "instructions": "Eksekusi verifikasi fisik lengkap pada GDSII blok multi-macro menggunakan full DRC di Magic dan LVS di Netgen. Isolasi koordinat atau net penyebab jika ada error hingga tersisa 0 DRC dan LVS match.",
+          "title": "Signoff DRC/LVS & PDN IR-Drop Inspection"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D3",
+          "instructions": "Simulasikan satu bug timing/fungsional pasca-routing pada database OpenROAD, lalu perbaiki secara lokal dengan resizing atau buffer insertion. Jalankan legalisasi dan incremental routing, lalu verifikasi WNS tetap >= 0 ps di semua corner tanpa DRC baru.",
+          "title": "Post-Route ECO Patching & Incremental Re-Route"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Laporan OpenSTA multi-corner (ss, tt, ff) menunjukkan WNS >= 0 ps dan TNS = 0 ps untuk setup dan hold setelah signoff.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Verifikasi fisik menghasilkan 0 DRC errors, 100% LVS match di Netgen, dan IR-drop PDN di bawah 5% VDD nominal.",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Perbaikan 1 bug/pelanggaran timing via skrip ECO pasca-routing selesai dengan WNS >= 0 ps dan 0 DRC baru tanpa sintesis ulang.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Berjalan pada WSL2 Ubuntu (16 GB RAM) tanpa crash OOM menggunakan OpenROAD, OpenSTA, KLayout, Magic, Netgen, dan Sky130 PDK.",
+          "Dilarang menjalankan ulang full RTL-to-GDSII dari awal saat melakukan perbaikan ECO."
+        ],
+        "description": "Integrasikan blok SoC multi-macro dan multi-clock dari tahap post-route hingga menghasilkan GDSII siap tape-out (WNS >= 0 ps multi-corner, 0 DRC/LVS, IR-drop aman). Lakukan demonstrasi ECO Defense dengan menyuntikkan satu pelanggaran timing/fungsional dan menyelesaikannya secara inkremental hingga seluruh gate signoff kembali bersih.",
+        "title": "Tape-Out Ready Multi-Macro SoC Block & Post-Route ECO Defense"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 5,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Pecah eksekusi menjadi 5 sesi fokus 60 menit: Sesi 1 untuk audit multi-corner STA (M06-D1), Sesi 2 untuk DRC/LVS dan IR-drop (M06-D2), Sesi 3 untuk latihan ECO inkremental (M06-D3), serta Sesi 4-5 untuk integrasi akhir dan ECO Defense pada mini-project. Pantau penggunaan RAM WSL2 (16 GB) saat ekstraksi parasitik dan LVS.",
+        "session_minutes": 60,
+        "sessions_count": 5
+      },
+      "prerequisites": [
+        "M05"
+      ],
+      "resources": [
+        {
+          "author": "The OpenROAD Project",
+          "note": "Dokumentasi resmi alur RTL-to-GDSII OpenROAD-flow-scripts, termasuk tahapan finishing, signoff timing, dan skrip Tcl inkremental.",
+          "title": "OpenROAD Flow-Scripts Documentation",
+          "type": "docs",
+          "url": "https://openroad-flow-scripts.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Referensi perintah inti OpenROAD untuk floorplan, PDN, legalisasi placement, detailed routing, dan perbaikan timing (repair_design/repair_hold).",
+          "title": "OpenROAD Official Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Apex Capstone 10C: Tape-Out Ready Multi-Macro SoC Block dan demonstrasi Post-Route ECO Defense.",
+      "theory": {
+        "core_concepts": [
+          "MCMM Signoff Closure: Menutup setup (slow corner) dan hold (fast corner) secara simultan tanpa memicu regresi di corner lain.",
+          "Power Integrity Signoff: Validasi DRC/LVS nol pelanggaran serta analisis IR-drop pada PDN agar tetap di bawah ambang aman.",
+          "Post-Route ECO: Perbaikan timing atau bug tahap akhir secara inkremental (sizing, buffering, incremental routing) tanpa mengulang sintesis."
+        ],
+        "key_takeaway": "Tape-out readiness menuntut keseimbangan timing multi-corner, kebersihan DRC/LVS, integritas daya PDN, dan kemampuan perbaikan inkremental via ECO."
+      },
+      "tier_id": "T3",
+      "title": "Level 10C Apex Capstone: Tape-Out Ready GDSII & ECO Defense"
+    }
+  ]
+}

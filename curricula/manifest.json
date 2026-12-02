@@ -1,0 +1,148 @@
+{
+  "curricula": [
+    {
+      "slug": "chip-l1-foundations",
+      "title": "Chip Design L1: Hardware Thinking, Digital Logic & CMOS Intuition",
+      "domain": "Chip Design / Digital ASIC",
+      "node_count": 7,
+      "estimated_hours": 22,
+      "path": "curricula/chip-l1-foundations/curriculum.json"
+    },
+    {
+      "slug": "chip-l2-sv-arith",
+      "title": "Chip Design L2: Synthesizable SystemVerilog, Hardware Arithmetic & Memory",
+      "domain": "Chip Design / Digital ASIC",
+      "node_count": 7,
+      "estimated_hours": 22,
+      "path": "curricula/chip-l2-sv-arith/curriculum.json"
+    },
+    {
+      "slug": "chip-l3-riscv-arch",
+      "title": "Chip Design L3: Computer Architecture & Pipelined RISC-V Processor",
+      "domain": "Chip Design / Digital ASIC",
+      "node_count": 7,
+      "estimated_hours": 23,
+      "path": "curricula/chip-l3-riscv-arch/curriculum.json"
+    },
+    {
+      "slug": "chip-l4-asic-rtl",
+      "title": "Chip Design L4: Production ASIC RTL, SoC Interconnects & CDC/RDC",
+      "domain": "Chip Design / Digital ASIC",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l4-asic-rtl/curriculum.json"
+    },
+    {
+      "slug": "chip-l5-verif-ms",
+      "title": "Chip Design L5: Verification, Formal Proofs & Mixed-Signal Literacy",
+      "domain": "Chip Design / Digital ASIC",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l5-verif-ms/curriculum.json"
+    },
+    {
+      "slug": "chip-l6-rtl-to-gds",
+      "title": "Chip Design L6: ASIC Synthesis, STA & First RTL-to-GDSII",
+      "domain": "Chip Design / Digital ASIC",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l6-rtl-to-gds/curriculum.json"
+    },
+    {
+      "slug": "chip-l7a-adv-rtl-cache",
+      "title": "Chip Design L7A: Advanced SV IP, Caches & High-Speed Arithmetic",
+      "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
+      "node_count": 7,
+      "estimated_hours": 27,
+      "path": "curricula/chip-l7a-adv-rtl-cache/curriculum.json"
+    },
+    {
+      "slug": "chip-l8a-ooo-gpu-ai",
+      "title": "Chip Design L8A: Out-of-Order Execution, GPU SIMT & AI Systolic Datapaths",
+      "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
+      "node_count": 7,
+      "estimated_hours": 25,
+      "path": "curricula/chip-l8a-ooo-gpu-ai/curriculum.json"
+    },
+    {
+      "slug": "chip-l9a-noc-coherence",
+      "title": "Chip Design L9A: Network-on-Chip, Cache Coherence & Architectural PPA",
+      "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l9a-noc-coherence/curriculum.json"
+    },
+    {
+      "slug": "chip-l10a-silicon-arch-apex",
+      "title": "Chip Design L10A: Apex Silicon Architecture & Design Review",
+      "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
+      "node_count": 6,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l10a-silicon-arch-apex/curriculum.json"
+    },
+    {
+      "slug": "chip-l7b-sv-oop-crv",
+      "title": "Chip Design L7B: SV OOP, Constrained-Random & Verification Arch",
+      "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l7b-sv-oop-crv/curriculum.json"
+    },
+    {
+      "slug": "chip-l8b-uvm-coverage",
+      "title": "Chip Design L8B: UVM Methodology & Coverage-Driven Closure",
+      "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l8b-uvm-coverage/curriculum.json"
+    },
+    {
+      "slug": "chip-l9b-formal-gls",
+      "title": "Chip Design L9B: Advanced Formal Verification, LEC & GLS",
+      "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l9b-formal-gls/curriculum.json"
+    },
+    {
+      "slug": "chip-l10b-dv-signoff-apex",
+      "title": "Chip Design L10B: Apex DV Signoff & Bug-Hunting Capstone",
+      "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
+      "node_count": 6,
+      "estimated_hours": 22,
+      "path": "curricula/chip-l10b-dv-signoff-apex/curriculum.json"
+    },
+    {
+      "slug": "chip-l7c-mcmm-sta",
+      "title": "Chip Design L7C: Advanced Standard Cells, Multi-Vt & MCMM STA",
+      "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
+      "node_count": 7,
+      "estimated_hours": 20,
+      "path": "curricula/chip-l7c-mcmm-sta/curriculum.json"
+    },
+    {
+      "slug": "chip-l8c-floorplan-pdn",
+      "title": "Chip Design L8C: Floorplanning, Macro Placement, PDN & Congestion",
+      "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
+      "node_count": 7,
+      "estimated_hours": 21,
+      "path": "curricula/chip-l8c-floorplan-pdn/curriculum.json"
+    },
+    {
+      "slug": "chip-l9c-cts-upf-dft",
+      "title": "Chip Design L9C: CTS, Crosstalk, UPF Low-Power & DFT",
+      "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
+      "node_count": 7,
+      "estimated_hours": 20.5,
+      "path": "curricula/chip-l9c-cts-upf-dft/curriculum.json"
+    },
+    {
+      "slug": "chip-l10c-signoff-eco-apex",
+      "title": "Chip Design L10C: Apex Physical Signoff, ECO & Tape-Out GDSII",
+      "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
+      "node_count": 6,
+      "estimated_hours": 19,
+      "path": "curricula/chip-l10c-signoff-eco-apex/curriculum.json"
+    }
+  ]
+}

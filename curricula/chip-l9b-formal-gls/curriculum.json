@@ -1,0 +1,724 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l9b-formal-gls",
+  "title": "Chip Design L9B: Advanced Formal Verification, LEC & GLS",
+  "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 8B: mahir UVM, coverage closure, dan SVA dasar"
+    ],
+    "non_goals": [
+      "Custom RF dan analog transistor amplifier design",
+      "Physical design floorplanning dan CTS routing",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source (SymbiYosys, Yosys, Verilator, Icarus Verilog)"
+    ],
+    "target_output": "Menyusun Formal + LEC + GLS Signoff Package (0 deadlock formal proof, LEC clean RTL-vs-Gates, serta deteksi race condition/X-prop di Gate-Level Simulation)."
+  },
+  "tiers": [
+    {
+      "description": "Menguasai solver formal dan assume-guarantee reasoning.",
+      "id": "T1",
+      "name": "Formal Solvers & Assume-Guarantee",
+      "order": 1
+    },
+    {
+      "description": "Menerapkan abstraksi formal, liveness proofs, dan LEC.",
+      "id": "T2",
+      "name": "Abstraction, Liveness & LEC",
+      "order": 2
+    },
+    {
+      "description": "Menjalankan GLS/SDF hingga Capstone Signoff Formal+LEC+GLS.",
+      "id": "T3",
+      "name": "GLS Signoff & Level 9B Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M01-D1",
+          "instructions": "Buat modul counter 8-bit dengan bug overflow tersembunyi, lalu konfigurasikan SymbiYosys mode bmc dengan depth 20. Jalankan proof hingga FAIL dan periksa trace VCD di GTKWave untuk menemukan siklus tepat terjadinya pelanggaran assertion.",
+          "title": "Menjalankan BMC dan Membaca Counterexample Trace di SymbiYosys"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D2",
+          "instructions": "Ubah konfigurasi ke mode prove (k-induction) pada desain counter/FSM yang memiliki state ilegal. Amati spurious counterexample dari state non-reset, lalu tambahkan minimal 1 helper invariant (assert) hingga status menjadi PASS.",
+          "title": "Membedah Spurious Counterexample pada k-Induction"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M01-D3",
+          "instructions": "Jalankan desain yang sama tanpa helper invariant manual menggunakan engine abc pdr pada mode prove. Catat waktu eksekusi serta penggunaan RAM, lalu bandingkan hasilnya dengan smtbmc k-induction.",
+          "title": "Perbandingan Head-to-Head Engine smtbmc vs. abc pdr"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan mode bmc (depth >= 20) pada RTL dengan bug injeksi dan menunjukkan siklus eksak kegagalan pada trace VCD dalam <= 15 menit.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Menyelesaikan 1 proof tak terbatas (mode prove) menggunakan k-induction hingga status PASS dengan menambahkan >= 1 helper invariant.",
+          "id": "M01-G2"
+        },
+        {
+          "criterion": "Membandingkan runtime dan hasil eksekusi smtbmc k-induction vs abc pdr pada desain yang sama dengan 0 error sintaks.",
+          "id": "M01-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dijalankan di WSL2 Ubuntu dengan batas memori 16 GB.",
+          "Menggunakan SymbiYosys, Yosys, dan solver Z3/Yices/ABC.",
+          "Properti ditulis menggunakan SVA assertions yang didukung Yosys."
+        ],
+        "description": "Bangun testbench formal untuk synchronous FIFO 8-entry dengan properti no-overflow, no-underflow, dan data integrity. Jalankan mode bmc untuk menangkap bug injeksi, lalu buktikan secara tak terbatas dengan k-induction dan bandingkan hasilnya terhadap abc pdr.",
+        "title": "Formal Proof Bench: FIFO Sinkron 8-Deep dengan Tiga Engine"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Karena ini node pertama (T1) setelah Level 8B, mulai dengan menjalankan SymbiYosys (mode bmc) pada modul counter sederhana yang sudah jadi untuk melihat trace VCD kegagalan secara konkret sebelum menulis properti k-induction dan IC3/PDR sendiri.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "YosysHQ",
+          "note": "Referensi resmi untuk konfigurasi mode (bmc, prove), opsi depth, dan pemilihan engine (smtbmc, abc pdr) di SymbiYosys.",
+          "title": "SymbiYosys (sby) Documentation",
+          "type": "docs",
+          "url": "https://symbiyosys.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Panduan praktis k-induction, cara kerja induction step tanpa reset, dan teknik menulis helper invariants untuk RTL Verilog/SystemVerilog.",
+          "title": "The ZipCPU by Gisselquist Technology",
+          "type": "article",
+          "url": "https://zipcpu.com/formal/formal.html",
+          "verified": true
+        }
+      ],
+      "summary": "Membandingkan semantik formal BMC, k-induction, dan IC3/PDR untuk pembuktian RTL di SymbiYosys.",
+      "theory": {
+        "core_concepts": [
+          "State-Space Explosion: Solver menurunkan RTL menjadi graf SAT/SMT, karena simulasi biasa tidak mampu membuktikan ketiadaan bug secara menyeluruh.",
+          "BMC vs. k-Induction: BMC mencari bug hingga N siklus dari reset, sedangkan k-induction membuktikan secara tak terbatas namun rentan spurious counterexample.",
+          "IC3 / PDR: Engine berbasis frame yang otomatis membangun inductive invariants tanpa unrolling tetap atau helper invariant manual."
+        ],
+        "key_takeaway": "BMC hanya membuktikan ketiadaan bug hingga kedalaman N siklus, sedangkan pembuktian tak terbatas menuntut k-induction dengan helper invariants atau engine IC3/PDR."
+      },
+      "tier_id": "T1",
+      "title": "Formal Semantics & Solver Engines (BMC, k-Induction, IC3)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M02-D1",
+          "instructions": "Tambahkan 3 assume yang terlalu ketat pada input valid/ready modul slave hingga memblokir transisi state. Jalankan mode cover dan amati bagaimana assert tetap PASS (vacuous) sementara cover gagal mencapai target state dalam 20 siklus.",
+          "title": "Deteksi Vacuous Pass dengan Cover Mode"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M02-D2",
+          "instructions": "Audit file properti modul handshake: pindahkan seluruh assume agar hanya membatasi primary inputs, dan ubah batasan internal registers/outputs menjadi assert. Jalankan ulang bmc dan prove hingga 0 assertion gagal tanpa assume artifisial.",
+          "title": "Refaktor Assume-Only-On-Inputs"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M02-D3",
+          "instructions": "Bagi sistem Master-Slave menjadi kontrak Assume-Guarantee: buktikan Guarantee (assert) pada Master secara terisolasi. Gunakan Guarantee tersebut sebagai assume pada input Slave dan pastikan kecocokannya 1-to-1.",
+          "title": "Dekomposisi Kontrak Assume-Guarantee 2-Blok"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan mode cover pada modul antarmuka dan membuktikan 4 dari 4 (100%) cover property tercapai tanpa vacuous pass.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Menyelesaikan prove pada kontrak Assume-Guarantee 2-blok dengan 0 assume pada sinyal internal dan 0 assertion failure.",
+          "id": "M02-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan SymbiYosys, Yosys, dan Z3/Yices di WSL2 Ubuntu.",
+          "Dilarang menaruh assume pada internal registers atau output ports DUT.",
+          "Sertakan cover checks untuk seluruh skenario transaksi utama."
+        ],
+        "description": "Susun wrapper formal Assume-Guarantee untuk pasangan modul Arbiter-to-FIFO. Definisikan kontrak assume pada input dan assert pada output masing-masing blok, verifikasi ketercapaian dengan cover, lalu buktikan keamanan komposisionalnya.",
+        "title": "Kontrak Assume-Guarantee Arbiter-to-FIFO"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari contoh nyata vacuous pass pada modul handshake sederhana sebelum melakukan dekomposisi Assume-Guarantee pada dua blok terpisah.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "YosysHQ",
+          "note": "Referensi resmi mode bmc, prove, dan cover serta konfigurasi file .sby di SymbiYosys.",
+          "title": "SymbiYosys (SBY) Documentation",
+          "type": "docs",
+          "url": "https://symbiyosys.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Panduan praktis menghindari over-constraining dan menggunakan cover() untuk mendeteksi vacuous pass pada verifikasi formal open-source.",
+          "title": "The ZipCPU by Gisselquist Technology",
+          "type": "article",
+          "url": "https://zipcpu.com/formal/formal.html",
+          "verified": true
+        },
+        {
+          "author": "Erik Seligman, Tom Schubert, M V Achutha Kiran Kumar",
+          "note": "Referensi mendalam mengenai metodologi Assume-Guarantee dan formal signoff di industri VLSI.",
+          "title": "Formal Verification: An Essential Toolkit for Modern VLSI Design",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Menerapkan Assume-Guarantee reasoning dan mencegah vacuous pass akibat over-constraining.",
+      "theory": {
+        "core_concepts": [
+          "Vacuous Pass: Kondisi saat assert lulus semu karena antecedent tidak pernah terjadi akibat assume yang terlalu ketat atau deadlock.",
+          "Over-Constraining: Assume hanya boleh membatasi primary inputs sesuai protokol, bukan internal registers atau outputs.",
+          "Assume-Guarantee Reasoning: Dekomposisi sistem besar di mana Guarantee (assert) Blok A menjadi Assume (assume) bagi Blok B."
+        ],
+        "key_takeaway": "Selalu pasangkan assert dengan cover dan batasi assume hanya pada primary inputs sesuai kontrak Assume-Guarantee untuk mencegah vacuous pass."
+      },
+      "tier_id": "T1",
+      "title": "Assume-Guarantee Reasoning & Constraint Safety"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M03-D1",
+          "instructions": "Buka kembali modul FSM atau arbiter dari M02 dan jalankan mode prove (k-induction). Identifikasi 1 state invariant (assert) yang dibutuhkan agar induction tidak gagal pada step 1.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Spaced Review: k-Induction Invariant"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M03-D2",
+          "instructions": "Terapkan cutpoint untuk memutus jalur data dari blok aritmetika lebar atau submodule besar. Bandingkan runtime solver sebelum dan sesudah pemasangan cutpoint.",
+          "title": "Isolasi Cone of Influence dengan Cut-Point"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D3",
+          "instructions": "Implementasikan memory abstraction pada RAM/FIFO >= 256 entry dengan melacak 1 alamat simbolik (anyseq). Jalankan BMC depth >= 20 hingga mencapai status PASS.",
+          "title": "Memory Abstraction dengan Alamat Simbolik"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D4",
+          "instructions": "Inspeksi trace VCD dari cutpoint yang gagal untuk membedakan bug nyata dan false counterexample. Tambahkan assume yang tepat hingga proof PASS tanpa menyebabkan vacuous pass.",
+          "title": "Diagnosa False Counterexample & Assume Refinement"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Membuktikan properti RAM/FIFO >= 256 entry menggunakan memory abstraction hingga PASS pada k-induction depth >= 15 dalam <= 120 detik.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Mengeliminasi 100% false counterexample akibat cutpoint dengan menambahkan >= 2 assume valid tanpa vacuous pass.",
+          "id": "M03-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan SymbiYosys + Yosys di WSL2 dengan batas RAM <= 16 GB.",
+          "Wajib menerapkan cutpoint dan memory abstraction pada desain target.",
+          "Verifikasi ulang bebas vacuous pass setelah refinement assume."
+        ],
+        "description": "Ambil desain controller dengan counter timeout 24-bit dan buffer RAM 512x32-bit yang mengalami timeout saat dibuktikan penuh. Terapkan counter abstraction, memory abstraction, dan cutpoint pada datapath hingga seluruh properti kontrol terbukti PASS.",
+        "title": "Formal Proof Controller dengan Counter & Memory Abstraction"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari contoh kerja (`worked example`) FIFO kecil sebelum menskalakan ke RAM 512 entry agar transisi dari k-induction dasar (M02) ke abstraksi berjalan mulus.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Erik Seligman, Tom Schubert, M.V. Achutha Kiran Kumar",
+          "note": "Rujukan utama bab teknik abstraksi formal (cut-points, counter abstraction, memory abstraction) dan penanganan false counterexample.",
+          "title": "Formal Verification: An Essential Toolkit for Modern VLSI Design",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi SymbiYosys untuk konfigurasi `.sby`, opsi engine `smtbmc`, serta integrasi perintah Yosys seperti `cutpoint` dan `memory -nomap`.",
+          "title": "SymbiYosys (sby) Official Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/en/latest/",
+          "verified": true
+        },
+        {
+          "author": "Dan Gisselquist",
+          "note": "Kumpulan artikel praktis tentang abstraksi formal pada desain RTL open-source menggunakan SymbiYosys dan `(* anyseq *)`.",
+          "title": "The ZipCPU by Gisselquist Technology",
+          "type": "article",
+          "url": "https://zipcpu.com/formal/formal.html",
+          "verified": true
+        }
+      ],
+      "summary": "Menggunakan cut-points, counter abstraction, dan memory abstraction untuk menskalakan proof formal.",
+      "theory": {
+        "core_concepts": [
+          "Cut-Points: Memutus jalur internal menjadi variabel bebas untuk mengecilkan cone of influence, dengan risiko munculnya false counterexample.",
+          "Counter Abstraction: Menyusutkan counter lebar menjadi parameter formal atau perilaku non-deterministik agar solver tidak terjebak jutaan siklus.",
+          "Memory Abstraction: Melacak satu alamat simbolik acak alih-alih memodelkan seluruh array RAM ke dalam flip-flop."
+        ],
+        "key_takeaway": "Abstraksi formal memperkecil ruang state dengan variabel bebas terkendali, lalu menggunakan assume untuk membuang false counterexample secara aman."
+      },
+      "tier_id": "T2",
+      "title": "Formal Abstraction (Cut-Points & Memory Abstraction)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M04-D1",
+          "instructions": "Jalankan k-induction (mode prove) pada arbiter dari M02 untuk properti safety mutual exclusion. Bandingkan hasilnya dengan kegagalan k-induction saat membuktikan bounded liveness tanpa batasan request.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Spaced Review: Safety vs Bounded Liveness pada Arbiter"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M04-D2",
+          "instructions": "Tambahkan properti unbounded liveness (s_eventually) pada round-robin arbiter 2-port dan jalankan mode live tanpa fairness assumption. Inspeksi trace VCD untuk melihat infinite lasso loop di mana request dimonopoli atau di-drop.",
+          "title": "Reproduksi Starvation Lasso Loop dengan s_eventually"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M04-D3",
+          "instructions": "Tambahkan fairness assumption agar requester mempertahankan req hingga grant dan downstream ready tidak menahan backpressure selamanya. Jalankan ulang mode live hingga status PASS dan catat waktu eksekusinya.",
+          "title": "Menulis Fairness Assumptions hingga Liveness PASS"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan mode live pada arbiter dan menghasilkan status PASS (0 lasso loop) dalam <= 120 detik.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Menguji 2 skenario injeksi bug starvation dan membuktikan solver mendeteksi kegagalan liveness dalam <= 15 siklus pada counterexample.",
+          "id": "M04-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Targetkan round-robin arbiter 4-port atau router NoC 2-channel.",
+          "Gunakan SymbiYosys mode live dengan engine aiger suprove di WSL2 (RAM <= 16 GB).",
+          "Pisahkan konfigurasi task safety (prove) dan liveness (live)."
+        ],
+        "description": "Bangun suite verifikasi formal untuk round-robin arbiter 4-port yang membuktikan 0 starvation menggunakan s_eventually dan fairness assumptions. Sertakan skrip injeksi bug untuk memvalidasi sensitivitas properti liveness terhadap kondisi starvation.",
+        "title": "Deadlock-Free 4-Port Arbiter Formal Proof"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari arbiter 2-port yang sudah dikenal di M02 sebelum memperluas ke 4-port di mini-project, agar fokus tetap pada mekanisme lasso loop dan fairness assumption.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Erik Seligman, Tom Schubert, M.V. Achutha Kiran Kumar",
+          "note": "Bab tentang liveness properties, fairness constraints, dan formal signoff.",
+          "title": "Formal Verification: An Essential Toolkit for Modern VLSI Design",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Referensi resmi konfigurasi `.sby` untuk `mode live` dan engine `aiger suprove`.",
+          "title": "SymbiYosys Documentation — Reference for .sby files",
+          "type": "docs",
+          "url": "https://symbiyosys.readthedocs.io/en/latest/reference.html",
+          "verified": true
+        }
+      ],
+      "summary": "Membuktikan liveness, fairness, dan bebas deadlock pada arbiter menggunakan mode live.",
+      "theory": {
+        "core_concepts": [
+          "Safety vs. Liveness: Safety memastikan hal buruk tidak terjadi, sedangkan liveness memastikan hal baik akhirnya terjadi (counterexample berupa lasso loop).",
+          "Fairness Assumptions: Pembatasan lingkungan agar solver tidak memalsukan starvation tak realistis seperti ready rendah selamanya.",
+          "Mode Live: Konfigurasi SymbiYosys menggunakan format AIGER dan engine suprove untuk membuktikan unbounded liveness."
+        ],
+        "key_takeaway": "Bukti liveness tanpa fairness assumption hampir selalu gagal karena solver akan mengeksploitasi lingkungan yang tidak adil untuk menciptakan infinite lasso loop."
+      },
+      "tier_id": "T2",
+      "title": "Liveness, Fairness & Deadlock Proofs"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M05-D1",
+          "instructions": "Tinjau ulang 2 asersi formal dari M01 dan tulis kondisi batas reset yang sama sebagai prasyarat sinkronisasi perbandingan gold-vs-gate. Pastikan tidak ada asumsi yang bertentangan dengan perilaku reset RTL.",
+          "spaced_review_of": [
+            "M01"
+          ],
+          "title": "Spaced Review: Asumsi Reset Formal dari M01"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M05-D2",
+          "instructions": "Sintesis satu modul RTL dangkal di Yosys menjadi gate netlist, lalu jalankan equiv_make dan equiv_simple. Catat jumlah sel $equiv yang langsung terbukti dibandingkan yang masih tersisa.",
+          "title": "Setup Gold-vs-Gate dengan equiv_make dan equiv_simple"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D3",
+          "instructions": "Pada modul sekuensial berumpan balik, jalankan equiv_induct setelah equiv_simple. Jika masih ada sel unproven, periksa inisialisasi reset atau opsi undef hingga equiv_status keluar dengan kode 0.",
+          "title": "Temporal Induction dan Debugging Unproven dengan equiv_induct"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Skrip Yosys LEC menghasilkan 0 sel $equiv berstatus unproven pada equiv_status -assert untuk perbandingan RTL vs gate netlist.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Mendeteksi dan mengisolasi minimal 1 bug injeksi pada gate netlist dalam < 15 menit menggunakan laporan equiv_status.",
+          "id": "M05-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dijalankan menggunakan Yosys di WSL2 Ubuntu (RAM <= 16 GB).",
+          "Skrip .ys harus mencakup equiv_make, equiv_simple, equiv_induct, dan equiv_status."
+        ],
+        "description": "Susun skrip Yosys Logic Equivalence Checking (LEC) yang membandingkan modul RTL (gold) dengan gate-level netlist hasil sintesis (gate). Pastikan seluruh titik $equiv terbukti setara tanpa error.",
+        "title": "RTL-vs-Gate LEC Signoff Script untuk Modul Sekuensial"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari contoh skrip LEC 7-baris yang sudah jadi (worked example) pada modul kombinasional kecil sebelum beralih ke modul sekuensial dan debugging sel unproven.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "YosysHQ",
+          "note": "Dokumentasi resmi perintah equiv_make untuk memetakan modul gold dan gate ke dalam sel $equiv.",
+          "title": "Yosys Command Reference: equiv_make",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd_ref.html#cmd-equiv_make",
+          "verified": true
+        },
+        {
+          "author": "YosysHQ",
+          "note": "Dokumentasi resmi perintah equiv_induct untuk pembuktian induksi temporal pada rangkaian sekuensial.",
+          "title": "Yosys Command Reference: equiv_induct",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd_ref.html#cmd-equiv_induct",
+          "verified": true
+        }
+      ],
+      "summary": "Membuktikan kesetaraan fungsional RTL vs gate-level netlist menggunakan Yosys LEC.",
+      "theory": {
+        "core_concepts": [
+          "Pemetaan $equiv: Membandingkan sinyal internal dan output antara desain gold (RTL) dan gate (netlist) menggunakan equiv_make.",
+          "Pembuktian Bertahap: Menggunakan equiv_simple untuk jalur kombinasional dangkal, lalu equiv_induct untuk induksi temporal sekuensial.",
+          "Diagnostik Unproven: Mengatasi perbedaan X-state atau reset menggunakan equiv_status dan opsi penanganan undef."
+        ],
+        "key_takeaway": "LEC membuktikan secara matematis bahwa netlist hasil sintesis setara secara fungsional dengan RTL asli melalui pemetaan sel $equiv dan induksi temporal."
+      },
+      "tier_id": "T2",
+      "title": "Logic Equivalence Checking (LEC) with Yosys"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M06-D1",
+          "instructions": "Sintesis modul FIFO/FSM dari M05 ke gate-level netlist, lalu jalankan zero-delay GLS di Icarus Verilog. Bandingkan waveform VCD hasil GLS terhadap simulasi RTL dan pastikan 0 mismatch fungsional.",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Zero-Delay GLS & Perbandingan Waveform RTL vs Netlist"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D2",
+          "instructions": "Tambahkan $sdf_annotate pada testbench GLS untuk memuat file SDF bersama model standard cell, lalu jalankan simulasi. Periksa log anotasi untuk memastikan 100% instance dan IOPATH teranotasi tanpa error.",
+          "title": "SDF Back-Annotation & Validasi Log Timing di Icarus Verilog"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D3",
+          "instructions": "Suntikkan kondisi uninitialized register atau timing violation pada testbench GLS untuk memicu X-propagation. Lacak sumber X pertama di VCD dan perbaiki reset hingga 0 X-leakage pada output.",
+          "title": "X-Propagation Hunting & Analisis X-Optimism vs X-Pessimism"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi zero-delay dan SDF-annotated GLS selesai dengan 0 functional mismatch terhadap RTL dan 100% IOPATH teranotasi pada log.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Menghilangkan minimal 2 skenario X-propagation hingga output netlist menunjukkan 0 sinyal X setelah fase reset.",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Mendokumentasikan minimal 1 keterbatasan SDF engine Icarus Verilog (misalnya INTERCONNECT delay) beserta mitigasinya.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Eksekusi di WSL2 Ubuntu (RAM <= 16 GB) menggunakan Yosys dan Icarus Verilog.",
+          "Sertakan log $sdf_annotate dan dump VCD sebelum serta sesudah perbaikan X-propagation."
+        ],
+        "description": "Bangun alur Gate-Level Simulation (GLS) untuk blok kontrol/datapath dari modul sebelumnya. Hasilkan post-synthesis netlist, lakukan SDF timing back-annotation, dan jalankan stress-test X-propagation hingga lolos tanpa X-leakage.",
+        "title": "GLS + SDF Timing & X-Propagation Signoff Harness"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Bagi pengerjaan menjadi 3 sesi fokus @ 60 menit di WSL2: Sesi 1 untuk zero-delay GLS dan perbandingan terhadap netlist M05, Sesi 2 untuk SDF back-annotation dan pembacaan log, serta Sesi 3 untuk X-propagation hunting dan mini-project.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M05"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi Icarus Verilog untuk kompilasi netlist, vvp runtime, dan dukungan $sdf_annotate.",
+          "title": "Icarus Verilog Documentation",
+          "type": "docs",
+          "url": "https://steveicarus.github.io/iverilog/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Yosys untuk menghasilkan post-synthesis gate-level Verilog netlist.",
+          "title": "Yosys Open SYnthesis Suite Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/",
+          "verified": true
+        },
+        {
+          "author": "Chris Spear, Greg Tumbush",
+          "note": "Referensi standar industri untuk metodologi verifikasi SystemVerilog, termasuk penanganan 4-state logic dan X-propagation.",
+          "title": "SystemVerilog for Verification",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Menjalankan Gate-Level Simulation dengan SDF timing back-annotation dan melacak X-propagation.",
+      "theory": {
+        "core_concepts": [
+          "GLS vs RTL: Menguji post-synthesis netlist standard cell untuk menangkap race condition dan bug reset yang tersembunyi di RTL.",
+          "SDF Back-Annotation: Memasukkan delay fisik (IOPATH, timing checks) via $sdf_annotate, dengan catatan Icarus Verilog mengabaikan INTERCONNECT delay.",
+          "X-Propagation: Melacak perambatan nilai unknown (X) pada logika 4-state netlist akibat uninitialized register atau timing violation."
+        ],
+        "key_takeaway": "GLS dengan SDF back-annotation dan analisis X-propagation menjembatani celah antara perilaku ideal RTL dan realitas timing 4-state pada netlist."
+      },
+      "tier_id": "T3",
+      "title": "Gate-Level Simulation (GLS), SDF Timing & X-Propagation"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M07-D1",
+          "instructions": "Buka kembali RTL arbiter/NoC dan jalankan SymbiYosys mode prove untuk membuktikan 0 deadlock. Pastikan status PASS dalam < 5 menit; tambahkan assume atau invariant jika masih gagal.",
+          "spaced_review_of": [
+            "M03",
+            "M06"
+          ],
+          "title": "Formal Deadlock Proof dengan SymbiYosys"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D2",
+          "instructions": "Sintesis RTL arbiter/NoC ke gate-level netlist dan jalankan skrip Yosys LEC hingga 100% sel $equiv berstatus PROVEN. Suntikkan 1 bug inversi gerbang untuk memastikan LEC menangkap mismatch dalam < 10 detik, lalu kembalikan ke kondisi clean.",
+          "title": "LEC Clean Proof RTL-vs-Gates di Yosys"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D3",
+          "instructions": "Kompilasi gate-level netlist dengan SDF back-annotation corner maksimum dan jalankan simulasi reset release serta back-to-back traffic. Periksa waveform VCD dan perbaiki inisialisasi hingga 0 sinyal X bocor ke output pasca-reset.",
+          "title": "GLS Timing & X-Prop Detection di Icarus Verilog"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D4",
+          "instructions": "Gabungkan skrip SymbiYosys, Yosys LEC, dan Icarus Verilog GLS ke dalam satu Makefile dengan target signoff. Jalankan pipeline berurutan sambil memantau RAM agar tetap di bawah 16 GB, lalu buat laporan ringkas PASS/FAIL.",
+          "title": "Automasi Signoff Pipeline & Memory Profiling"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Skrip SymbiYosys menyelesaikan formal proof dengan status PASS (0 deadlock) pada kedalaman induction >= 10 siklus.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Skrip Yosys LEC melaporkan 0 unproven $equiv cells (100% equivalent) dan gagal saat disuntikkan 1 bug netlist.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Simulasi GLS berjalan >= 1.000 siklus clock dengan 0 X-propagation pada output pasca-reset dan RAM WSL2 < 16 GB.",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dieksekusi di WSL2 Ubuntu dengan batas RAM 16 GB.",
+          "Hanya menggunakan toolchain open-source: SymbiYosys, Yosys, Verilator, dan Icarus Verilog."
+        ],
+        "description": "Susun Formal + LEC + GLS Signoff Package lengkap untuk modul NoC/Arbiter dalam satu repositori Makefile terotomasi. Paket harus mencakup bukti formal 0 deadlock, verifikasi ekuivalensi RTL-vs-Gates 100% clean, dan simulasi gate-level bebas X-propagation.",
+        "title": "NoC/Arbiter Formal + LEC + GLS Signoff Package"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Pecah pengerjaan menjadi 4 sesi terpisah (60 menit/sesi): Sesi 1 fokus pada formal proof SymbiYosys, Sesi 2 pada Yosys LEC, Sesi 3 pada Icarus Verilog GLS, dan Sesi 4 pada integrasi `Makefile` serta profiling RAM WSL2 agar tidak terjadi OOM.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M03",
+        "M04",
+        "M06"
+      ],
+      "resources": [
+        {
+          "author": "YosysHQ",
+          "note": "Referensi resmi format file `.sby`, mode `prove` (k-induction), dan konfigurasi SMT solver.",
+          "title": "SymbiYosys (SBY) Official Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/",
+          "verified": true
+        },
+        {
+          "author": "YosysHQ",
+          "note": "Repositori resmi SymbiYosys beserta contoh konfigurasi formal verification.",
+          "title": "YosysHQ/sby: SBY -- Front-end for Yosys-based formal verification flows",
+          "type": "tool",
+          "url": "https://github.com/YosysHQ/sby",
+          "verified": true
+        },
+        {
+          "author": "Stephen Williams",
+          "note": "Dokumentasi resmi flag kompilasi Icarus Verilog termasuk `-Tmin`, `-Ttyp`, `-Tmax` untuk simulasi gate-level.",
+          "title": "Icarus Verilog Official Documentation",
+          "type": "docs",
+          "url": "https://steveicarus.github.io/iverilog/",
+          "verified": true
+        }
+      ],
+      "summary": "Mengintegrasikan Formal Proof, Yosys LEC, dan GLS menjadi paket signoff terotomasi untuk NoC/Arbiter.",
+      "theory": {
+        "core_concepts": [
+          "Unbounded Formal Proof: Membuktikan 0 deadlock pada arbiter/NoC di SymbiYosys tanpa state-space explosion.",
+          "LEC Signoff: Memastikan gate-level netlist hasil sintesis identik secara fungsional dengan RTL di Yosys.",
+          "GLS Timing & X-Prop: Menangkap race condition dan X-propagation pasca-reset menggunakan $sdf_annotate pada corner terburuk."
+        ],
+        "key_takeaway": "Signoff digital yang kredibel menuntut bukti matematis bebas deadlock (Formal), kesetaraan struktur sintesis (LEC), dan simulasi bebas race/X-propagation (GLS)."
+      },
+      "tier_id": "T3",
+      "title": "Level 9B Capstone: Formal + LEC + GLS Signoff Package"
+    }
+  ]
+}

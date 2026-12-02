@@ -1,0 +1,1061 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l1-foundations",
+  "title": "Chip Design L1: Hardware Thinking, Digital Logic & CMOS Intuition",
+  "domain": "Chip Design / Digital ASIC",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Paham logika pemrograman dasar (variabel, kondisi, fungsi)",
+      "Nol pengalaman hardware, elektronika digital, maupun EDA"
+    ],
+    "non_goals": [
+      "Custom RF dan analog transistor amplifier design",
+      "Semiconductor wafer fabrication physics",
+      "Embedded Linux kernel driver development",
+      "SystemVerilog OOP UVM verification framework",
+      "Physical design floorplanning dan CTS routing"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Simulasi open-source EDA ringan tanpa tool lisensi komersial",
+      "Alokasi waktu 2+ jam/hari dipecah ke unit sesi 60 menit"
+    ],
+    "target_output": "Merancang, mensimulasikan, dan memvalidasi Multi-Mode Digital Packet Controller bebas glitch, bebas unintended latch, dan teranalisis critical path serta fmax-nya sebagai pondasi menuju SystemVerilog & ASIC."
+  },
+  "tiers": [
+    {
+      "description": "Memutus pola pikir software sekuensial dan membangun intuisi gerbang logika serta switch CMOS.",
+      "id": "T1",
+      "name": "Hardware Mindset & CMOS Foundations",
+      "order": 1
+    },
+    {
+      "description": "Merakit blok datapath kombinasional serta menganalisis setup, hold, skew, dan metastability pada flip-flop.",
+      "id": "T2",
+      "name": "Combinational Datapaths & Sequential Timing",
+      "order": 2
+    },
+    {
+      "description": "Merancang kontroler FSM Moore bebas glitch dan mengintegrasikan datapath + kontrol dengan optimasi critical path.",
+      "id": "T3",
+      "name": "Synchronous FSM & Level 1 Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M01-D1",
+          "instructions": "Konfigurasi batas RAM WSL2 (16 GB) di `.wslconfig` dan verifikasi kapasitasnya di Ubuntu. Pasang toolchain EDA (Icarus Verilog, Digital, dan Surfer atau GTKWave), lalu uji 1 gerbang AND 2-input di Digital hingga output menyala hanya saat kedua input bernilai 1.",
+          "title": "Konfigurasi WSL2 16 GB & Verifikasi Toolchain EDA"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M01-D2",
+          "instructions": "Rangkai 3 unit Comparator 4-bit paralel di Digital yang terhubung ke satu bus input yang sama untuk menguji ambang `>3`, `==7`, dan `<12`. Ubah nilai input dan amati seluruh LED output berubah serentak, lalu tambahkan Comparator ke-4 untuk membuktikan penambahan blok hanya menambah area tanpa memperlambat jalur lain.",
+          "title": "Eksperimen Paralelisme Spasial di Simulator Digital"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M01-D3",
+          "instructions": "Buat modul Verilog `glitch_demo` dengan primitif gerbang ber-delay (`not #2`, `and #3`, `or #3`) untuk rangkaian `(A & B) | (~B & C)` dan ekspor waveform ke `.vcd`. Ukur propagation delay jalur terpanjang serta lebar pulsa glitch saat `B` turun, lalu seimbangkan delay cabang menjadi `#5` hingga glitch hilang (0 ns).",
+          "title": "Inspeksi Propagation Delay & Glitch pada Waveform VCD"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "`free -h` di WSL2 Ubuntu terbaca 15–16 GiB dan 1 gerbang AND 2-input berjalan di Digital dengan 0 error.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Monitor 4-kanal paralel di Digital dan simulasi `monitor4.v` lolos 100% dari >= 6 vektor transisi tanpa nilai `X` dalam <= 10 ns.",
+          "id": "M01-G2"
+        },
+        {
+          "criterion": "Waveform `.vcd` menunjukkan pengukuran propagation delay (ns), glitch >= 1 ns sebelum balancing, dan glitch 0 ns setelah delay diseimbangkan.",
+          "id": "M01-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Keempat kanal dievaluasi paralel dalam rangkaian kombinasional tanpa eksekusi sekuensial.",
+          "Testbench `monitor4.v` menguji >= 6 transisi input berjeda `#20` dan mengekspor `monitor.vcd`.",
+          "Diselesaikan dalam 1 sesi fokus <= 60 menit."
+        ],
+        "description": "Bangun monitor sinyal paralel 4-kanal di Digital dan Verilog (`monitor4.v`) dengan primitif gerbang ber-delay (`#2` sampai `#4`). Simulasikan 6 transisi input, ukur propagation delay jalur terpanjang di waveform, lalu seimbangkan delay cabang `ch2_mux` hingga glitch 2 ns turun menjadi 0 ns.",
+        "title": "4-Channel Parallel Signal Monitor & Delay Audit"
+      },
+      "pedagogy": {
+        "cognitive_load": "ringan",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Karena berlatar belakang software tanpa pengalaman hardware, Drill 1 memandu setup lingkungan WSL2 dan tiap simulator secara eksplisit (termasuk instalasi non-apt untuk Surfer dan Digital), Drill 2 memvisualisasikan paralelisme gerbang di kanvas grafis Digital sebelum menyentuh HDL, dan Drill 3 menyertakan kerangka kode Verilog + testbench lengkap (`timescale 1ns/1ps, gate primitive not/and/or, $dumpfile/$dumpvars) sebagai worked example untuk diinspeksi dan dimodifikasi sebelum diadaptasi di mini-project.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "David Harris, Sarah Harris",
+          "note": "Bab 1–2 relevan untuk fondasi logika digital, gerbang kombinasional, dan konsep propagation delay bagi pemula (sintaks Verilog untuk simulasi dipelajari lewat panduan ChipVerify dan Icarus di bawah).",
+          "title": "Digital Design and Computer Architecture, RISC-V Edition",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "author": "Helmut Neemann",
+          "note": "Simulator rangkaian digital berbasis Java (unduh Digital.zip dari halaman Releases) untuk memvisualisasikan paralelisme spasial sebelum menulis Verilog.",
+          "title": "hneemann/Digital: A digital logic designer and circuit simulator",
+          "type": "tool",
+          "url": "https://github.com/hneemann/Digital",
+          "verified": true
+        },
+        {
+          "author": "Stephen Williams",
+          "note": "Panduan resmi alur kompilasi dan eksekusi simulasi Verilog pertama menggunakan iverilog dan vvp.",
+          "title": "Getting Started With Icarus Verilog",
+          "type": "docs",
+          "url": "https://steveicarus.github.io/iverilog/usage/getting_started.html",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Panduan pemula sintaks primitif gerbang Verilog (not, and, or, buf) dan cara memberi gate delay (#).",
+          "title": "Gate Level Modeling in Verilog",
+          "type": "docs",
+          "url": "https://www.chipverify.com/verilog/verilog-gate-level-modeling",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Panduan struktur testbench Verilog pemula menggunakan reg/wire, blok initial, jeda stimulus (#), dan $finish.",
+          "title": "Verilog Testbench",
+          "type": "docs",
+          "url": "https://www.chipverify.com/verilog/verilog-testbench",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Penjelasan direktif `timescale 1ns/1ps agar satuan waktu simulasi terbaca dalam nanosecond, bukan default 1s/1s.",
+          "title": "Verilog Timescale",
+          "type": "docs",
+          "url": "https://www.chipverify.com/verilog/verilog-timescale",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Referensi system task $dumpfile dan $dumpvars untuk mengekspor sinyal simulasi ke file waveform .vcd.",
+          "title": "Verilog VCD",
+          "type": "docs",
+          "url": "https://www.chipverify.com/verilog/verilog-vcd",
+          "verified": true
+        },
+        {
+          "author": "Surfer Project",
+          "note": "Waveform viewer modern untuk menginspeksi sinyal .vcd, propagation delay, dan glitch (instalasi via Cargo atau rilis binary di GitLab surfer-project/surfer/-/releases).",
+          "title": "Surfer",
+          "type": "tool",
+          "url": "https://surfer-project.org/",
+          "verified": true
+        },
+        {
+          "author": "Tony Bybell",
+          "note": "Waveform viewer open-source ringan yang tersedia langsung via apt di WSL2 Ubuntu.",
+          "title": "GTKWave",
+          "type": "tool",
+          "url": "https://gtkwave.github.io/gtkwave/",
+          "verified": true
+        },
+        {
+          "author": "Microsoft Learn",
+          "note": "Referensi resmi Microsoft untuk konfigurasi .wslconfig (memory=16GB) dan wsl --shutdown.",
+          "title": "Advanced settings configuration in WSL",
+          "type": "docs",
+          "url": "https://learn.microsoft.com/en-us/windows/wsl/wsl-config",
+          "verified": true
+        }
+      ],
+      "summary": "Memahami paralelisme spasial hardware, setup WSL2 (16 GB) dan toolchain EDA, serta mengamati propagation delay dan glitch di waveform `.vcd`.",
+      "theory": {
+        "core_concepts": [
+          "Paralelisme Spasial vs Sekuensial: Semua gerbang logika hardware bekerja serentak; menambah blok berarti menambah area fisik, bukan antrean instruksi.",
+          "Alur Simulasi & WSL2: Simulator memetakan sinyal terhadap waktu diskrit ke file `.vcd` di dalam lingkungan WSL2 16 GB.",
+          "Propagation Delay & Glitch: Selisih waktu rambat antar jalur paralel memicu glitch transien sebelum output stabil; glitch hilang saat delay diseimbangkan."
+        ],
+        "key_takeaway": "Hardware adalah sirkuit spasial yang seluruh bagiannya aktif serentak dan memiliki waktu rambat nyata (propagation delay) di setiap jalur sinyal."
+      },
+      "tier_id": "T1",
+      "title": "Software vs Hardware Concurrency & WSL2 Setup"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M02-D1",
+          "instructions": "Susun tabel kebenaran 8 baris, bentuk kanonik SOP/POS, dan konversi De Morgan ke gerbang 2-input NAND-only serta NOR-only untuk 3 ekspresi kontrol. Rangkai seluruhnya di Digital dan verifikasi lewat fitur Analysis hingga 8/8 baris cocok (0 error).",
+          "title": "Konversi Kanonik SOP/POS dan De Morgan ke NAND-Only & NOR-Only"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M02-D2",
+          "instructions": "Buat tabel kebenaran 4-variabel (16 baris) untuk 2 fungsi dekoder paket dengan minimal 4 kondisi don't-care (`X`). Reduksi keduanya memakai K-Map 4x4 dan bandingkan dengan fitur Analysis di Digital untuk memastikan jumlah literal <= hasil sintesis otomatis.",
+          "title": "Reduksi K-Map 4-Variabel dengan Kondisi Don't-Care"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M02-D3",
+          "instructions": "Bandingkan topologi rantai seri 3-level vs pohon seimbang 2-level untuk AND 4-input di Digital, lalu petakan ke modul Verilog `topo_cmp`. Lengkapi testbench self-checking 16 vektor dengan operator `!==`, uji deteksi bug sengaja, lalu perbaiki hingga `0 mismatch`.",
+          "title": "Audit Area vs Logic Depth & Testbench Self-Checking Icarus Verilog"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Mengonversi >= 3 ekspresi Boolean ke bentuk NAND-only dan NOR-only dengan 0 kesalahan pada 100% kombinasi tabel kebenaran di Digital.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Menyederhanakan >= 2 fungsi 4-variabel dengan don't-care via K-Map hingga jumlah literal <= hasil sintesis otomatis Digital.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Mini-project Packet Header Filter 4-Bit lolos 16/16 vektor uji (0 mismatch) dengan kedalaman logika teroptimasi <= 3 level gate.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Memanfaatkan >= 4 kondisi don't-care pada tabel kebenaran 16 baris untuk menekan jumlah gate.",
+          "Menyertakan tabel perbandingan jumlah gate dan kedalaman level gate maksimum (target <= 3 level) antara SOP dan NAND-only.",
+          "Diselesaikan dalam 1 sesi fokus <= 50 menit."
+        ],
+        "description": "Rancang rangkaian kombinasional 4-bit Packet Header Filter & Priority Classifier dengan 4 input dan 2 output. Lakukan reduksi K-Map dengan don't-care, bangun skematik SOP dan NAND-only di Digital, lalu verifikasi modul Verilog `assign` dengan testbench self-checking 16 vektor (0 mismatch).",
+        "title": "Packet Header Filter & Priority Classifier 4-Bit"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Pembelajar berlatar software sudah terbiasa dengan logika if/else dan operator !, &&, ||, namun di M01 baru menyentuh satu file gate-primitive tanpa port (glitch_demo.v). Karena itu, M02-D1 menyertakan langsung 1 contoh jadi (worked example) lengkap konversi if/else 3-variabel ke tabel kebenaran, kanonik SOP/POS, dan gerbang 2-input NAND-only/NOR-only sebelum 2 ekspresi mandiri. M02-D3 menyertakan langsung kerangka starter modul Verilog ber-port (assign ~, &, |) dan kerangka testbench self-checking 16 vektor (loop for 0..15, jeda #1, case inequality !==, serta penghitung mismatch) sebagai completion problem sebelum pembelajar menulis implementasi mini-project secara penuh.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "David Money Harris, Sarah L. Harris",
+          "note": "Bab 2 (Combinational Logic Design): pembahasan Hukum De Morgan, bentuk kanonik SOP/POS, Karnaugh Map beserta kondisi don't-care, serta trade-off ukuran dan kecepatan rangkaian kombinasional.",
+          "title": "Digital Design and Computer Architecture",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Panduan visual Hukum De Morgan untuk mengonversi gerbang NAND/NOR dan menyederhanakan komplemen ekspresi Boolean.",
+          "title": "DeMorgan's Theorems — All About Circuits",
+          "type": "article",
+          "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-7/demorgans-theorems/",
+          "verified": true
+        },
+        {
+          "note": "Bab lengkap dari tabel kebenaran, pemetaan K-Map 2-4 variabel berurutan Gray code, bentuk minterm/maxterm, hingga pemanfaatan sel don't-care.",
+          "title": "Karnaugh Mapping — All About Circuits",
+          "type": "article",
+          "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-8/",
+          "verified": true
+        },
+        {
+          "author": "Helmut Neemann",
+          "note": "Simulator logika open-source ringan untuk membangun skematik gate, memverifikasi tabel kebenaran, serta memeriksa penyederhanaan K-Map secara interaktif.",
+          "title": "Digital — Digital Logic Designer and Circuit Simulator",
+          "type": "tool",
+          "url": "https://github.com/hneemann/Digital",
+          "verified": true
+        },
+        {
+          "note": "Referensi singkat sintaks modul Verilog ber-port dan logika kombinasional menggunakan pernyataan assign serta operator bitwise (~, &, |, ^).",
+          "title": "Gates - HDLBits",
+          "type": "docs",
+          "url": "https://hdlbits.01xz.net/wiki/Gates",
+          "verified": true
+        },
+        {
+          "note": "Panduan menyusun testbench Verilog dasar: deklarasi reg untuk stimulus input, wire untuk output DUT, instansiasi modul, blok initial, dan pemantauan sinyal ($monitor/$display).",
+          "title": "Verilog Testbench",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-testbench",
+          "verified": true
+        },
+        {
+          "note": "Referensi operator Verilog, termasuk case inequality (!==) yang wajib dipakai di testbench self-checking agar nilai x/z terdeteksi sebagai mismatch, selain operator bitwise (~, &, |).",
+          "title": "Verilog Operators",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-operators",
+          "verified": true
+        },
+        {
+          "note": "Panduan sintaks loop for pada blok prosedural (initial/always) dengan variabel integer untuk membangkitkan 16 vektor uji secara berurutan di testbench.",
+          "title": "Verilog for Loop",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-for-loop",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Icarus Verilog untuk mengompilasi file .v dengan iverilog dan menjalankan simulasi CLI menggunakan vvp di Ubuntu/WSL2.",
+          "title": "Getting Started With Icarus Verilog",
+          "type": "docs",
+          "url": "https://steveicarus.github.io/iverilog/usage/getting_started.html",
+          "verified": true
+        }
+      ],
+      "summary": "Hukum De Morgan, bentuk kanonik SOP/POS, reduksi K-Map 4-variabel dengan don't-care, trade-off area vs depth, dan testbench Verilog kombinasional.",
+      "theory": {
+        "core_concepts": [
+          "De Morgan & Kanonik SOP/POS: Transformasi negasi kelompok mengonversi ekspresi antar-gate (NAND-only dari SOP, NOR-only dari POS) dari tabel kebenaran.",
+          "K-Map & Don't-Care: Pengelompokan sel pangkat dua pada K-Map Gray code memanfaatkan kondisi don't-care (`X`) untuk menghapus literal berlebih.",
+          "Area vs Logic Depth: Minimasi literal tidak selalu memendekkan jalur kritis; topologi pohon seimbang memangkas kedalaman seri tanpa menambah gate."
+        ],
+        "key_takeaway": "Reduksi Boolean memangkas literal, namun optimasi rangkaian menuntut keseimbangan antara jumlah gate (area), kedalaman level (delay), dan verifikasi menyeluruh."
+      },
+      "tier_id": "T1",
+      "title": "Boolean Algebra, Karnaugh Reduction & Gate Optimization"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 35,
+          "id": "M03-D1",
+          "instructions": "Bangun INV (2 transistor), NAND2 (4 transistor), dan NOR2 (4 transistor) menggunakan switch PFET (pull-up ke VDD) dan NFET (pull-down ke GND) di Digital. Simulasikan seluruh kombinasi input dan pastikan 0 status error (`X`) maupun floating (`Z`).",
+          "title": "Konstruksi INV, NAND2, dan NOR2 dari Switch PFET/NFET"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M03-D2",
+          "instructions": "Turunkan jaringan PDN NMOS dan PUN PMOS secara dualitas untuk fungsi `Y = ~((A & B) | C)` (AOI21). Rakit 6 transistor tersebut di Digital, jalankan TestCase otomatis 8 vektor hingga 8/8 lulus, dan bandingkan efisiensinya dengan rantai AND2 + OR2 + INV (14 transistor).",
+          "title": "Sintesis Gerbang Majemuk AOI21 via Dualitas PDN/PUN"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M03-D3",
+          "instructions": "Hitung `P_dyn = alpha * C_L * V_DD^2 * f` untuk skenario baseline, voltage scaling (-20% VDD), dan activity gating (-50% alpha). Amati arus switching pada CMOS Inverter di Falstad, lalu urutkan INV, NAND2, NOR2, dan AOI21 berdasarkan panjang tumpukan seri PMOS terburuk.",
+          "title": "Kalkulasi Daya Dinamis (alpha C V^2 f) & Trade-Off Stack Delay"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi INV, NAND2, dan NOR2 berbasis PFET/NFET di Digital lolos 10/10 kombinasi uji dengan 0 kondisi `Z` maupun `X`.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Sel AOI21 (6 transistor) dan blok Masked Signal Override (8 transistor) lolos 8/8 vektor TestCase Digital dengan penghematan transistor >= 33%.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Kalkulasi 3 skenario `P_dyn` (reduksi 36% saat VDD turun 20%, reduksi 50% saat alpha turun 50%) akurat 100% beserta urutan worst-case stack depth.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Hanya memakai komponen switch PFET, NFET, VDD, GND, Pin, dan TestCase di Digital (tanpa simbol gerbang jadi).",
+          "Seluruh 8 kombinasi input (000–111) wajib lulus 100% tanpa status `X` atau `Z`.",
+          "Menyertakan tabel perbandingan jumlah transistor (12 vs 8), tahap inversi (4 vs 2), stack depth, dan rasio `P_dyn`."
+        ],
+        "description": "Rancang blok kontrol `Y = (En & Data) | Override` di level switch PFET/NFET pada Digital dalam dua versi: rantai AND2+OR2 (12 transistor, 4 tahap) dan AOI21+INV (8 transistor, 2 tahap). Uji 8 kombinasi input via TestCase otomatis dan audit penghematan transistor serta daya dinamisnya.",
+        "title": "Blok Masked Signal Override Y = (En & Data) | Override Berbasis CMOS Switch"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Untuk pemula dari latar belakang software tanpa pengalaman elektronika: anggap NMOS dan PMOS terlebih dahulu sebagai switch if-else biner di simulator Digital (NMOS menutup saat gate = 1, PMOS menutup saat gate = 0) sebelum membahas model RC delay dan daya P = alpha * C * V^2 * f.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "David Money Harris, Sarah L. Harris",
+          "note": "Bab 1 (Section 1.7–1.8: CMOS Transistors, Logic Gates, dan Power Consumption) untuk mental model switch PMOS/NMOS, gerbang majemuk, serta intuisi P_dyn = alpha * C * V^2 * f.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "author": "Chris Terman (MIT OpenCourseWare)",
+          "note": "Materi kuliah dan soal latihan mengenai NFET/PFET switches, aturan dualitas pull-up/pull-down, sifat inverting CMOS, serta trade-off daya dinamis dan tunda propagasi.",
+          "title": "MIT 6.004 Computation Structures — Chapter 3: CMOS",
+          "type": "docs",
+          "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c3",
+          "verified": true
+        },
+        {
+          "author": "Chris Terman",
+          "note": "Slide dan worksheet interaktif kuliah 6.004 Unit CMOS untuk latihan menganalisis jaringan switch dan menghitung daya dinamis.",
+          "title": "Computation Structures (6.004) — Interactive CMOS Lectures & Worksheets",
+          "type": "article",
+          "url": "https://computationstructures.org/",
+          "verified": true
+        },
+        {
+          "author": "Helmut Neemann",
+          "note": "Simulator logika digital ringan berbasis Java yang berjalan di Windows maupun WSL2, menyediakan komponen switch PFET/NFET dan TestCase otomatis untuk menguji jaringan CMOS.",
+          "title": "Digital — Open-Source Digital Logic Designer and Circuit Simulator",
+          "type": "tool",
+          "url": "https://github.com/hneemann/Digital",
+          "verified": true
+        },
+        {
+          "author": "Paul Falstad",
+          "note": "Simulator rangkaian interaktif di browser untuk memvisualisasikan lonjakan arus saat transisi switching (dynamic power) vs arus diam mendekati nol pada inverter CMOS.",
+          "title": "Falstad Circuit Simulator",
+          "type": "tool",
+          "url": "https://www.falstad.com/circuit/",
+          "verified": true
+        }
+      ],
+      "summary": "Jaringan switch PMOS pull-up vs NMOS pull-down (INV, NAND2, NOR2, AOI21), sifat inverting CMOS, serta intuisi static leakage vs dynamic power.",
+      "theory": {
+        "core_concepts": [
+          "Jaringan Switch Komplementer (PUN & PDN): Pull-Up PMOS dan Pull-Down NMOS bersifat dual (seri vs paralel) sehingga tepat satu jalur aktif tanpa short-circuit atau floating.",
+          "Sifat Inverting & Sel Majemuk (AOI21): Satu tahap CMOS statis selalu membalik logika; gerbang majemuk AOI21 memangkas transistor dan delay dibanding rantai AND+OR+INV.",
+          "Daya Dinamis vs Statis: Daya dinamis mendominasi saat switching (`P_dyn = alpha * C_L * V_DD^2 * f`); tumpukan seri PMOS memperlambat transisi naik."
+        ],
+        "key_takeaway": "Gerbang CMOS statis dibentuk oleh pasangan dual switch PMOS/NMOS yang membalik logika dalam satu tahap, dengan anggaran daya didominasi switching kapasitif."
+      },
+      "tier_id": "T1",
+      "title": "CMOS Transistor Switch Network & Power-Delay Intuition"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M04-D1",
+          "instructions": "Susun ulang Mux 2-to-1 dan Decoder 2-to-4 di Digital, lalu lengkapi kerangka modul Verilog `mux2to1` dan `dec2to4`. Simulasikan ke-4 kombinasi input dan pastikan tepat satu bit output Decoder bernilai 1 (one-hot) dengan 0 sinyal `x` atau `z`.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Spaced Review: Mux 2-to-1 & Decoder 2-to-4 dari Gerbang Dasar"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M04-D2",
+          "instructions": "Rangkai Priority Encoder 4-to-2 di Digital, lalu tulis dua versi modul Verilog `always @(*)`: Versi A tanpa default assignment dan Versi B dengan default assignment. Uji 16 kombinasi input di simulator untuk membuktikan Versi A menahan nilai lama (unintended latch) sedangkan Versi B deterministik.",
+          "title": "Priority Encoder 4-to-2 & Deteksi Unintended Latch"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M04-D3",
+          "instructions": "Bangun fungsi `F = (A & B) | (~A & C)` dengan primitif gerbang `#1` di Verilog, ubah `A` saat `B=1, C=1`, dan tangkap static-1 glitch selebar 1 ns di waveform. Tambahkan consensus term `(B & C)` untuk menghilangkan glitch, lalu cocokkan hitungan gate delay manual di Digital dengan waveform.",
+          "title": "Menangkap Static Glitch & Mengukur Critical Path"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Modul `pkt_arbiter_router` lolos >= 32 vektor uji di Icarus Verilog dengan 0 error, 0 unintended latch, dan 0 sinyal `x`/`z`.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Waveform merekam static-1 glitch 1 ns sebelum mitigasi dan 0 glitch setelah penambahan consensus term pada seluruh transisi uji.",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Tabel critical path seluruh output netlist gate-level `#1` cocok persis (selisih 0 ns) dengan pengukuran waktu propagasi di waveform.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Seluruh logika murni kombinasional tanpa clock, dengan default assignment di setiap blok prosedural.",
+          "Model 1 gate delay (`#1` / 1 ns) per gerbang dasar pada netlist gate-level agar hitungan manual cocok dengan waveform.",
+          "Diselesaikan dalam 1 sesi fokus 60 menit secara lokal di WSL2 Ubuntu."
+        ],
+        "description": "Rakit subsistem 4-Port Combinational Packet Arbiter & Glitch-Free Route Controller yang memadukan modul behavioral `pkt_arbiter_router` (Priority Encoder, Decoder, Mux 4-to-1) dan netlist gate-level `#1` (`arbiter_grant_gl` dan `route_enable_gl`). Verifikasi bebas unintended latch, bebas static-1 glitch via consensus term, dan cocokkan critical path 6 gate delay dengan waveform.",
+        "title": "4-Port Combinational Packet Arbiter & Glitch-Free Route Controller"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Untuk menjembatani gerbang logika dasar dan tabel kebenaran dari M02 ke blok kombinasional lebih besar, Drill 1 dimulai dengan worked example (kerangka modul Verilog Mux 2-to-1 dan Decoder 2-to-4 siap pakai) sebelum beralih ke Priority Encoder mandiri, deteksi unintended latch, serta pengukuran critical path dan static glitch gate-level pada Drill 2-3.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02",
+        "M03"
+      ],
+      "resources": [
+        {
+          "author": "David Money Harris & Sarah L. Harris",
+          "note": "Rujukan Bab 2 (Combinational Logic Design: Multiplexers, Decoders, Timing, Propagation Delay, dan Glitches).",
+          "title": "Digital Design and Computer Architecture (RISC-V Edition)",
+          "type": "book",
+          "url": "https://pages.hmc.edu/harris/ddca/",
+          "verified": true
+        },
+        {
+          "author": "Helmut Neemann",
+          "note": "Simulator skematik open-source; gunakan single-gate step mode untuk mengamati propagasi gate delay dan hazard secara visual.",
+          "title": "Digital Logic Designer and Circuit Simulator",
+          "type": "tool",
+          "url": "https://github.com/hneemann/Digital",
+          "verified": true
+        },
+        {
+          "author": "Stephen Williams",
+          "note": "Panduan resmi kompilasi Verilog (iverilog) dan simulasi (vvp) di WSL2 Ubuntu.",
+          "title": "Icarus Verilog Documentation",
+          "type": "docs",
+          "url": "https://steveicarus.github.io/iverilog/index.html",
+          "verified": true
+        },
+        {
+          "author": "Surfer Project",
+          "note": "Waveform viewer cepat berbasis Rust untuk memeriksa file .vcd hasil simulasi Icarus Verilog.",
+          "title": "Surfer",
+          "type": "tool",
+          "url": "https://surfer-project.org",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Contoh implementasi Mux 4-to-1 memakai assign, case, dan testbench Verilog.",
+          "title": "Verilog 4 to 1 Multiplexer/Mux",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-4to1-mux",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Pola Priority Encoder dengan if-else-if dan assignment default untuk mencegah unintended latch.",
+          "title": "Verilog Priority Encoder",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-priority-encoder",
+          "verified": true
+        },
+        {
+          "author": "GeeksforGeeks",
+          "note": "Penjelasan static-1 dan static-0 hazard, analisis pada K-map, dan penghapusan glitch memakai consensus term.",
+          "title": "Static Hazards in Digital Logic",
+          "type": "article",
+          "url": "https://www.geeksforgeeks.org/static-hazards-in-digital-logic/",
+          "verified": true
+        },
+        {
+          "author": "Henry Wong",
+          "note": "Latihan interaktif menyusun priority encoder Verilog dengan casez tanpa unintended latch.",
+          "title": "Always casez - HDLBits",
+          "type": "tool",
+          "url": "https://hdlbits.01xz.net/wiki/Always_casez",
+          "verified": true
+        }
+      ],
+      "summary": "Blok kombinasional inti (Mux, Decoder, Priority Encoder), deteksi unintended latch dan static glitch, serta pengukuran critical path dalam gate delay.",
+      "theory": {
+        "core_concepts": [
+          "Blok Seleksi & Routing: Mux, Decoder (one-hot), dan Priority Encoder bekerja paralel; semua cabang `always @(*)` wajib punya nilai default agar bebas latch.",
+          "Critical Path: Jalur tunggal dengan akumulasi propagation delay terpanjang menentukan batas minimum periode clock rangkaian.",
+          "Combinational Hazard & Glitch: Ketidakseimbangan delay antar jalur paralel memicu static glitch sesaat; menambahkan consensus term redundan menutup celah transisi tersebut."
+        ],
+        "key_takeaway": "Keandalan logika kombinasional bergantung pada kelengkapan assignment (bebas latch), penutupan celah delay (bebas glitch), dan pengendalian critical path."
+      },
+      "tier_id": "T2",
+      "title": "Combinational Building Blocks & Critical Path"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M05-D1",
+          "instructions": "Tambahkan delay `#2` pada minimal 3 lintasan rangkaian kombinasional M04 dan tandai minimal 2 glitch transien di waveform `.vcd`. Pasang `verilator` dan `yosys` di WSL2 Ubuntu sebagai persiapan audit lint.",
+          "spaced_review_of": [
+            "M04"
+          ],
+          "title": "Spaced Review M04: Deteksi Glitch Logika Kombinasional & Persiapan Linter"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D2",
+          "instructions": "Bandingkan `d_latch_demo` (`always @(*)`) dan `d_ff_demo` (`always @(posedge clk)`) dengan menyuntikkan 3 pulsa glitch 2 ns untuk membuktikan D-FF menahan glitch. Jalankan `verilator --lint-only -Wall` pada modul router tanpa cabang `else` hingga muncul warning `LATCH`, lalu perbaiki dengan default assignment sampai 0 warning.",
+          "title": "Eksperimen D-Latch vs. D-FF & Eliminasi Unintended Latch"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D3",
+          "instructions": "Tulis modul behavioral `dff_timed` (Verilog-2001, single-writer `always @(clk or d)`) yang memodelkan pelanggaran `T_SU`/`T_H` dengan output `1'bx` sementara sebelum settle via `$random`. Sambungkan ke Stage 2 D-FF (`T_CLK = 10 ns`), sapu offset input `-5..+4 ns`, dan pastikan `q2` bebas `1'bx` pasca-reset.",
+          "title": "Pemodelan Behavioral Setup/Hold Violation & 2-FF Synchronizer"
+        },
+        {
+          "duration_minutes": 25,
+          "id": "M05-D4",
+          "instructions": "Hitung setup slack, hold slack, dan `f_max` untuk 4 skenario timing pipeline 2-register (`t_pcq=1.2 ns`, `t_ccq=0.4 ns`, `t_su=0.8 ns`, `t_h=0.5 ns`). Pada kasus gagal hold, hitung ulang dengan `T_clk = 50 ns` untuk membuktikan hold slack tetap negatif.",
+          "title": "Perhitungan Setup Slack, Hold Slack & f_max"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Waveform menunjukkan D-Latch meneruskan >= 2 glitch sedangkan D-FF tidak, dan Verilator mencatat 0 warning `LATCH` pada router fixed serta inti RTL mini-project.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Simulasi `dff_timed` pada >= 5 skenario asinkron memicu >= 2 kejadian `1'bx` sementara di Stage 1 dan 0 nilai `1'bx` pada keluaran 2-FF Synchronizer (error = 0).",
+          "id": "M05-G2"
+        },
+        {
+          "criterion": "Menyelesaikan 4/4 skenario perhitungan timing M05-D4 dengan akurasi 100% serta audit numerik keempat jalur mini-project pada `T_clk = 10 ns`.",
+          "id": "M05-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Inti RTL sintesis wajib lolos `verilator --lint-only -Wall` dengan 0 warning `LATCH`.",
+          "Stage 1 simulasi memakai wrapper `dff_timed` dari M05-D3 dan menguji >= 5 skenario transisi asinkron dengan error counter = 0.",
+          "Audit tertulis menghitung setup slack, hold slack, dan `f_max` pada `T_clk = 10.0 ns` untuk jalur `q1->q2`, `q2->q2_d`, `q2/q2_d->cnt`, dan `cnt->cnt`."
+        ],
+        "description": "Bangun modul `sync_pulse_capture` dengan 2-FF Synchronizer (`q1 -> q2`), rising-edge detector, dan counter 4-bit bebas latch. Pisahkan inti RTL sintesis untuk lint Verilator, hubungkan Stage 1 `dff_timed` di testbench untuk injeksi pelanggaran aperture, lalu susun audit timing keempat jalur sinkronnya.",
+        "title": "Synchronous Button-Gated Pulse Capture & Timing Audit"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan instalasi Verilator/Yosys di WSL2 dan mengamati perilaku transparan D-Latch vs pencuplikan edge D-FF di GTKWave/Surfer serta peringatan LATCH Verilator; lanjutkan dengan skeleton kode dff_timed Verilog-2001 single-writer non-blocking bebas race ($realtime + $random) untuk sapuan -5..+4 ns, lalu gunakan worked example 2-register dan tabel delay eksplisit sebelum perhitungan slack mandiri pada mini-project.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M04"
+      ],
+      "resources": [
+        {
+          "author": "David Money Harris, Sarah L. Harris",
+          "note": "Rujukan utama Bab 3 (Sequential Logic, Latch vs Flip-Flop, Dynamic Discipline, Setup/Hold Slack, f_max, dan Metastability/Synchronizer).",
+          "title": "Digital Design and Computer Architecture (RISC-V Edition)",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Panduan sintaks edge-triggered D-FF, reset sinkron vs asinkron, dan pola non-blocking assignment di Verilog.",
+          "title": "Verilog D Flip-Flop",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-d-flip-flop",
+          "verified": true
+        },
+        {
+          "note": "Penjelasan level-sensitive D-Latch dan penyebab unintended latch akibat percabangan if/case tidak lengkap.",
+          "title": "Verilog D Latch",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-d-latch",
+          "verified": true
+        },
+        {
+          "note": "Panduan instalasi resmi Verilator pada Ubuntu/WSL2 via apt maupun source serta verifikasi versi.",
+          "title": "Installing Verilator — Verilator",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/install.html",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Verilator mengenai mode --lint-only -Wall dan peringatan LATCH untuk mendeteksi unintended latch pada blok kombinasional.",
+          "title": "Errors and Warnings — Verilator",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/warnings.html",
+          "verified": true
+        },
+        {
+          "note": "Panduan `timescale dan fungsi waktu simulasi ($time/$realtime) di Verilog untuk membangun wrapper behavioral timing-check t_su/t_h.",
+          "title": "Verilog Timescale",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-timescale",
+          "verified": true
+        },
+        {
+          "note": "Penjelasan intra-assignment vs inter-assignment delay (termasuk q <= #delay expr) untuk pemodelan behavioral bebas race di wrapper dff_timed.",
+          "title": "Verilog Inter- and Intra-Assignment Delays",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-inter-and-intra-assignment-delay",
+          "verified": true
+        },
+        {
+          "note": "Penjelasan praktis metastability, setup/hold violation, dan 2-FF Synchronizer pada sinyal asinkron.",
+          "title": "fpga4fun.com - Crossing clock domains",
+          "type": "article",
+          "url": "https://www.fpga4fun.com/CrossClockDomain.html",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi compiler iverilog dan runtime vvp yang digunakan pada WSL2 Ubuntu.",
+          "title": "Icarus Verilog Documentation",
+          "type": "docs",
+          "url": "https://steveicarus.github.io/iverilog/",
+          "verified": true
+        },
+        {
+          "note": "Waveform viewer ringan modern untuk memeriksa VCD/FST dan mengukur jendela timing di desktop/WSL2.",
+          "title": "Surfer",
+          "type": "tool",
+          "url": "https://surfer-project.org/",
+          "verified": true
+        },
+        {
+          "note": "Simulator rangkaian logika digital interaktif untuk mengamati perbedaan D-Latch vs D-FF secara visual.",
+          "title": "hneemann/Digital: A digital logic designer and circuit simulator",
+          "type": "tool",
+          "url": "https://github.com/hneemann/Digital",
+          "verified": true
+        }
+      ],
+      "summary": "Perbedaan D-Latch vs D-FF, deteksi unintended latch via linter, pemodelan setup/hold violation & 2-FF synchronizer, serta analisis slack dan fmax.",
+      "theory": {
+        "core_concepts": [
+          "D-Latch vs D-FF & Linter: D-Latch transparan dan meneruskan glitch, sedangkan D-FF mencuplik hanya pada `posedge clk`; linter (`verilator`/`yosys`) wajib dipakai mendeteksi unintended latch.",
+          "Aperture Window & Metastability: Pelanggaran `t_su`/`t_h` memicu kondisi metastabil (`1'bx` sementara) pada Stage 1 yang diredam oleh 2-FF Synchronizer sebelum dicuplik Stage 2.",
+          "Setup Slack, Hold Slack & f_max: Jalur kombinasional terpanjang membatasi `f_max` (`setup slack >= 0`), sedangkan `hold slack >= 0` independen terhadap periode clock."
+        ],
+        "key_takeaway": "Rangkaian sinkron andal karena mematuhi dynamic discipline (`t_su`, `t_h`, `t_cq`) dan bebas latch, di mana jalur terlama membatasi `f_max` dan jalur tercepat wajib melampaui `t_h`."
+      },
+      "tier_id": "T2",
+      "title": "Latches, Flip-Flops, Setup/Hold Time & Metastability"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M06-D1",
+          "instructions": "Pastikan Verilator terpasang, ulangi D-FF 2-bit synchronous reset, lalu implementasikan sequence detector `'101'` versi Moore (4 state) dan Mealy (3 state) dalam Verilog-2001 3-always-block. Loloskan `verilator --lint-only -Wall` hingga 0 warning dan buktikan di waveform bahwa output Mealy bereaksi instan di tengah siklus sedangkan Moore berubah bersih saat `posedge clk`.",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Setup Verilator, Spaced Review M05 & Moore vs Mealy"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D2",
+          "instructions": "Bangun FSM 4-state berparameter encoding aman-lebar Verilog-2001 (Binary, Gray, One-Hot) menggunakan slicing `[STATE_W-1:0]` agar lolos Verilator 0 warning pada kedua mode. Bandingkan di waveform perbedaan output dekoder kombinasional (ber-glitch), register sesudah `state` (lag +1 siklus), dan lookahead registered Moore output dari `next_state` (bebas glitch, 0 lag).",
+          "title": "Eksperimen State Encoding, Width-Safe Verilog-2001 & Glitch Kontrol"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D3",
+          "instructions": "Buat FSM 5-state One-Hot dalam 3 versi: tanpa `default:` (latch), `default: next_state = state;` (lock-up permanen), dan default `next_state = IDLE;` (safe recovery). Uji injeksi 3 illegal state via `force`/`release` (lepas `force` sebelum `posedge clk` pemulihan) dan verifikasi versi ketiga memulihkan `state` serta output serentak dalam <= 1 siklus.",
+          "title": "Latch vs Permanent Lock-Up, Safe Recovery & Timing force/release"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "`packet_fsm_ctrl` lolos `verilator --lint-only -Wall` dengan 0 warning pada mode Binary (`STATE_W=3`) dan One-Hot (`STATE_W=5`) serta teramati 5 state di waveform.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Self-checking testbench mencatat 0 kegagalan pada >= 4 skenario uji (normal, error, mid-cycle toggle 0 glitch, dan >= 3 illegal state pulih <= 1 siklus).",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Simulasi Binary vs One-Hot menghasilkan 100% output identik per siklus clock disertai dokumentasi selisih flip-flop (3 vs 5) dan logika dekode.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Verilog-2001 dengan lookahead registered Moore outputs (`out <= next_out` dari `next_state`) agar bebas glitch dan 0 lag.",
+          "Parameterisasi encoding wajib aman-lebar (slice `[STATE_W-1:0]` atau `` `ifdef USE_ONEHOT ``) agar lolos lint Verilator 0 warning.",
+          "Default recovery memulihkan `state` dan keempat output ke `IDLE` dalam <= 1 siklus clock saat illegal state terjadi."
+        ],
+        "description": "Rancang modul `packet_fsm_ctrl` 5-state dalam Verilog-2001 dengan lookahead registered Moore outputs (`rx_en`, `hdr_latch`, `pkt_done`, `err_irq`) dan parameterisasi encoding Binary/One-Hot aman-lebar. Verifikasi dengan `verilator --lint-only -Wall` serta testbench self-checking mencakup paket normal, error mid-stream, gangguan mid-cycle, dan injeksi 3 illegal state.",
+        "title": "Packet Framing FSM Controller Bebas Glitch"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Di awal Drill 1, pastikan `verilator` sudah terpasang di WSL2 Ubuntu (`sudo apt install -y verilator`) karena modul sebelumnya hanya memakai Icarus Verilog dan `iverilog -Wall` tidak mengecek unintended latch atau width mismatch. Jelaskan empat jebakan utama sejak awal: (1) di Verilog-2001 (`-g2001`), ternary `(USE_ONEHOT != 0) ? 5'b10000 : 3'd4` selalu berlebar RHS 5-bit sehingga memicu `%Warning-WIDTHTRUNC`/`WIDTH` di Verilator saat `STATE_W=3`—gunakan konstanta `localparam [4:0]` yang di-slice `[STATE_W-1:0]` di kedua cabang ternary (atau `` `ifdef USE_ONEHOT ``); (2) mendaftarkan output dari `next_state` (lookahead) menjaga keselarasan siklus dengan `state`, sedangkan mendaftarkan output dari `state` memberi lag +1 siklus; (3) mengabaikan `default:` memicu warning `LATCH` dan membuat `next_state` menahan state legal sebelumnya, sedangkan lock-up permanen terjadi pada `default: next_state = state;` yang justru lolos lint `LATCH`; (4) pada `force`/`release` testbench (non-synthesizable), lepaskan `force` sebelum `posedge clk` pemulihan agar `state` dan output teregistrasi pulih di tepi clock yang sama.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M05"
+      ],
+      "resources": [
+        {
+          "author": "David Money Harris, Sarah L. Harris",
+          "note": "Bab 3 (Sequential Logic Design): referensi utama state diagram, perbandingan Moore vs Mealy, state encoding (binary, Gray, one-hot), dan pencegahan hazard pada FSM sinkron.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Panduan praktis pola multi-always-block FSM di Verilog, perbedaan Moore vs Mealy, serta penggunaan default assignment untuk menghindari unintended latch.",
+          "title": "Verilog FSM",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-fsm",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Referensi `parameter` dan `localparam` di Verilog-2001 serta aturan part-select konstan untuk memparameterisasi lebar register state (`STATE_W`) dan konstanta state encoding tanpa `WIDTHTRUNC`/`WIDTHEXPAND`.",
+          "title": "Verilog Parameters",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-parameters",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Penjelasan procedural continuous assignment (`force` dan `release`) untuk menyuntikkan fault/illegal state pada `reg` di testbench simulasi, beserta batasan non-synthesizable pada RTL.",
+          "title": "Verilog Assignments",
+          "type": "article",
+          "url": "https://www.chipverify.com/verilog/verilog-assignments",
+          "verified": true
+        },
+        {
+          "author": "Wilson Snyder / Verilator",
+          "note": "Panduan instalasi resmi Verilator di Ubuntu/WSL2 (`apt-get install verilator` atau build dari sumber) sebelum menjalankan lint RTL.",
+          "title": "Installing — Verilator Documentation",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/install.html",
+          "verified": true
+        },
+        {
+          "author": "Wilson Snyder / Verilator",
+          "note": "Dokumentasi CLI resmi Verilator untuk menjalankan analisis statis dengan flag `--lint-only`, `-Wall`, dan override parameter `-G`.",
+          "title": "Verilator Arguments — Verilator Documentation",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/exe_verilator.html",
+          "verified": true
+        },
+        {
+          "author": "Wilson Snyder / Verilator",
+          "note": "Katalog warning lint Verilator termasuk `LATCH`, `WIDTH`, `WIDTHTRUNC`, `WIDTHEXPAND`, dan `BLKSEQ` beserta cara mendiagnosis dan memperbaikinya di RTL Verilog-2001.",
+          "title": "Errors and Warnings — Verilator Documentation",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/warnings.html",
+          "verified": true
+        },
+        {
+          "author": "HDLBits",
+          "note": "Latihan interaktif Moore FSM 4-state dengan synchronous reset untuk melatih translasi tabel transisi ke Verilog sebelum simulasi lokal.",
+          "title": "Fsm3s - HDLBits",
+          "type": "tool",
+          "url": "https://hdlbits.01xz.net/wiki/Fsm3s",
+          "verified": true
+        },
+        {
+          "author": "HDLBits",
+          "note": "Latihan derivasi next-state logic untuk one-hot encoding beserta pengujian otomatis terhadap kombinasi bit non-one-hot (illegal state).",
+          "title": "Fsm onehot - HDLBits",
+          "type": "tool",
+          "url": "https://hdlbits.01xz.net/wiki/Fsm_onehot",
+          "verified": true
+        },
+        {
+          "author": "Helmut Neemann",
+          "note": "Simulator sirkuit digital open-source dengan editor tabel FSM dan simulasi gate delay untuk mengamati glitch pada dekoder kombinasional secara visual.",
+          "title": "Digital: A digital logic designer and circuit simulator",
+          "type": "tool",
+          "url": "https://github.com/hneemann/Digital",
+          "verified": true
+        }
+      ],
+      "summary": "Perancangan FSM sinkron (Moore lookahead registered output), parameterisasi state encoding aman-lebar Verilog-2001, lint Verilator, dan safe recovery illegal state.",
+      "theory": {
+        "core_concepts": [
+          "Lookahead Registered Moore Outputs: Menurunkan `next_out` dari `next_state` lalu mendaftarkannya (`out <= next_out`) menghasilkan output bebas glitch sekaligus 0 cycle lag terhadap `state`.",
+          "Encoding Aman-Lebar Verilog-2001: Meng-slice `localparam` dengan `[STATE_W-1:0]` pada kedua cabang ternary mencegah warning `WIDTH`/`WIDTHTRUNC` saat berpindah mode Binary vs One-Hot.",
+          "Safe <= 1-Cycle Recovery: Inisialisasi default `next_state = IDLE` dan `next_out` aman di awal blok kombinasional memulihkan `state` dan output serentak dalam <= 1 siklus."
+        ],
+        "key_takeaway": "Kontrol sinkron yang andal mendaftarkan output dari `next_state`, memakai konstanta aman-lebar bebas warning lint, dan memulihkan illegal state ke `IDLE` dalam <= 1 siklus."
+      },
+      "tier_id": "T3",
+      "title": "Synchronous Finite State Machines (FSM) & Hazard-Free Control"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 25,
+          "id": "M07-D1",
+          "instructions": "Jalankan `verilator --lint-only -Wall` (atau `yosys`) dan `iverilog` pada modul prasyarat M04, M05, dan M06 di WSL2 Ubuntu. Audit setiap blok `always @(*)` agar memiliki default assignment dan 0 warning `LATCH` sebelum menulis modul capstone.",
+          "spaced_review_of": [
+            "M04",
+            "M05",
+            "M06"
+          ],
+          "title": "Spaced Review: Audit Latch, Kombinasional M04 & Moore FSM Prasyarat"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D2",
+          "instructions": "Tulis `packet_fsm` (Moore FSM) dan `packet_datapath` (mode bypass & XOR/checksum 8-bit) dalam file terpisah beserta `packet_ctrl_top.v`. Loloskan lint Verilator (0 warning `LATCH`) dan periksa waveform `.vcd` untuk memastikan `ctrl_en` dan `valid_out` bebas glitch.",
+          "title": "Partisi Control FSM dan Datapath Multi-Mode"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D3",
+          "instructions": "Buat testbench self-checking `tb_packet_ctrl.v` yang mengirim >= 20 paket uji (back-to-back, ganti mode, payload korup, reset di tengah `PAYLOAD`). Kualifikasikan pengecekan output terhadap `valid_out` dan perbaiki bug hingga `mismatch_count = 0`.",
+          "title": "Testbench Self-Checking & Stress-Test Edge Case"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D4",
+          "instructions": "Hitung critical path baseline menggunakan model unit delay standar, lalu sisipkan 1 stage pipeline register di antara tahap decode/XOR-mask dan akumulator checksum 8-bit (bukan di dalam loop umpan balik akumulator). Sinkronkan `valid_out` (+1 siklus latensi), buktikan estimasi `fmax` naik >= 20%, dan jalankan ulang testbench hingga `mismatch_count = 0`.",
+          "title": "Analisis Critical Path & Pipelining Pra-Akumulator (+20% fmax)"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Seluruh modul (`packet_fsm.v`, `packet_datapath.v`, `packet_ctrl_top.v`) lolos kompilasi `iverilog` dan `verilator --lint-only -Wall` dengan 0 error serta 0 warning `LATCH`.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Testbench self-checking mengeksekusi >= 20 paket uji terkualifikasi `valid_out` dengan `mismatch_count = 0` dan 0 glitch sinyal kontrol di waveform.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Tabel unit delay membuktikan penyisipan pipeline register pra-akumulator menaikkan estimasi `fmax` >= 20% dengan 0 error streaming back-to-back.",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Lolos `verilator --lint-only -Wall` (0 error, 0 `%Warning-LATCH`) dan kompilasi bersih `iverilog`.",
+          "Pipeline register ditempatkan antara decode/XOR-mask dan akumulator checksum 8-bit, bukan di dalam loop umpan balik 1-siklus akumulator.",
+          "Menyertakan tabel perbandingan critical path sebelum vs sesudah pipelining dengan kenaikan estimasi `fmax` >= 20%."
+        ],
+        "description": "Rancang dan validasi `packet_ctrl_top.v` yang mengintegrasikan Moore Control FSM dan Pipelined Datapath Multi-Mode (bypass, XOR mask, checksum 8-bit). Jalankan audit lint Verilator, testbench otomatis >= 20 paket back-to-back, dan optimasi pipeline pra-akumulator untuk menaikkan estimasi `fmax` >= 20%.",
+        "title": "Multi-Mode Digital Packet Controller (Pipelined & Verified)"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan mengaudit tiga modul prasyarat yang sudah berjalan—blok kombinasional pkt_arbiter_router berbasis Priority Encoder, Decoder, dan 4-to-1 Mux selector (M04), blok sekuensial & audit latch/timing (M05), dan Moore FSM (M06)—sebelum menggabungkannya. Pisahkan file kontrol dan datapath terlebih dahulu agar proses debug di waveform tetap terfokus pada satu sub-blok per sesi 60 menit.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M04",
+        "M05",
+        "M06"
+      ],
+      "resources": [
+        {
+          "author": "David Money Harris & Sarah L. Harris",
+          "note": "Rujukan utama Bab 3 (Sequential Logic & Timing Analysis: t_pcq, t_setup, t_hold) serta Bab 7 (prinsip Pipelining untuk memecah critical path).",
+          "title": "Digital Design and Computer Architecture",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi flag kompilasi iverilog, eksekusi vvp, serta dump VCD di lingkungan WSL2 Ubuntu.",
+          "title": "Icarus Verilog Official Documentation",
+          "type": "docs",
+          "url": "https://steveicarus.github.io/iverilog/",
+          "verified": true
+        },
+        {
+          "note": "Referensi resmi flag --lint-only -Wall untuk mendeteksi dan memperbaiki %Warning-LATCH pada blok kombinasional Verilog.",
+          "title": "Verilator Warnings and Errors",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/warnings.html",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Yosys Open Synthesis Suite untuk memverifikasi inferensi register maupun deteksi sel latch ($dlatch) pada RTL Verilog.",
+          "title": "Yosys Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Waveform viewer open-source ringan berbasis Rust untuk menginspeksi sinyal VCD/FST dan memeriksa glitch secara cepat.",
+          "title": "Surfer",
+          "type": "tool",
+          "url": "https://surfer-project.org/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi GTKWave untuk analisis sinyal digital, grup bus heksadesimal, dan penandaan waktu pada simulasi VCD.",
+          "title": "GTKWave Official Documentation",
+          "type": "docs",
+          "url": "https://gtkwave.github.io/gtkwave/",
+          "verified": true
+        },
+        {
+          "note": "Contoh latihan terarah integrasi Moore/Mealy FSM dengan datapath penangkap paket multi-byte di Verilog.",
+          "title": "HDLBits: PS/2 Packet Parser and Datapath (Fsm_ps2data)",
+          "type": "article",
+          "url": "https://hdlbits.01xz.net/wiki/Fsm_ps2data",
+          "verified": true
+        }
+      ],
+      "summary": "Integrasi datapath kombinasional, pipeline register, dan Moore FSM dalam Multi-Mode Digital Packet Controller dengan audit lint serta optimasi fmax >= 20%.",
+      "theory": {
+        "core_concepts": [
+          "Control-Datapath Partitioning: Memisahkan Moore Control FSM (penghasil sinyal kontrol bebas glitch) dari Datapath yang memproses payload paket.",
+          "Pipelining Pra-Akumulator: Menyisipkan register antara decode/XOR-mask dan akumulator checksum 8-bit menaikkan `fmax` tanpa merusak loop umpan balik 1-siklus maupun streaming back-to-back.",
+          "Latch-Free & Glitch-Free RTL: Seluruh blok `always @(*)` wajib ber-default assignment (0 warning Verilator/Yosys) dan kontrol eksternal bersumber murni dari register/state Moore."
+        ],
+        "key_takeaway": "Kecepatan dan keandalan pengontrol paket ditentukan oleh pemisahan Moore FSM bebas glitch, verifikasi bebas latch, dan pipelining di luar loop akumulator."
+      },
+      "tier_id": "T3",
+      "title": "Level 1 Capstone: Multi-Mode Digital Packet Controller"
+    }
+  ]
+}

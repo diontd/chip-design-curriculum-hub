@@ -1,0 +1,735 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l5-verif-ms",
+  "title": "Chip Design L5: Verification, Formal Proofs & Mixed-Signal Literacy",
+  "domain": "Chip Design / Digital ASIC",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 4 (chip-l4-asic-rtl): mahir AXI4, valid/ready skid buffer, dan CDC/RDC",
+      "Terbiasa memakai Verilator, Yosys, dan Python 3 di WSL2 Ubuntu"
+    ],
+    "non_goals": [
+      "Custom RF dan multi-stage OTA analog amplifier design",
+      "Semiconductor wafer fabrication physics",
+      "SystemVerilog OOP UVM methodology framework",
+      "Physical design floorplanning dan CTS routing",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source di WSL2 (Verilator, SymbiYosys, Cocotb, ngspice, Surfer/GTKWave)",
+      "Alokasi waktu 2+ jam/hari dipecah ke unit sesi 60 menit"
+    ],
+    "target_output": "Memverifikasi sub-sistem SoC Level 4 dengan formal proof (SymbiYosys), >=95% functional coverage (Cocotb), serta mensimulasikan batas clock ber-jitter dari model PLL dan antarmuka ADC behavioral di ngspice."
+  },
+  "tiers": [
+    {
+      "description": "Menguasai SVA assertions dan simulasi transien CMOS/RC di ngspice.",
+      "id": "T1",
+      "name": "SVA Assertions & ngspice Mixed-Signal Basics",
+      "order": 1
+    },
+    {
+      "description": "Menjalankan formal proof SymbiYosys, testbench Cocotb, dan pemodelan jitter PLL.",
+      "id": "T2",
+      "name": "Formal Proofs, Cocotb & PLL Clocking",
+      "order": 2
+    },
+    {
+      "description": "Mengintegrasikan antarmuka ADC/IO dan menutup signoff verifikasi penuh.",
+      "id": "T3",
+      "name": "Mixed-Signal Interfaces & Level 5 Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 35,
+          "id": "M01-D1",
+          "instructions": "Bungkus modul skid buffer valid/ready dengan immediate assertion untuk kondisi reset dan concurrent assertion untuk stabilitas payload saat stall (`valid && !ready |=> $stable(data) && valid`). Uji skenario normal pass lalu injeksikan bug 1-cycle drop pada `m_valid` saat `m_ready == 0` untuk memverifikasi kegagalan assertion tepat pada siklusnya.",
+          "title": "Immediate & Concurrent SVA pada Skid Buffer Valid/Ready"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M01-D2",
+          "instructions": "Siapkan konfigurasi Bounded Model Checking (depth 20) di SymbiYosys untuk membuktikan properti `p_hold_until_ready`. Integrasikan testbench Cocotb dengan 50 siklus stimulus backpressure acak dan pastikan simulasi selesai tanpa assertion error.",
+          "title": "Formal BMC (.sby) & Stimulus Cocotb untuk Kontrak AXI4"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M01-D3",
+          "instructions": "Simulasikan netlist `clk_jitter_check.cir` di ngspice untuk mengukur `t_setup` antara clock ber-jitter dan sinyal `valid_in`. Ubah delay `Vdata` dari `4.7n` ke `4.95n` guna mengamati pelanggaran setup margin dan menentukan batas aman sebelum assertion digital gagal.",
+          "title": "Simulasi Batas Timing Clock Ber-Jitter di ngspice (.cir)"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi skid buffer valid/ready menghasilkan 0 error pada mode normal dan memicu laporan kegagalan assertion <= 1 siklus setelah injeksi bug drop `m_valid`.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "SymbiYosys mencapai status `PASS` pada depth 20, Cocotb menyelesaikan >= 50 siklus backpressure acak tanpa error, dan nilai `t_setup` tercatat dari ngspice.",
+          "id": "M01-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan hanya toolchain open-source (Verilator, SymbiYosys, Cocotb, ngspice) di WSL2 Ubuntu.",
+          "Pisahkan menjadi 2 sesi @ 60 menit: SVA + formal, lalu Cocotb + ngspice timing margin.",
+          "Dilarang mengubah logika datapath utama; seluruh pemeriksaan berada di assertion atau wrapper verifikasi."
+        ],
+        "description": "Pasang assertion SVA (immediate untuk reset dan concurrent untuk stabilitas `valid/ready` serta kanal `AW/W`) pada modul AXI4-Lite slave. Buktikan dengan SymbiYosys (depth 20), uji 100 transaksi acak via Cocotb, dan dokumentasikan batas `t_setup` clock ber-jitter dari ngspice.",
+        "title": "AXI4-Lite Handshake & Timing-Margin Assertion Harness"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Pembelajar sudah menguasai RTL AXI4 dan Verilator dari Level 4; setiap drill menyediakan kerangka kode (worked-example skeleton) untuk SVA, .sby, Cocotb, dan .cir agar fokus langsung tertuju pada pola pikir verifikasi tanpa hambatan sintaks awal.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "YosysHQ",
+          "note": "Dokumentasi resmi SymbiYosys untuk konfigurasi .sby, mode BMC/prove, dan dukungan SVA pada flow open-source.",
+          "title": "SymbiYosys (SBY) Documentation",
+          "type": "docs",
+          "url": "https://symbiyosys.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "Ashok B. Mehta",
+          "note": "Referensi buku untuk membedakan immediate vs concurrent assertions serta operator temporal SVA (`|->`, `|=>`, `$stable`).",
+          "title": "SystemVerilog Assertions and Functional Coverage",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Pola pikir verifikasi dan SVA immediate/concurrent untuk mengunci kontrak protokol valid/ready dan AXI4.",
+      "theory": {
+        "core_concepts": [
+          "Verification Mindset: mendefinisikan kontrak protokol eksplisit agar pelanggaran terdeteksi otomatis tepat pada siklus kejadian.",
+          "Immediate Assertions (`assert` prosedural): memeriksa invarian seketika di blok kombinasional/sekuensial, seperti kondisi reset dan X-propagation.",
+          "Concurrent Assertions (`property`, `|=>`): memeriksa perilaku lintas-siklus clock, seperti `valid && !ready |=> $stable(data) && valid`."
+        ],
+        "key_takeaway": "Immediate assertion menangkap pelanggaran seketika pada satu titik waktu, sedangkan concurrent assertion mengunci kontrak protokol lintas-siklus clock secara deklaratif."
+      },
+      "tier_id": "T1",
+      "title": "Verification Mindset & SVA Immediate/Concurrent Assertions"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M02-D1",
+          "instructions": "Jalankan simulasi transien netlist CMOS inverter dengan beban RC (`Rwire=500`, `Cload=250f`) di ngspice. Catat nilai `tpdr`, `tpdf`, dan `tpd`, lalu plot perbandingan tepi tajam `v(out)` terhadap tepi melandai `v(node_c)`.",
+          "title": "Worked Example: Simulasi Transien CMOS Inverter & RC Load"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D2",
+          "instructions": "Lakukan sweep parameter `Rwire` (100, 500, 1500 ohm) dan `Cload` (50f, 250f, 500f) pada netlist inverter. Ukur rise/fall slew (10%-90% VDD) dan verifikasi peningkatan linier `tpd` terhadap konstanta waktu `Rwire * Cload`.",
+          "title": "Sweep Parameter RC & Pengukuran Rise/Fall Slew (10%-90%)"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D3",
+          "instructions": "Ubah lebar PMOS (`w=2u`, `4u`, `6u`) pada `Cload=250f` untuk mengkalibrasi rasio `tpdr / tpdf` hingga selisihnya < 15%. Identifikasi titik ketika ukuran transistor tidak lagi mampu mengkompensasi `Rwire` yang dominan.",
+          "title": "Kalibrasi Rasio W/L PMOS-NMOS untuk Simetri Slew"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi transien ngspice berjalan tanpa error dan mengekstrak `tpdr`, `tpdf`, serta `tpd` pada 3 kombinasi RC berbeda.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Pengukuran rise/fall slew (10%-90% VDD) menunjukkan deviasi `tpdf` vs `tpdr` <= 15% setelah penyesuaian rasio W/L PMOS/NMOS.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Rantai 3-inverter dengan beban RC 300 ohm / 200 fF mencapai total propagation delay `tpd` <= 350 ps di log ngspice.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Bangun rantai 3 CMOS inverter dengan beban akhir R=300 ohm dan C=200 fF pada VDD=1.8V.",
+          "Ukur total `tpd` dan rise/fall slew pada output akhir melalui `.meas`.",
+          "Optimalkan tapering W/L pada inv2 dan inv3 hingga `tpd` <= 350 ps dan rasio `tpdr/tpdf` antara 0.85-1.15."
+        ],
+        "description": "Rancang dan simulasikan rantai 3-stage CMOS inverter di ngspice yang menggerakkan beban RC interconnect (300 ohm, 200 fF). Validasi bagaimana keterbatasan slew rate dan RC delay membatasi frekuensi kerja sinyal digital.",
+        "title": "3-Stage CMOS Inverter Chain Driving RC Interconnect"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 menyediakan kerangka netlist .cir lengkap (worked example) agar pembelajar berlatar RTL dapat langsung menjalankan ngspice di WSL2 dalam 10 menit pertama sebelum memodifikasi parameter RC dan W/L.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "note": "Referensi utama sintaks netlist SPICE, model MOSFET Level 1, analisis .tran, dan perintah .meas.",
+          "title": "Ngspice User's Manual (Official Documentation)",
+          "type": "docs",
+          "url": "https://ngspice.sourceforge.io/docs.html",
+          "verified": true
+        },
+        {
+          "note": "Simulator SPICE open-source yang dijalankan langsung di WSL2 Ubuntu untuk simulasi transien mixed-signal.",
+          "title": "Ngspice Mixed-Level / Mixed-Signal Circuit Simulator",
+          "type": "tool",
+          "url": "https://ngspice.sourceforge.io/",
+          "verified": true
+        },
+        {
+          "author": "Neil H. E. Weste, David Money Harris",
+          "note": "Referensi klasik untuk model delay RC Elmore, logical effort, dan rasio sizing PMOS/NMOS pada CMOS inverter.",
+          "title": "CMOS VLSI Design: A Circuits and Systems Perspective",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Simulasi transien CMOS inverter dan RC interconnect delay di ngspice untuk mengukur slew rate dan batas fisika sinyal digital.",
+      "theory": {
+        "core_concepts": [
+          "Anatomi netlist SPICE dan analisis transien (`.tran`) untuk mengamati respons tegangan kontinu terhadap waktu.",
+          "Dinamika switching CMOS: resistansi kanal PMOS/NMOS dan rasio W/L menentukan simetri rise/fall slew (10%-90% VDD).",
+          "RC interconnect delay dan `tpd` (50% VDD) sebagai batas fisika kecepatan switching sinyal digital."
+        ],
+        "key_takeaway": "Sinyal digital nyata adalah gelombang analog yang dibatasi resistansi kanal transistor dan konstanta waktu RC, sehingga slew rate dan `tpd` menentukan batas kecepatan switching."
+      },
+      "tier_id": "T1",
+      "title": "Mixed-Signal Reality: ngspice CMOS & RC Delay Simulation"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M03-D1",
+          "instructions": "Buat konfigurasi BMC (depth 20) untuk `sync_fifo.sv` dengan asumsi reset awal, `assert(!(wr_en && full))`, dan `cover(full)`. Jalankan SymbiYosys dan periksa trace VCD hasil `cover` untuk memastikan kondisi `full` tercapai dalam <= 20 siklus.",
+          "spaced_review_of": [
+            "M01"
+          ],
+          "title": "Spaced Review M01 & Skeleton BMC Pertama"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D2",
+          "instructions": "Ubah mode SymbiYosys ke `prove` (k-induction, depth 20) pada `sync_fifo.sv` dan amati false induction failure dari state acak. Tambahkan helper invariant (`count <= DEPTH` dan `wr_ptr - rd_ptr == count`) hingga status menjadi `PASS` untuk 0 overflow dan 0 underflow.",
+          "title": "k-Induction & Strengthening Invariant FIFO"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M03-D3",
+          "instructions": "Tulis properti formal stabilitas `valid/ready` saat backpressure menggunakan `f_past_valid` dan `$past()` agar kompatibel dengan Yosys. Setelah `sby` berstatus `PASS`, jalankan testbench Cocotb dengan 200 siklus backpressure acak untuk cross-check di simulator RTL.",
+          "title": "Formal Handshake Proof & Cross-Check Cocotb"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "`sby -f fifo_prove.sby` menghasilkan status `PASS` pada mode `prove` (depth >= 20) untuk properti 0 overflow dan 0 underflow.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Minimal 2 `cover` trace (`full` dan `empty` setelah penuh) tercapai dalam <= 25 siklus dan terverifikasi di viewer waveform.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Stabilitas handshake `valid/ready` terbukti tanpa counterexample pada depth >= 15 di SymbiYosys dan lolos 200 siklus acak di Cocotb.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan toolchain open-source (SymbiYosys + Yices2/Z3 + Surfer/GTKWave) di WSL2 Ubuntu.",
+          "Cicil dalam 3 sesi @ 60 menit: setup BMC, k-induction invariant, dan handshake proof + Cocotb.",
+          "Tulis seluruh properti dalam blok `ifdef FORMAL` yang kompatibel dengan Yosys open-source."
+        ],
+        "description": "Bangun paket verifikasi formal untuk `sync_fifo` berantarmuka `valid/ready` menggunakan SymbiYosys (`mode prove`). Buktikan 0 overflow, 0 underflow, dan stabilitas data saat backpressure, lengkap dengan minimal 2 `cover` trace dan cross-check Cocotb.",
+        "title": "Formal Proof Package untuk Handshake FIFO"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 menyediakan kerangka `.sby` dan blok `ifdef FORMAL` siap pakai agar pembelajar langsung melihat trace di Surfer sebelum beralih ke tantangan k-induction di Drill 2.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "YosysHQ",
+          "note": "Referensi resmi format file .sby, opsi mode bmc/prove, dan pemilihan solver (smtbmc, yices, z3).",
+          "title": "SymbiYosys (SBY) Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/",
+          "verified": true
+        }
+      ],
+      "summary": "Formal verification dengan SymbiYosys (BMC dan k-induction) untuk membuktikan 0 overflow dan 0 deadlock pada FIFO/handshake.",
+      "theory": {
+        "core_concepts": [
+          "Bounded Model Checking (BMC): memeriksa `assert` secara matematis dari reset hingga kedalaman `k` siklus untuk menemukan counterexample.",
+          "k-Induction (`mode prove`): membuktikan properti tak terbatas waktu via Base Case dan Inductive Step dengan bantuan helper invariant.",
+          "Formal Properties: membedakan batasan input (`assume`), syarat kebenaran (`assert`), dan keterjangkauan skenario (`cover`)."
+        ],
+        "key_takeaway": "BMC menemukan bug hingga kedalaman k siklus dari reset, sedangkan k-induction membuktikan kebenaran tak terbatas waktu jika invarian state legal diperkuat."
+      },
+      "tier_id": "T2",
+      "title": "Formal Verification with SymbiYosys (BMC & k-Induction)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M04-D1",
+          "instructions": "Jalankan ulang verifikasi formal/cover untuk AXI4-Lite atau skid buffer guna memastikan 100% properti lulus. Catat 2 skenario corner-case (seperti backpressure berturut-turut) sebagai target functional coverage di Cocotb.",
+          "spaced_review_of": [
+            "M01"
+          ],
+          "title": "Spaced Review: Corner-Case SVA ke Target Coverage"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M04-D2",
+          "instructions": "Bangun async driver dan monitor Cocotb untuk antarmuka `valid/ready` AXI4-Lite pada simulator RTL. Jalankan simulasi write/read dasar hingga selesai tanpa timeout.",
+          "title": "Cocotb Async Driver & Monitor dengan Verilator"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D3",
+          "instructions": "Implementasikan golden reference scoreboard di Python serta constrained randomization (`Randomized`) untuk menghasilkan 500 transaksi acak. Verifikasi setiap output RTL terhadap model referensi hingga mencapai 0 mismatch.",
+          "title": "Reference Scoreboard & Constrained Randomization"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M04-D4",
+          "instructions": "Tambahkan `CoverPoint` dan `CoverCross` untuk melacak kombinasi alamat, jenis operasi, dan backpressure. Ekspor laporan coverage ke YAML/XML, identifikasi coverage hole, dan sesuaikan constraint hingga coverage >= 95%.",
+          "title": "Functional Coverage Closure (>=95%)"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Testbench Cocotb mengeksekusi >= 500 transaksi acak pada sub-sistem AXI4-Lite dengan 0 scoreboard mismatch.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Functional coverage mencapai >= 95% pada seluruh `CoverPoint` dan `CoverCross`, dengan laporan terekspor ke YAML/XML.",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Minimal 1 bug injeksi (misal off-by-one pada skid buffer) tertangkap otomatis oleh scoreboard Cocotb dalam <= 60 menit.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Jalankan simulasi menggunakan Verilator dan Python 3 (`cocotb`, `cocotb-coverage`) di WSL2 Ubuntu.",
+          "Pecah menjadi 3 sesi @ 60 menit: Driver/Scoreboard, Randomization 500+ transaksi, dan Coverage Closure >= 95%.",
+          "Setiap transaksi wajib diverifikasi oleh scoreboard Python, bukan sekadar assertion pasif."
+        ],
+        "description": "Bangun testbench Coverage-Driven Verification (CDV) dengan Cocotb untuk sub-sistem AXI4-Lite + skid buffer. Testbench harus mencakup async driver/monitor, golden scoreboard, constrained random stimulus, dan functional coverage >= 95%.",
+        "title": "Cocotb CDV Testbench untuk Sub-Sistem AXI4-Lite"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Gunakan skeleton kode Cocotb pada Drill 2 sebelum menulis scoreboard penuh; pisahkan penulisan mekanik coroutine dari logika constraint dan coverage closure.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi Cocotb untuk coroutine, triggers, clock, dan integrasi Verilator.",
+          "title": "Cocotb Official Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi cocotb-coverage untuk CoverPoint, CoverCross, dan constrained randomization.",
+          "title": "cocotb-coverage Documentation",
+          "type": "docs",
+          "url": "https://cocotb-coverage.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Coverage-Driven Verification dengan Cocotb: async drivers/monitors, reference scoreboard, constrained randomization, dan functional coverage.",
+      "theory": {
+        "core_concepts": [
+          "Coroutine Co-Simulation: testbench Python `async`/`await` berinteraksi dengan simulator RTL melalui VPI (`RisingEdge`, `Timer`).",
+          "Scoreboard & Constrained Randomization: memisahkan generator stimulus acak terkendala dari golden model Python untuk deteksi bug otomatis.",
+          "Functional Coverage (`CoverPoint`, `CoverCross`): mengukur ketercapaian skenario transaksi dan corner-case untuk menutup celah verifikasi."
+        ],
+        "key_takeaway": "Coverage-Driven Verification menggabungkan stimulus acak terkendala, scoreboard otomatis, dan functional coverage agar verifikasi RTL terukur tanpa vektor manual."
+      },
+      "tier_id": "T2",
+      "title": "Coverage-Driven Verification with Cocotb"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M05-D1",
+          "instructions": "Verifikasi modul digital PLL divider (/N) dan lock-detect counter menggunakan SVA, SymbiYosys (`mode prove`, depth 20), serta testbench Cocotb 50 siklus. Pastikan bukti formal dan simulasi lolos 100% tanpa error.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Spaced Review M02: Formal SVA & Cocotb untuk PLL Lock-Detect"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D2",
+          "instructions": "Bangun model behavioral Charge-Pump PLL (PFD, Charge Pump, Loop Filter orde-2 Rz/Cz/Cp, dan VCO `d_osc`) di ngspice. Jalankan simulasi transien, lalu ukur lock time, ripple `V(vctrl)`, dan pastikan overshoot < 15%.",
+          "title": "Pemodelan Behavioral CPPLL & Loop Filter di ngspice"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D3",
+          "instructions": "Injeksikan jitter peak-to-peak 150 ps pada `V(vctrl)` di ngspice, lalu ekstrak timestamp rising edge clock ke testbench Cocotb (`t_co=120ps`, `t_comb=450ps`, `t_su=80ps`, `T_clk=1000ps`). Hitung sisa setup margin dan pastikan 0 setup violation.",
+          "title": "Injeksi Jitter & Analisis Setup Margin Digital"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Model behavioral CPPLL di ngspice mencapai lock (ripple `Vctrl` < 5 mV) dalam waktu <= 50 us pada simulasi transien.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Simulasi Cocotb dan formal proof SymbiYosys pada modul divider & lock-detect lolos 100% tanpa assertion failure.",
+          "id": "M05-G2"
+        },
+        {
+          "criterion": "Analisis timing jalur data digital menunjukkan setup margin >= 50 ps di bawah kondisi injeksi jitter peak-to-peak terburuk.",
+          "id": "M05-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan model behavioral XSPICE `d_osc` dan loop filter pasif orde-2 (Rz, Cz, Cp) di ngspice.",
+          "Jaga bandwidth loop `f_c <= f_ref / 10` untuk mempertahankan stabilitas fase.",
+          "Verifikasi modul divider dan lock-detect dengan SymbiYosys serta Cocotb di WSL2."
+        ],
+        "description": "Integrasikan model behavioral Charge-Pump PLL di ngspice dengan verifikasi digital lock-detect (Cocotb + SymbiYosys). Hitung anggaran setup margin akhir pada jalur data sinkron di bawah kondisi jitter terburuk.",
+        "title": "Simulasi Behavioral PLL & Anggaran Setup Margin Digital"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 menyediakan worked-example skeleton lengkap untuk SVA, SymbiYosys (.sby), dan Cocotb, sedangkan Drill 2 menyediakan kerangka netlist ngspice (.cir) agar pembelajar fokus pada kalibrasi loop filter dan analisis jitter.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi XSPICE d_osc dan B-source untuk pemodelan behavioral VCO dan PLL di ngspice.",
+          "title": "Ngspice User's Manual",
+          "type": "docs",
+          "url": "https://ngspice.sourceforge.io/docs/ngspice-html-manual/manual.xhtml",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi integrasi Cocotb dengan simulator Verilator di lingkungan Linux/WSL2.",
+          "title": "Cocotb Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Verilator untuk kompilasi SystemVerilog, tracing VCD, dan coverage.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        },
+        {
+          "author": "Roland E. Best",
+          "note": "Buku standar industri untuk teori loop filter, phase margin, dan dinamika PLL.",
+          "title": "Phase-Locked Loops: Design, Simulation, and Applications",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Pemodelan behavioral PLL (PFD, Charge Pump, Loop Filter, VCO), jitter, dan dampaknya terhadap setup margin digital.",
+      "theory": {
+        "core_concepts": [
+          "Arsitektur CPPLL: PFD mendeteksi beda fase, Charge Pump mengubah pulsa menjadi arus, Loop Filter meratakan `Vctrl`, dan VCO menghasilkan frekuensi.",
+          "Dinamika Loop & Jitter: bandwidth loop (`f_c ~ f_ref/10`) dan phase margin (48-70 derajat) meredam jitter referensi dan phase noise VCO.",
+          "Anggaran Setup Margin: jitter peak-to-peak mengurangi periode clock efektif secara langsung (`T_clk - t_jitter_pp >= t_co + t_comb + t_su`)."
+        ],
+        "key_takeaway": "Stabilitas loop filter PLL menentukan seberapa efektif jitter referensi diredam tanpa mengorbankan setup margin jalur data digital."
+      },
+      "tier_id": "T2",
+      "title": "Clocking & PLL Behavioral Modeling (Jitter & Margin)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M06-D1",
+          "instructions": "Buat modul `sar_ctrl.sv` (8-bit SAR FSM) dan buktikan sifat bebas-deadlock serta batas konversi 10 siklus menggunakan SVA dan SymbiYosys (`prove` depth 20, `cover` depth 25). Perbaiki setiap counterexample yang muncul hingga status `PASS`.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Formal Proof FSM SAR ADC dengan SVA & SymbiYosys"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D2",
+          "instructions": "Bangun testbench Cocotb untuk `sar_adc_top.sv` guna menyapu kode input 8-bit (0..255) dengan batas quantization error <= 1 LSB. Pastikan functional coverage mencapai >= 95% dan inspeksi waveform hasilnya.",
+          "title": "Verifikasi Functional Coverage SAR ADC dengan Cocotb"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D3",
+          "instructions": "Simulasikan perilaku I/O pad (`CL=15pF`) dan jalur sampling RC (`Rsw=200`, `Csh=2p`) di ngspice. Variasikan `Rdrv` (25 Ohm vs 100 Ohm) untuk mencatat perubahan `trise` (10%-90% VDD) dan settling error pada `v(cap_node)`.",
+          "title": "Simulasi Slew Rate I/O Pad & Sampling RC di ngspice"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "SymbiYosys menghasilkan status `PASS` pada task `prove` (depth >= 20) dan `cover` untuk FSM kontrol SAR ADC 8-bit.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Testbench Cocotb mencapai >= 95% functional coverage pada rentang kode 0..255 dengan quantization error <= 1 LSB.",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Simulasi ngspice menunjukkan `trise` I/O pad <= 2.0 ns pada `CL=15pF` dan settling error `v(cap_node)` <= 0.5 LSB (< 3.5 mV pada VDD 1.8V).",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Kerjakan dalam 3 sesi @ 60 menit menggunakan toolchain open-source di WSL2 Ubuntu.",
+          "Batasi pemodelan analog pada level behavioral/makromodel (switch, RC, sumber ideal) tanpa desain transistor-level amplifier."
+        ],
+        "description": "Integrasikan subsistem antarmuka mixed-signal SoC dengan menghubungkan `sar_ctrl.sv` (terverifikasi formal) dan wrapper Cocotb yang membaca hasil transient ngspice. Validasi bahwa waktu akuisisi dan slew rate I/O pad tidak merusak akurasi konversi 8-bit.",
+        "title": "Verifikasi Terpadu Antarmuka SAR ADC & I/O Pad SoC"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Setiap drill dilengkapi kerangka worked-example (SVA/.sby, Cocotb Python, dan netlist ngspice) agar pembelajar dapat langsung mengeksekusi dalam 10 menit pertama di WSL2 tanpa hambatan setup sintaks, lalu memodifikasi parameter secara mandiri dalam sesi 60 menit.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02",
+        "M05"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi sintaks file .sby, mode prove/cover, dan integrasi SVA dengan Yosys.",
+          "title": "SymbiYosys (SBY) Official Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi menulis testbench Python coroutine-based, trigger, dan runner untuk Verilator/Icarus Verilog.",
+          "title": "cocotb Official Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/",
+          "verified": true
+        },
+        {
+          "note": "Manual resmi ngspice untuk simulasi transient (.tran), switch behavioral (SW), dan perintah pengukuran (.meas).",
+          "title": "Ngspice User's Manual & Documentation",
+          "type": "docs",
+          "url": "https://ngspice.sourceforge.io/docs.html",
+          "verified": true
+        }
+      ],
+      "summary": "Antarmuka Mixed-Signal SoC: pemodelan behavioral SAR ADC dan karakteristik slew rate/drive strength I/O pad.",
+      "theory": {
+        "core_concepts": [
+          "Behavioral SAR ADC: fase Track-and-Hold, binary search N-bit, dan batas quantization error (<= 1 LSB = VDD / 2^N).",
+          "Karakteristik I/O Pad: drive strength (`Rdrv`) dan beban kapasitif (`CL`) menentukan slew rate (`dV/dt`) serta waktu settling.",
+          "Ko-verifikasi Mixed-Signal: SymbiYosys membuktikan FSM bebas-deadlock, Cocotb mengukur coverage, dan ngspice memvalidasi domain waktu analog."
+        ],
+        "key_takeaway": "Keandalan antarmuka mixed-signal SoC bergantung pada sinkronisasi kontrol digital bebas-deadlock dengan batas fisik slew rate dan settling RC analog."
+      },
+      "tier_id": "T3",
+      "title": "Mixed-Signal SoC Interfaces: SAR ADC & I/O Pads"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M07-D1",
+          "instructions": "Lengkapi properti SVA (`assume`, `assert`, `cover`) dan konfigurasi SymbiYosys (`bmc` depth 20, `prove` depth 15) pada sub-sistem AXI4/skid-buffer Level 4. Jalankan `sby` dan perbaiki trace kegagalan hingga mode `prove` berstatus `PASS`.",
+          "spaced_review_of": [
+            "M03",
+            "M04"
+          ],
+          "title": "Formal Proof AXI4 & Skid Buffer dengan SVA/SymbiYosys"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D2",
+          "instructions": "Bangun testbench Cocotb dengan minimal 3 `CoverPoint` (alamat, panjang burst, backpressure) dan 1 `CoverCross` untuk sub-sistem SoC Level 4. Jalankan simulasi dan tingkatkan bobot acak hingga total functional coverage >= 95%.",
+          "title": "Functional Coverage >=95% dengan Cocotb Python"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D3",
+          "instructions": "Simulasikan batas domain clock ber-jitter dari model PLL behavioral dan antarmuka ADC di ngspice. Ubah `tjitter` (100 ps, 250 ps, 500 ps) untuk menemukan batas kegagalan margin setup/hold efektif.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Simulasi Batas Clock Ber-Jitter PLL & ADC di ngspice"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D4",
+          "instructions": "Gabungkan log `sby` mode `prove`, laporan XML functional coverage Cocotb, dan hasil `.meas` ngspice ke dalam satu ringkasan signoff. Pastikan seluruh metrik memenuhi ambang batas sebelum finalisasi.",
+          "title": "Integrasi Laporan Signoff Formal, Coverage & Jitter"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "SymbiYosys menyelesaikan mode `prove` pada modul AXI4/skid-buffer dengan status `PASS` dan 0 assertion failure dalam <= 10 menit.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Testbench Cocotb mencapai >= 95% functional coverage pada seluruh `CoverPoint` dan `CoverCross` transaksi AXI4 serta backpressure.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Simulasi ngspice pada model PLL ber-jitter dan ADC behavioral menghasilkan margin setup/hold positif (>= 10% periode clock).",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Eksekusi di WSL2 Ubuntu menggunakan Verilator/Icarus Verilog, SymbiYosys, Cocotb, dan ngspice tanpa simulator komersial.",
+          "Setiap tahap (formal, coverage, ngspice) harus menghasilkan artefak log/waveform yang dapat direproduksi dalam sesi 60 menit."
+        ],
+        "description": "Jalankan alur signoff lengkap untuk sub-sistem SoC Level 4 (AXI4 + skid buffer + CDC) di WSL2 Ubuntu. Buktikan properti protokol dengan SymbiYosys, capai >= 95% functional coverage via Cocotb, dan uji batas clock ber-jitter PLL-ADC di ngspice.",
+        "title": "Signoff Verifikasi Sub-Sistem SoC Level 4 End-to-End"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Setiap drill menyediakan kerangka kode siap pakai (SVA/sby, Cocotb Python, dan ngspice .cir) sehingga peserta langsung fokus memodifikasi properti, coverage bins, dan parameter jitter tanpa terjebak boilerplate.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M03",
+        "M04",
+        "M06"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi format file .sby, mode bmc/prove, dan solver smtbmc untuk formal verification.",
+          "title": "SymbiYosys (SBY) Official Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Cocotb untuk testbench Python berbasis coroutine dan integrasi Verilator/Icarus Verilog.",
+          "title": "Cocotb Official Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/",
+          "verified": true
+        },
+        {
+          "note": "Manual resmi ngspice untuk simulasi transien (.tran), sumber PWL/PULSE, dan pengukuran .meas.",
+          "title": "Ngspice User Manual & Documentation Portal",
+          "type": "docs",
+          "url": "https://ngspice.sourceforge.io/docs.html",
+          "verified": true
+        }
+      ],
+      "summary": "Signoff verifikasi penuh sub-sistem SoC Level 4: bukti formal SymbiYosys, >= 95% coverage Cocotb, dan uji batas jitter PLL-ADC.",
+      "theory": {
+        "core_concepts": [
+          "Formal Signoff: SVA dan SymbiYosys (`bmc` & `prove`) membuktikan ketiadaan deadlock atau pelanggaran protokol AXI4 pada seluruh ruang state.",
+          "Functional Coverage Signoff: `cocotb-coverage` mengukur ketercapaian skenario transaksi dan backpressure secara kuantitatif (>= 95%).",
+          "Jitter-Aware Timing Signoff: simulasi ngspice behavioral pada PLL dan ADC memvalidasi margin setup/hold domain clock."
+        ],
+        "key_takeaway": "Signoff SoC yang kredibel memadukan bukti formal bebas-deadlock, functional coverage terukur di RTL, dan verifikasi margin clock ber-jitter behavioral."
+      },
+      "tier_id": "T3",
+      "title": "Level 5 Capstone: Formal, Coverage & Jitter-Aware Signoff"
+    }
+  ]
+}

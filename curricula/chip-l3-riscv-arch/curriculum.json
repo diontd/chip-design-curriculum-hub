@@ -1,0 +1,738 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l3-riscv-arch",
+  "title": "Chip Design L3: Computer Architecture & Pipelined RISC-V Processor",
+  "domain": "Chip Design / Digital ASIC",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 2 (chip-l2-sv-arith): menguasai Synthesizable SystemVerilog, aritmetika hardware, register file/SRAM, dan pipelining dasar",
+      "Mahir memakai Verilator, Icarus Verilog -g2012, Yosys, dan Surfer/GTKWave di WSL2 Ubuntu"
+    ],
+    "non_goals": [
+      "Out-of-order superscalar execution dan Tomasulo ROB",
+      "AXI4 burst interconnect dan multi-clock CDC",
+      "SystemVerilog OOP UVM verification framework",
+      "Physical design floorplanning dan CTS routing",
+      "Embedded Linux kernel driver development"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source di WSL2 (Verilator, Icarus Verilog -g2012, riscv64-unknown-elf-gcc, Python 3)",
+      "Alokasi waktu 2+ jam/hari dipecah ke unit sesi 60 menit"
+    ],
+    "target_output": "Merancang dan memverifikasi 5-Stage Pipelined RISC-V RV32I Processor Core dalam Synthesizable SystemVerilog lengkap dengan data forwarding, load-use hazard stall, branch prediction/flush, dan bare-metal C test harness yang lolos 100% instruksi RV32I dasar di Verilator."
+  },
+  "tiers": [
+    {
+      "description": "Memahami RV32I ISA dan membangun prosesor Single-Cycle RISC-V fungsional sebagai baseline arsitektur.",
+      "id": "T1",
+      "name": "RISC-V ISA & Single-Cycle Processor Baseline",
+      "order": 1
+    },
+    {
+      "description": "Mem-pipeline prosesor menjadi 5 stage dan menaklukkan data hazards (forwarding/stall) serta control hazards (branch flush/BHT).",
+      "id": "T2",
+      "name": "5-Stage Pipelining & Hazard Resolution",
+      "order": 2
+    },
+    {
+      "description": "Melengkapi akses memori byte/halfword, CSR counters, dan kompilasi bare-metal C hingga Capstone RV32I terverifikasi.",
+      "id": "T3",
+      "name": "Bare-Metal Integration & Level 3 Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M01-D1",
+          "instructions": "Dekode manual 6 instruksi RV32I (R, I, S, B, U, J) untuk memetakan opcode, register, dan bit immediate teracak. Implementasikan `imm_gen.sv` dengan sign-extension dari `instr[31]` dan uji ke-6 formatnya di simulator.",
+          "title": "Manual Binary Decode & Immediate Generator (imm_gen.sv)"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D2",
+          "instructions": "Implementasikan `decoder.sv` untuk memetakan `opcode`, `funct3`, dan `funct7[5]` menjadi sinyal kontrol datapath. Pastikan setiap cabang `always_comb` memiliki nilai default dan lolos lint tanpa warning latch.",
+          "title": "Combinational Control Decoder (decoder.sv) & Zero-Latch Lint"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D3",
+          "instructions": "Susun program assembly `test_isa.s` berisi minimal 37 instruksi RV32I dengan immediate positif dan negatif, lalu assemble ke format hex. Bandingkan output `imm_out` dan sinyal kontrol testbench terhadap hasil disassembly resmi.",
+          "title": "Cross-Verification dengan Assembler RISC-V & Simulator"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Output `imm_out` 32-bit cocok 100% dengan nilai assembler untuk seluruh 6 format (R, I, S, B, U, J) pada minimal 40 vektor uji.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Modul `decoder.sv` dan `imm_gen.sv` lolos lint dengan 0 warning serta menghasilkan sinyal kontrol akurat untuk minimal 37 instruksi RV32I.",
+          "id": "M01-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Murni combinational logic dalam Synthesizable SystemVerilog tanpa inferred latch.",
+          "Lolos lint Verilator dengan 0 warning dan 0 error.",
+          "Diverifikasi terhadap minimal 40 instruksi RV32I dari assembler resmi."
+        ],
+        "description": "Integrasikan `imm_gen.sv` dan `decoder.sv` ke dalam modul `decode_stage.sv`. Verifikasi kebenaran sinyal kontrol dan immediate terhadap minimal 40 instruksi RV32I (positif dan negatif) menggunakan simulasi Verilator.",
+        "title": "RV32I Instruction Decoder & Immediate Generator Testbench"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Transisi dari Level 2 (RTL datapath & fast adder) dijembatani dengan worked-example skeleton SystemVerilog untuk Immediate Generator dan Makefile verifikasi terhadap riscv64-unknown-elf-as/objdump.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "RISC-V International",
+          "note": "Referensi resmi Volume I: Unprivileged ISA untuk spesifikasi bit-level RV32I, opcode, funct3, funct7, dan aturan sign-extension immediate.",
+          "title": "The RISC-V Instruction Set Manual, Volume I: Unprivileged ISA",
+          "type": "docs",
+          "url": "https://github.com/riscv/riscv-isa-manual",
+          "verified": true
+        },
+        {
+          "author": "UC Berkeley CS61C",
+          "note": "Ringkasan cepat format instruksi R/I/S/B/U/J dan tabel opcode RV32I (RISC-V Green Card).",
+          "title": "CS 61C Course Notes",
+          "type": "docs",
+          "url": "https://notes.cs61c.org/",
+          "verified": true
+        },
+        {
+          "author": "Sarah L. Harris, David Harris",
+          "note": "Bab 6–7 membahas arsitektur RISC-V RV32I, format instruksi, dan perancangan decoder combinational dalam SystemVerilog.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Merancang Immediate Generator dan Control Decoder RV32I dalam SystemVerilog serta memverifikasinya terhadap assembler resmi.",
+      "theory": {
+        "core_concepts": [
+          "6 Format RV32I (R, I, S, B, U, J): posisi tetap `opcode`, `rd`, `rs1`, dan `rs2` menyederhanakan pembacaan register paralel sebelum decode selesai.",
+          "Sign-Extension & Scrambling: bit tanda `instr[31]` selalu di MSB, sedangkan immediate B/J diacak dengan bit-0 implisit bernilai 0.",
+          "Combinational Control: pemetaan `opcode`, `funct3`, dan `funct7[5]` wajib memakai nilai default di awal `always_comb` untuk mencegah latch."
+        ],
+        "key_takeaway": "Format instruksi RV32I mengunci posisi register dan bit tanda di MSB agar Immediate Generator dan Control Decoder bekerja paralel dalam satu siklus."
+      },
+      "tier_id": "T1",
+      "title": "RISC-V RV32I ISA, Instruction Formats & Decoder Design"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M02-D1",
+          "instructions": "Implementasikan `alu_rv32i.sv` dan two-level `control_unit.sv` (Main Decoder + ALU Decoder) dengan default assignment di `always_comb`. Uji seluruh opcode utama (R-type, I-type, `lw`, `sw`, `beq`, `jal`) dan pastikan lolos lint.",
+          "title": "Implementasi ALU & Two-Level Control Unit"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D2",
+          "instructions": "Buat `regfile_32x32.sv` (2 read port kombinasional, 1 write port sinkron, `x0` terkunci 0) serta `imem.sv` dan `dmem.sv` word-aligned. Uji penulisan ke `x0` untuk memastikan nilainya tetap 0 dan verifikasi tulis-baca `dmem`.",
+          "title": "Register File x0-Safe & Harvard IMEM/DMEM"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M02-D3",
+          "instructions": "Hubungkan seluruh modul ke `rv32i_single_cycle.sv` dan muat program uji aritmatika serta `sw`/`lw` sederhana. Jalankan simulasi selama 6 siklus clock dan periksa waveform untuk memastikan nilai register tujuan sesuai.",
+          "title": "Integrasi Top-Level & Trace Waveform RV32I"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Prosesor RV32I single-cycle lolos lint Verilator dengan 0 error dan 0 warning latch.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Eksekusi program assembly minimal 15 instruksi (R-type, I-type, `lw`, `sw`, `beq`, `jal`) menghasilkan 100% nilai register dan memori sesuai referensi.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Nilai register `x0` tetap `0x00000000` pada 100% siklus setelah diuji instruksi `addi x0, x0, 42`.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Lolos lint Verilator tanpa warning latch atau width mismatch.",
+          "Register `x0` selalu bernilai `0x00000000` meski menjadi target instruksi tulis.",
+          "Waveform eksekusi diverifikasi di Surfer atau GTKWave."
+        ],
+        "description": "Integrasikan seluruh modul datapath dan control unit menjadi prosesor RV32I single-cycle. Jalankan program assembly dasar berisi loop, branch, load/store, dan jump dari file `.hex` hingga selesai di Verilator.",
+        "title": "Single-Cycle RV32I Core Menjalankan Program Loop & Memory-Copy"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 dan 2 menyediakan kerangka SystemVerilog dan Makefile siap-jalan (worked example) agar pembelajar fokus pada logika dekoder dan wiring datapath sebelum integrasi penuh di Drill 3.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "Sarah L. Harris & David Money Harris",
+          "note": "Bab 7 (Microarchitecture) membahas desain Single-Cycle RISC-V Datapath dan Control Unit dalam SystemVerilog secara bertahap.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Repositori resmi RISC-V Instruction Set Manual (Bab 2: RV32I Base Integer Instruction Set) sebagai rujukan encoding opcode, funct3, funct7, dan semantik instruksi.",
+          "title": "riscv/riscv-isa-manual: RISC-V Instruction Set Manual",
+          "type": "docs",
+          "url": "https://github.com/riscv/riscv-isa-manual",
+          "verified": true
+        }
+      ],
+      "summary": "Merakit Single-Cycle RV32I Datapath dan Control Unit hingga mampu mengeksekusi program assembly dasar end-to-end.",
+      "theory": {
+        "core_concepts": [
+          "Datapath Partitioning: memisahkan elemen state sinkron (PC, tulis RegFile, tulis DMEM) dari jalur kombinasional agar 1 instruksi tuntas dalam 1 siklus.",
+          "Two-Level Control: Main Decoder memetakan `opcode` ke sinyal datapath, sementara ALU Decoder memetakan `funct3`/`funct7[5]` ke `alu_ctrl`.",
+          "Critical Path Single-Cycle: jalur terpanjang (PC -> IMEM -> RegFile -> ALU -> DMEM -> RegFile) membatasi frekuensi clock maksimum."
+        ],
+        "key_takeaway": "Prosesor single-cycle menuntaskan satu instruksi per clock dengan memisahkan elemen state sinkron dari datapath kombinasional dan dekoder kontrol dua tingkat."
+      },
+      "tier_id": "T1",
+      "title": "Single-Cycle RV32I Datapath & Control Unit"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M03-D1",
+          "instructions": "Jalankan analisis longest topological path (`ltp`) di Yosys pada top-level single-cycle dari M02 dalam kondisi flat. Catat jumlah logic level terpanjang dan identifikasi 3 modul penyumbang delay utama.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Audit Critical Path Single-Cycle via Yosys ltp"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M03-D2",
+          "instructions": "Bangun pipeline register `if_id.sv` dan `id_ex.sv` yang mendukung kontrol `en` (stall) dan `flush` (injeksi NOP `32'h0000_0013`). Pastikan kedua modul lolos lint Verilator tanpa warning.",
+          "title": "Implementasi Pipeline Register IF/ID & ID/EX dengan Stall/Flush"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M03-D3",
+          "instructions": "Lengkapi `ex_mem.sv` dan `mem_wb.sv`, lalu hubungkan seluruh 5 stage pada `rv32i_pipeline_top.sv`. Jalankan 3 instruksi independen berjarak NOP di Verilator dan verifikasi propagasi sinyal antar-stage pada waveform.",
+          "title": "Wiring 5-Stage Datapath & Verifikasi Propagasi di Verilator"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Laporan Yosys `ltp` menunjukkan kedalaman logika desain 5-stage pipeline turun minimal 40% dibanding desain single-cycle M02.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Kompilasi Verilator selesai dengan 0 error dan 0 warning, serta 3 instruksi independen menulis hasil `rd` benar di WB dalam <= 10 siklus.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Waveform membuktikan `if_id` tertahan saat `en=0` dan berubah menjadi NOP `32'h00000013` pada tepi clock berikutnya saat `flush=1`.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Semua modul wajib lolos lint Verilator tanpa suppress warning.",
+          "Perbandingan critical path diukur menggunakan Yosys `ltp` pada kondisi flat (`flatten; opt`)."
+        ],
+        "description": "Partisi prosesor single-cycle M02 menjadi 5-stage pipeline (IF, ID, EX, MEM, WB) dengan 4 pipeline registers yang mendukung `en` dan `flush`. Buktikan penurunan critical path di Yosys serta kebenaran propagasi instruksi di Verilator.",
+        "title": "Single-Cycle to 5-Stage Pipeline Partitioning & LTP Audit"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 diawali worked-example skrip Yosys (flatten; opt; ltp) dan kerangka modul pipeline register if_id.sv agar transisi dari single-cycle datapath (M02) ke 5-stage pipeline berjalan mulus tanpa kebingungan sintaks.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "David M. Harris, Sarah L. Harris",
+          "note": "Bab 7 membahas arsitektur 5-stage pipelined RISC-V (IF/ID/EX/MEM/WB) beserta struktur pipeline registers dan sinyal stall/flush.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi YosysHQ (cari perintah `ltp` / Longest Topological Path untuk mengukur kedalaman logika critical path setelah `flatten`).",
+          "title": "YosysHQ Docs documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi kompilasi SystemVerilog ke C++ dan tracing VCD untuk simulasi cycle-accurate di WSL2 Ubuntu.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Mengaudit critical path single-cycle di Yosys dan memecahnya menjadi 5-stage pipeline dengan kontrol stall/flush awal.",
+      "theory": {
+        "core_concepts": [
+          "Critical Path & Logic Depth: frekuensi clock single-cycle dibatasi jalur kombinasional terpanjang yang dapat diukur dengan `ltp` di Yosys.",
+          "5-Stage Partitioning: memecah eksekusi menjadi IF, ID, EX, MEM, WB dengan 4 pipeline register agar 5 instruksi berjalan paralel.",
+          "Stall & Flush Control: setiap pipeline register butuh `en` untuk menahan state saat stall dan `flush` untuk menyisipkan NOP."
+        ],
+        "key_takeaway": "Mempartisi datapath menjadi 5 stage memangkas critical path per siklus secara drastis asalkan setiap batas stage memiliki kontrol `en` dan `flush` yang sinkron."
+      },
+      "tier_id": "T2",
+      "title": "Single-Cycle Critical Path & 5-Stage Pipeline Partitioning"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M04-D1",
+          "instructions": "Simulasikan pipeline 5-stage M03 tanpa forwarding menggunakan 4 instruksi RAW berantai (`add`, `sub`, `and`, `or`). Inspeksi waveform untuk menandai siklus saat instruksi membaca nilai lama register sebelum WB selesai.",
+          "spaced_review_of": [
+            "M03"
+          ],
+          "title": "Spaced Review: Observasi RAW Hazard di Pipeline M03"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D2",
+          "instructions": "Implementasikan `forwarding_unit.sv` untuk jalur bypass EX-to-EX dan MEM-to-EX dengan pengecualian `rd != 0`, lalu hubungkan ke mux input ALU. Uji pada 10 kasus RAW berjarak 1 siklus, 2 siklus, dan target `x0` hingga 100% cocok dengan golden model.",
+          "title": "Implementasi Forwarding Unit (EX-to-EX & MEM-to-EX)"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D3",
+          "instructions": "Implementasikan `hazard_unit.sv` untuk mendeteksi load-use hazard (`lw` diikuti pemakai `rd_e`) dan menghasilkan `stall_f`, `stall_d`, serta `flush_e`. Uji pasangan `lw` lalu `add` di Verilator dan pastikan tepat 1 bubble NOP masuk ke tahap EX pada waveform.",
+          "title": "Hazard Detection Unit & 1-Cycle Load-Use Stall Bubble"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi 10 kombinasi RAW berantai (jarak 1-2 siklus dan target `x0`) menghasilkan 100% nilai register identik dengan golden model pada CPI = 1.0.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Skenario load-use menyisipkan tepat 1 siklus bubble (`stall_f=1`, `stall_d=1`, `flush_e=1`) pada waveform dengan 0 mismatch terhadap golden output.",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Sintesis Yosys pada `forwarding_unit.sv` dan `hazard_unit.sv` melaporkan 0 error dan 0 inferred latch.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Logika forwarding dan hazard detection wajib pure combinational tanpa inferred latch di Yosys.",
+          "Tetap mempertahankan arsitektur single-issue in-order 5-stage pipeline."
+        ],
+        "description": "Integrasikan `forwarding_unit.sv` dan `hazard_unit.sv` ke dalam top-level 5-stage pipeline M03. Jalankan program uji gabungan (R-type berantai, `lw` diikuti `add`, dan tulis ke `x0`) di Verilator serta verifikasi hasil register dan waveform.",
+        "title": "Integrasi Forwarding Network & Load-Use Stall pada Core 5-Stage"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 memakai pendekatan concrete-before-abstract dengan mengamati langsung kegagalan RAW hazard pada pipeline M03 di waveform sebelum menulis logika bypass. Drill 2 dan Drill 3 menyediakan worked-example SystemVerilog skeleton agar pembelajar fokus pada integrasi dan verifikasi di Verilator dalam sesi 60 menit.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "author": "Sarah L. Harris, David M. Harris",
+          "note": "Bab 7 (Pipelined Processor): Persamaan logika Forwarding Unit (ForwardAE/ForwardBE) dan Hazard Detection Unit (lwStall, StallF, StallD, FlushE) untuk RISC-V.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "author": "David A. Patterson, John L. Hennessy",
+          "note": "Bab 4 (The Processor): Analisis Read-After-Write (RAW) data hazards, prioritas EX-to-EX vs MEM-to-EX forwarding, dan 1-cycle load-use stall bubble.",
+          "title": "Computer Organization and Design: The Hardware/Software Interface (RISC-V Edition)",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Verilator untuk flag kompilasi SystemVerilog (--cc --exe --build --trace -Wall) dan debugging waveform FST/VCD di WSL2.",
+          "title": "Verilator User's and Reference Guide (Latest)",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Mendeteksi RAW data hazards serta membangun Forwarding Network dan Hazard Detection Unit untuk 1-cycle load-use stall.",
+      "theory": {
+        "core_concepts": [
+          "RAW Data Hazard: terjadi saat instruksi di EX membaca register yang masih diproses di tahap MEM atau WB.",
+          "Forwarding Network: jalur bypass kombinasional dari EX/MEM atau MEM/WB ke input ALU dengan prioritas EX-to-EX dan pengecualian `x0`.",
+          "Load-Use Stall: karena data `lw` baru tersedia di akhir MEM, Hazard Unit membekukan PC dan IF/ID serta menyisipkan 1 NOP ke ID/EX."
+        ],
+        "key_takeaway": "Forwarding menyelesaikan hampir semua RAW hazard tanpa kehilangan siklus, kecuali load-use hazard yang wajib ditahan tepat 1 siklus."
+      },
+      "tier_id": "T2",
+      "title": "Data Hazards, Forwarding Network & Load-Use Stall"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M05-D1",
+          "instructions": "Perluas `hazard_unit.sv` dengan input `PCSrcE` agar `FlushD = PCSrcE` dan `FlushE = lwStall | PCSrcE`. Simulasikan untuk memastikan `lwStall` hanya mengaktifkan `FlushE`, sedangkan `PCSrcE` mengaktifkan `FlushD` dan `FlushE`.",
+          "spaced_review_of": [
+            "M03"
+          ],
+          "title": "Spaced Review M03 & Perluasan Flush Unit"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M05-D2",
+          "instructions": "Hubungkan `FlushD` ke clear `IF/ID` (NOP) dan `FlushE` ke clear sinyal kontrol `ID/EX`, lalu uji dengan program loop C bare-metal. Periksa waveform untuk memastikan setiap branch taken memicu tepat 2 siklus bubble tanpa merusak register.",
+          "title": "Static Predict-Not-Taken & Verilator Flush Trace"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M05-D3",
+          "instructions": "Implementasikan 2-bit Branch History Table (`bht_2bit.sv`) berkapasitas 16 entri yang diindeks `PC[5:2]` dengan saturating counter. Jalankan nested loop 20 iterasi dan bandingkan jumlah misprediction terhadap mode static predict-not-taken.",
+          "title": "2-bit BHT Saturating Counter & Akurasi Loop"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M05-D4",
+          "instructions": "Tambahkan counter `cycle_count` dan `instret_count` di testbench untuk mengukur `CPI` pada mode static predict-not-taken vs 2-bit BHT. Catat selisih CPI dan identifikasi kasus aliasing pada indeks `PC[5:2]`.",
+          "title": "Pengukuran CPI & Trade-off Branch Penalty"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi program branch/jump minimal 50 instruksi menghasilkan 100% nilai register dan memori benar dengan bukti trace `FlushD`/`FlushE` di waveform.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "2-bit BHT 16-entri mencapai akurasi >= 80% pada nested loop 20 iterasi dan menurunkan CPI minimal 15% dibanding static predict-not-taken.",
+          "id": "M05-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Menggunakan Synthesizable SystemVerilog yang lolos lint Verilator tanpa warning.",
+          "Semua pengujian berjalan di Verilator dengan toolchain bare-metal dan inspeksi waveform."
+        ],
+        "description": "Integrasikan Hazard Unit (Forwarding + `lwStall` + `FlushD`/`FlushE`) dan 2-bit BHT 16-entri ke datapath 5-stage RV32I. Jalankan benchmark loop bersarang C bare-metal dan bandingkan cycle count, misprediction, serta CPI kedua mode prediksi.",
+        "title": "Control Hazard & 2-bit BHT Integration pada 5-Stage RV32I"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 memicu spaced review M03 (lwStall) terlebih dahulu sebelum menambahkan sinyal FlushD dan FlushE. Setiap drill menyertakan kerangka SystemVerilog/C/Makefile siap pakai di WSL2 Ubuntu.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "author": "Sarah L. Harris & David Money Harris",
+          "note": "Bab 7.5: Pipelined Processor — pembahasan detail Hazard Unit, FlushD, FlushE, dan kontrol branch pada arsitektur RISC-V 5-stage.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "author": "UC Berkeley EECS",
+          "note": "Situs resmi kuliah CS61C (Great Ideas in Computer Architecture) yang memuat catatan kuliah RISC-V Pipelining, Control Hazards, Static vs Dynamic Branch Prediction, dan dampak branch penalty terhadap CPI.",
+          "title": "Home | CS61C Fall 2026",
+          "type": "docs",
+          "url": "https://cs61c.org/",
+          "verified": true
+        }
+      ],
+      "summary": "Menangani control hazards dengan pipeline flush serta membandingkan static predict-not-taken terhadap 2-bit BHT dan dampaknya pada CPI.",
+      "theory": {
+        "core_concepts": [
+          "Control Hazard & Flush: karena branch selesai di EX, dua instruksi di IF dan ID harus dibatalkan menjadi NOP via `FlushD` dan `FlushE` saat meleset.",
+          "Static vs 2-bit BHT: predict-not-taken terkena penalty 2 siklus tiap branch taken, sedangkan 2-bit saturating counter BHT mempertahankan pola loop.",
+          "Branch Penalty & CPI: setiap misprediction menambah stall sebesar branch penalty sehingga menaikkan CPI efektif."
+        ],
+        "key_takeaway": "Control hazard diselesaikan dengan memprediksi arah branch di Fetch dan melakukan flush pada Decode serta Execute hanya ketika prediksi meleset."
+      },
+      "tier_id": "T2",
+      "title": "Control Hazards, Pipeline Flush & Branch Prediction Basics"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M06-D1",
+          "instructions": "Lengkapi unit `mem_align.sv` untuk mendukung `LB`/`LBU`/`LH`/`LHU`/`SB`/`SH` menggunakan `addr[1:0]` dan write strobe `wstrb[3:0]`. Simulasikan keempat offset byte (`2'b00` s.d. `2'b11`) untuk memastikan alignment dan sign/zero-extension akurat.",
+          "spaced_review_of": [
+            "M04"
+          ],
+          "title": "Byte/Halfword Alignment & Sign-Extension Drill"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M06-D2",
+          "instructions": "Implementasikan `csr_counters.sv` untuk counter 64-bit read-only `cycle` (`0xC00`/`0xC80`) dan `instret` (`0xC02`/`0xC82`). Hubungkan `instret_inc` hanya ke commit valid di stage `WB` (abaikan bubble) dan verifikasi di waveform.",
+          "title": "CSR Cycle & Instret Counter Integration"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D3",
+          "instructions": "Siapkan `crt0.S`, `linker.ld`, `main.c`, dan `Makefile` untuk mengkompilasi program C bare-metal (`-march=rv32i -mabi=ilp32 -nostdlib`) ke `prog.hex`. Muat `prog.hex` ke instruction memory Verilator dan verifikasi eksekusi akses byte serta pembacaan CSR `cycle`.",
+          "title": "Bare-Metal C ke .hex Test Harness di WSL2"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Unit `mem_align` dan datapath core lulus 100% kasus uji `LB`, `LBU`, `LH`, `LHU`, `SB`, `SH` pada 4 offset byte dengan 0 mismatch.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Program C bare-metal terkonversi ke `prog.hex`, dieksekusi di Verilator dalam <= 5000 cycle, dan melaporkan `instret >= 20` serta `cycle >= instret`.",
+          "id": "M06-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan flag kompilasi `-march=rv32i -mabi=ilp32 -nostdlib -ffreestanding` tanpa ekstensi M/A/C.",
+          "Pastikan `wstrb` bernilai `4'b0000` saat tidak ada instruksi store di stage `MEM`."
+        ],
+        "description": "Integrasikan `mem_align` dan `csr_counters` ke dalam pipeline RV32I. Jalankan program C bare-metal (Fibonacci ke-10 dan modifikasi array `uint8_t`) melalui `prog.hex` di Verilator lalu cetak `cycle`, `instret`, dan hasil komputasi.",
+        "title": "Bare-Metal C Fibonacci & Byte-Buffer Benchmark di Verilator"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1–3 menyediakan worked-example skeleton SystemVerilog, C, dan Makefile agar pembelajar dapat langsung menguji alignment, CSR counter, dan alur ELF-to-hex dalam 10 menit pertama tanpa tersandung boilerplate linker script.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M04",
+        "M05"
+      ],
+      "resources": [
+        {
+          "author": "RISC-V International",
+          "note": "Bab RV32I Base Integer Instruction Set (Load/Store byte & halfword) serta Zicsr Extension (`cycle`/`instret`).",
+          "title": "RISC-V ISA Manual",
+          "type": "docs",
+          "url": "https://riscv.github.io/riscv-isa-manual/",
+          "verified": true
+        },
+        {
+          "author": "Wilson Snyder / Veripool",
+          "note": "Panduan resmi C++ testbench wrapper, `$readmemh`, dan waveform tracing di Verilator.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        },
+        {
+          "author": "RISC-V Collaboration",
+          "note": "Referensi resmi `riscv64-unknown-elf-gcc` dan `objcopy` untuk kompilasi bare-metal RV32I (`-march=rv32i -mabi=ilp32`).",
+          "title": "riscv-gnu-toolchain (GitHub)",
+          "type": "tool",
+          "url": "https://github.com/riscv-collab/riscv-gnu-toolchain",
+          "verified": true
+        }
+      ],
+      "summary": "Mengimplementasikan byte/halfword memory alignment, CSR performance counters, dan alur kompilasi C bare-metal ke .hex untuk Verilator.",
+      "theory": {
+        "core_concepts": [
+          "Byte/Halfword Alignment: `addr[1:0]` menggeser data tulis dan membentuk `wstrb[3:0]`, serta memilih sign/zero-extension pada data baca.",
+          "Zicsr Counters: `cycle` menghitung setiap clock, sedangkan `instret` hanya menghitung instruksi valid yang commit di `WB` tanpa bubble.",
+          "Bare-Metal C Flow: kompilasi C tanpa OS menjadi ELF, ekstraksi binary mentah, lalu format 32-bit hex untuk `$readmemh`."
+        ],
+        "key_takeaway": "Memisahkan byte-lane alignment, menghitung commit valid pada CSR, dan mengonversi ELF ke `.hex` memampukan core menjalankan serta mengukur program C nyata."
+      },
+      "tier_id": "T3",
+      "title": "Memory Alignment, CSR Counters & Bare-Metal C Test Harness"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M07-D1",
+          "instructions": "Lakukan spaced review unit forwarding dan hazard detection pada skenario EX-to-EX, MEM-to-EX, dan load-use hazard. Pastikan waveform menunjukkan stall 1 siklus pada PC dan IF/ID serta 1 bubble NOP di ID/EX.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Spaced Review: Forwarding & Load-Use Hazard"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D2",
+          "instructions": "Lengkapi integrasi `dmem_align` (LB, LH, LBU, LHU, SB, SH) dan CSR `mcycle`/`minstret` pada stage MEM/WB. Verifikasi seluruh offset byte (`2'b00..2'b11`) dan pastikan lolos lint Verilator dengan 0 warning.",
+          "title": "Byte/Halfword Memory Alignment & CSR Counter"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M07-D3",
+          "instructions": "Siapkan alur kompilasi bare-metal C ke `.hex` serta tambahkan MMIO sederhana pada alamat `0x10000000` di testbench Verilator untuk mencetak karakter ke stdout. Verifikasi program C mencetak `'OK'` dan berhenti saat menulis signature.",
+          "title": "Bare-Metal C Toolchain & Verilator Harness"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M07-D4",
+          "instructions": "Kompilasi suite resmi `riscv-tests` (`isa/rv32ui-p-*`) menjadi `.hex` dan jalankan otomatis di Verilator. Jika ada tes gagal, telusuri PC pada waveform di Surfer dan perbaiki logika kontrol hingga seluruh tes lolos.",
+          "title": "Eksekusi & Debug Suite Resmi rv32ui-p-*"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Core lolos 100% suite `isa/rv32ui-p-*` (minimal 38/38 instruksi RV32I) di Verilator dengan exit signature pass (`tohost == 1`).",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Menjalankan 1 benchmark C bare-metal di Verilator dan mencatat `mcycle`, `minstret`, serta CPI terukur <= 1.35 dengan bukti waveform.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Lint Verilator dan sintesis Yosys menghasilkan 0 error dan 0 inferred latch.",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Synthesizable SystemVerilog lolos lint Verilator dan sintesis Yosys tanpa inferred latch.",
+          "Kompilasi bare-metal menggunakan `-march=rv32i -mabi=ilp32 -nostdlib`."
+        ],
+        "description": "Integrasikan seluruh modul 5-stage RV32I core (forwarding, hazard stall, branch flush, byte memory, CSR) dan pastikan 100% tes `rv32ui-p-*` lolos di Verilator. Jalankan benchmark C bare-metal untuk mengukur `mcycle`, `minstret`, dan CPI aktual.",
+        "title": "RV32I 5-Stage Core Verification & Bare-Metal CPI Benchmark"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Gunakan worked-example skeleton SystemVerilog (dmem_align), linker script (link.ld), dan Makefile pada Drill 2-3 agar transisi dari unit hazard M06 ke eksekusi bare-metal C berjalan mulus dalam sesi 60 menit.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M06"
+      ],
+      "resources": [
+        {
+          "author": "David A. Patterson & John L. Hennessy",
+          "note": "Bab 4: The Processor — referensi utama arsitektur datapath 5-stage, forwarding, dan hazard control RISC-V.",
+          "title": "Computer Organization and Design: The Hardware/Software Interface (RISC-V Edition)",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "RISC-V Instruction Set Manual, Volume I: Unprivileged Architecture — Chapter 1 (RV32I Base Integer Instruction Set) & Zicsr untuk referensi encoding instruksi dan CSR counter.",
+          "title": "Ratified Specifications - RISC-V International",
+          "type": "docs",
+          "url": "https://riscv.org/technical/specifications/",
+          "verified": true
+        },
+        {
+          "note": "Direktori isa/rv32ui/ untuk unit test resmi seluruh instruksi dasar RV32I.",
+          "title": "riscv-software-src/riscv-tests",
+          "type": "tool",
+          "url": "https://github.com/riscv-software-src/riscv-tests",
+          "verified": true
+        },
+        {
+          "note": "Panduan menulis C++ testbench wrapper, tracing FST/VCD, dan opsi lint --lint-only -Wall di Verilator.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
+        }
+      ],
+      "summary": "Integrasi penuh 5-Stage Pipelined RV32I Core yang lolos suite uji rv32ui-p-* dan menjalankan benchmark C bare-metal dengan pengukuran CPI.",
+      "theory": {
+        "core_concepts": [
+          "Integrasi 5-Stage & CSR: menggabungkan pipeline IF-ID-EX-MEM-WB, hazard unit, dan CSR `mcycle`/`minstret` untuk mengukur CPI aktual.",
+          "Byte Memory & MMIO: menangani alignment byte/halfword serta Memory-Mapped I/O pada stage MEM untuk output karakter.",
+          "Bare-Metal Boot & Signature: alur `crt0.S` dan mekanisme `tohost` memungkinkan verifikasi otomatis kepatuhan instruksi di Verilator."
+        ],
+        "key_takeaway": "Integrasi prosesor pipelined tuntas saat seluruh instruksi dasar lolos uji kepatuhan `rv32ui` dan mampu mengeksekusi kode C bare-metal dengan CPI terukur."
+      },
+      "tier_id": "T3",
+      "title": "Level 3 Capstone: 5-Stage Pipelined RISC-V RV32I Processor Core"
+    }
+  ]
+}

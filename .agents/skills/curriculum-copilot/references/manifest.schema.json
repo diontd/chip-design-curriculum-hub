@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Curriculum Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["curricula"],
+  "properties": {
+    "curricula": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug", "title", "domain", "node_count", "estimated_hours", "path"],
+        "properties": {
+          "slug": {"type": "string", "pattern": "^[a-z0-9-]+$", "minLength": 3},
+          "title": {"type": "string", "minLength": 3},
+          "domain": {"type": "string", "minLength": 2},
+          "node_count": {"type": "integer", "minimum": 1},
+          "estimated_hours": {"type": "number", "minimum": 0},
+          "path": {"type": "string", "pattern": "^curricula/[a-z0-9-]+/curriculum\\.json$"}
+        }
+      }
+    }
+  }
+}

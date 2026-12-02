@@ -1,0 +1,747 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l8c-floorplan-pdn",
+  "title": "Chip Design L8C: Floorplanning, Macro Placement, PDN & Congestion",
+  "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 7C: mahir MCMM STA, Multi-Vt, dan SDC lanjut"
+    ],
+    "non_goals": [
+      "Custom RF dan analog transistor amplifier design",
+      "SystemVerilog OOP UVM verification framework",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source (OpenROAD, OpenSTA, KLayout, Sky130)"
+    ],
+    "target_output": "Merancang Congestion-Free Multi-Macro Floorplan & PDN Signoff di OpenROAD (4+ SRAM macros, 0 routing overflow, IR-drop < 5% VDD)."
+  },
+  "tiers": [
+    {
+      "description": "Menguasai floorplanning dan penempatan SRAM macro bebas blokade.",
+      "id": "T1",
+      "name": "Floorplanning & Macro Placement",
+      "order": 1
+    },
+    {
+      "description": "Merancang PDN, menganalisis IR-Drop/EM, dan mengendalikan kongesti.",
+      "id": "T2",
+      "name": "PDN, IR-Drop & Congestion Control",
+      "order": 2
+    },
+    {
+      "description": "Mengoptimasi pre-CTS timing hingga Capstone Multi-Macro Floorplan.",
+      "id": "T3",
+      "name": "Pre-CTS Optimization & Level 8C Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M01-D1",
+          "instructions": "Jalankan floorplan pada desain uji sky130hd dengan tiga nilai core utilization berbeda (40%, 60%, 75%) dan aspect ratio 1.0. Catat ukuran die, core area, serta jumlah row yang terbentuk, lalu periksa rasio ruang kosong secara visual di GUI.",
+          "title": "Eksperimen Utilization dan Aspect Ratio di OpenROAD"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M01-D2",
+          "instructions": "Uji tiga variasi aspect ratio (0.5, 1.0, 2.0) pada utilization 50%, lalu tempatkan I/O pin pada layer metal horizontal dan vertikal sambil mengecualikan satu sisi die. Periksa laporan dan GUI untuk memastikan tidak ada pin bertumpuk atau keluar dari track grid.",
+          "title": "Penempatan I/O Pin dan Constraint Sisi Die"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D3",
+          "instructions": "Hitung lebar channel minimum antar-blok dari jumlah track routing, pitch metal, dan margin halo. Terapkan nilai tersebut pada floorplan dua macro uji, lalu verifikasi jarak antar-tepi di GUI tanpa overlap.",
+          "title": "Kalkulasi dan Validasi Lebar Channel Antar-Blok"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "File floorplan DEF/ODB terbentuk dengan core utilization 45%–60%, aspect ratio 1.0 ± 0.05, dan 0 error inisialisasi track.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "100% I/O pin terpasang pada layer met2/met3 dengan 0 unplaced pins, 0 overlap, dan sejajar pada routing track grid.",
+          "id": "M01-G2"
+        },
+        {
+          "criterion": "Lebar channel antar-blok memiliki margin >= 100% dari kebutuhan track routing minimum dengan 0 overlap pada inspeksi GUI.",
+          "id": "M01-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Menggunakan PDK sky130hd di OpenROAD pada WSL2 Ubuntu (batas RAM 16 GB).",
+          "Menggunakan parameter utilization dan aspect ratio (tanpa hardcode die_area).",
+          "Seluruh I/O pin berada pada layer met2/met3 dengan minimal satu sisi die dikecualikan."
+        ],
+        "description": "Rancang floorplan awal satu blok digital sky130hd yang mengintegrasikan perhitungan aspect ratio, core utilization, penempatan I/O pin dengan exclusion constraint, dan channel margin antar-blok. Ekspor hasil ke DEF dan verifikasi bebas overlap di OpenROAD GUI serta KLayout.",
+        "title": "Floorplan Ekonomi & Pin Placement untuk Blok Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai Drill 1 dengan skrip Tcl contoh yang sudah berfungsi di OpenROAD Flow Scripts (sky130hd) sebelum memodifikasi parameter utilization, aspect ratio, dan pin exclusion secara mandiri.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu",
+          "note": "Bab Chip Planning (Floorplanning) membahas formulasi matematis area, aspect ratio, dan I/O placement.",
+          "title": "VLSI Physical Design: From Graph Partitioning to Timing Closure",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Referensi resmi sintaks initialize_floorplan (-utilization, -aspect_ratio, -core_space) dan place_pins (-hor_layers, -ver_layers, -exclude).",
+          "title": "OpenROAD Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi konfigurasi CORE_UTILIZATION, CORE_ASPECT_RATIO, dan CORE_MARGIN pada floorplan.tcl untuk sky130hd.",
+          "title": "OpenROAD Flow Scripts (ORFS) Documentation",
+          "type": "docs",
+          "url": "https://openroad-flow-scripts.readthedocs.io/en/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Ekonomi floorplan: aspect ratio, core utilization, I/O pin placement, dan lebar channel antar-blok.",
+      "theory": {
+        "core_concepts": [
+          "Core Utilization (45%–65% awal): menyisakan ruang untuk buffer insertion, CTS, dan routing tanpa memicu congestion.",
+          "Aspect Ratio (Height/Width): menentukan bentuk die, panjang wire rata-rata, serta distribusi I/O pin di perimeter.",
+          "I/O Pin & Channel Width: menyelaraskan pin ke track grid serta menghitung jarak antar-blok dari kebutuhan track dan halo."
+        ],
+        "key_takeaway": "Floorplan ekonomis menyeimbangkan utilization, aspect ratio, dan lebar channel sejak awal agar placement dan routing bebas congestion."
+      },
+      "tier_id": "T1",
+      "title": "Die/Block Floorplanning & Aspect Ratio Economics"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 40,
+          "id": "M02-D1",
+          "instructions": "Aktifkan tampilan flyline pada desain 4-SRAM di OpenROAD GUI dan identifikasi dua pasangan macro-ke-I/O terpadat. Posisikan macro ke tepi die dengan orientasi pin menghadap pusat core tanpa memutus jalur data utama.",
+          "title": "Inspeksi Flyline & Orientasi Pin Macro di OpenROAD GUI"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D2",
+          "instructions": "Jalankan macro placement dengan variasi ukuran halo (5 um vs 15 um) dan aktifkan site-grid snapping. Bandingkan lebar channel di sekitar pin macro serta pastikan halo tidak bertumpuk dengan batas core.",
+          "title": "Konfigurasi Macro Halo & Site-Grid Snapping via Tcl"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D3",
+          "instructions": "Tambahkan placement blockage pada celah sempit (notch) di antara dua SRAM macro yang berdekatan. Jalankan global placement singkat dan pastikan 0 standard cell masuk ke area blockage tersebut.",
+          "title": "Pencegahan Notch dengan Placement Blockage"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Seluruh 4 SRAM macro berada di tepi die dengan 0 overlap antar-macro dan 0 pelanggaran site-grid snapping.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Macro halo >= 10 um dan placement blockage terpasang pada seluruh celah antar-macro dengan 0 standard cell di zona terlarang.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Total estimasi panjang flyline (HPWL) turun minimal 10% dibandingkan penempatan acak awal.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "4 SRAM macro ditempatkan di tepi die mengikuti arah flyline dengan pin menghadap area core.",
+          "Setiap macro memiliki halo >= 10 um dan celah antar-macro dilindungi placement blockage.",
+          "Dieksekusi di OpenROAD WSL2 Ubuntu (16 GB RAM) dengan output DEF valid."
+        ],
+        "description": "Susun floorplan desain 4-SRAM pada Sky130 menggunakan analisis flyline, penempatan tepi die, macro halo, dan placement blockage pada celah antar-macro. Pastikan area core terbuka dan siap untuk tahap PDN serta placement.",
+        "title": "Multi-Macro Floorplan & Halo Configuration untuk 4-SRAM Design"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 menggunakan file floorplan dari M01 yang sudah memiliki netlist dan SDC siap pakai, sehingga pembelajar langsung memvisualisasikan flyline dan menempatkan macro secara bertahap sebelum mengatur halo dan placement blockage.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "The OpenROAD Project",
+          "note": "Dokumentasi resmi OpenROAD untuk perintah rtl_macro_placer (Hier-RTLMP), opsi -halo_width/-halo_height, -min_channel_size, dan -snap_to_site_grid.",
+          "title": "OpenROAD Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Panduan penggunaan OpenROAD GUI, Display Controls untuk melihat net connectivity/flylines, dan perintah seleksi Tcl.",
+          "title": "OpenROAD Graphical User Interface Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu",
+          "note": "Referensi standar industri mengenai algoritma floorplanning, macro placement, dan manajemen routing congestion.",
+          "title": "VLSI Physical Design: From Graph Partitioning to Timing Closure",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Strategi penempatan SRAM/IP macro: analisis flyline, macro halos, placement blockages, dan penempatan tepi die.",
+      "theory": {
+        "core_concepts": [
+          "Analisis Flyline: menempatkan macro di tepi die sesuai jalur data terpadat antara I/O, standard cell, dan pin SRAM.",
+          "Macro Halos: memberi keep-out margin di sekeliling macro agar pin access dan jalur PDN tidak tercekik.",
+          "Placement Blockages & Site Alignment: menutup celah sempit (notch) antar-macro agar standard cell tidak terjebak dan memicu congestion."
+        ],
+        "key_takeaway": "Menempatkan macro di tepi die sesuai flyline dengan halo dan blockage menjaga inti area terbuka dan mencegah routing congestion."
+      },
+      "tier_id": "T1",
+      "title": "SRAM/IP Macro Placement, Halos & Flyline Analysis"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M03-D1",
+          "instructions": "Buka floorplan multi-macro dari M02, verifikasi posisi 4+ SRAM macro beserta halo-nya, lalu petakan pin daya standard cell ke net global VDD dan VSS. Catat jika masih ada cell tanpa koneksi global.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Review Floorplan M02 & Global Power Connections"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M03-D2",
+          "instructions": "Definisikan domain tegangan, grid standard cell, serta stripe vertikal met4 dan horizontal met5 beserta koneksi via antar-layer. Jalankan generator PDN dan periksa konektivitas grid hingga 0 node terputus.",
+          "title": "Bangun Standard-Cell PDN Grid dengan pdngen"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M03-D3",
+          "instructions": "Bandingkan dua skenario pitch dan width stripe met4/met5 (rapat vs longgar) pada generator PDN. Inspeksi via stack yang terbentuk di GUI untuk melihat dampaknya terhadap ketersediaan routing track.",
+          "title": "Eksperimen Pitch-Width Stripe & Inspeksi Via Stack"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Pemeriksaan power grid untuk net VDD dan VSS selesai dengan 0 floating atau unconnected nodes/rails.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Seluruh 4+ SRAM macro dan standard cell terhubung ke power mesh met4/met5 melalui via stack dengan 0 error konektivitas atau DRC short.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Konfigurasi PDN menjaga okupansi routing track pada layer met4/met5 <= 20% untuk mencegah routing overflow.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dikerjakan bertahap (setup koneksi global -> macro ring & stripe tuning -> verifikasi & inspeksi KLayout).",
+          "Berjalan di OpenROAD + Sky130HD pada WSL2 Ubuntu dengan batas 16 GB RAM.",
+          "Menggunakan floorplan 4+ SRAM macro dari M02 tanpa mengubah posisi macro."
+        ],
+        "description": "Rancang skrip PDN lengkap untuk floorplan 4+ SRAM macro pada sky130hd yang mencakup core ring, macro power ring, stripe met4/met5, dan rail met1. Validasi konektivitas penuh pada net VDD dan VSS.",
+        "title": "PDN Mesh & Macro Power Ring untuk Multi-Macro Floorplan Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari template `flow/platforms/sky130hd/pdn.tcl` bawaan OpenROAD-flow-scripts sebagai worked example sebelum memodifikasi pitch, width, dan macro ring secara mandiri.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "The OpenROAD Project",
+          "note": "Repositori resmi OpenROAD yang mencakup modul `pdn` (`pdngen`, `define_pdn_grid`, `add_pdn_stripe`, `add_pdn_connect`).",
+          "title": "OpenROAD Official Repository",
+          "type": "tool",
+          "url": "https://github.com/The-OpenROAD-Project/OpenROAD",
+          "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Dokumentasi resmi command Tcl OpenROAD termasuk `check_power_grid` dan alur floorplan-to-PDN.",
+          "title": "OpenROAD Official Documentation Portal",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Contoh konfigurasi `flow/platforms/sky130hd/pdn.tcl` yang siap dipakai sebagai acuan pada Sky130HD PDK.",
+          "title": "OpenROAD-flow-scripts (Sky130HD PDN Reference)",
+          "type": "tool",
+          "url": "https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts",
+          "verified": true
+        }
+      ],
+      "summary": "Arsitektur PDN: power rings, stripes, via pillars, dan standard-cell rails.",
+      "theory": {
+        "core_concepts": [
+          "Hierarki Grid PDN: distribusi daya dari core/macro rings dan stripe met4/met5 turun melalui via pillars menuju rail met1.",
+          "Konfigurasi pdngen: pemetaan net global, definisi domain tegangan, aturan grid/stripe, dan validasi konektivitas.",
+          "Trade-off Pitch & Width: stripe rapat menekan resistansi dan IR-drop, tetapi mengurangi routing track sinyal pada met4/met5."
+        ],
+        "key_takeaway": "PDN yang baik menyeimbangkan kerapatan grid untuk menekan IR-drop dengan ketersediaan routing track agar sinyal bebas congestion."
+      },
+      "tier_id": "T2",
+      "title": "Power Distribution Network (PDN) Architecture"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 20,
+          "id": "M04-D1",
+          "instructions": "Verifikasi ulang konektivitas rail dan stripe met4/met5 dari skrip PDN M03. Perbaiki aturan koneksi PDN jika ditemukan floating atau disconnected rails hingga 0 node terputus.",
+          "spaced_review_of": [
+            "M03"
+          ],
+          "title": "Spaced Review: Verifikasi Konektivitas PDN M03"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D2",
+          "instructions": "Konfigurasikan tegangan suplai Sky130 (VDD 1.8V, VSS 0.0V), resistansi via, dan lokasi sumber tegangan (vsrc). Jalankan analisis static IR-drop dan EM, lalu catat worst-case IR-drop serta segmen arus tertinggi.",
+          "title": "Eksekusi Static IR-Drop & EM Check di OpenROAD PSM"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D3",
+          "instructions": "Identifikasi minimal satu hotspot IR-drop >= 5% VDD atau bottleneck EM dari laporan analisis. Perlebar strap met4/met5 atau tambah densitas via stack, lalu jalankan ulang analisis untuk mengukur penurunannya.",
+          "title": "Diagnosis & Mitigasi Hotspot IR-Drop dan EM"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Analisis power grid pada net VDD dan VSS berjalan dengan 0 floating PDN nodes dan 0 error konfigurasi resistansi via.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Worst-case static IR-drop pada laporan VDD berada di bawah 5% VDD (< 90 mV pada suplai 1.8V Sky130).",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Laporan EM menunjukkan 0 pelanggaran batas densitas arus pada seluruh segmen strap met4/met5 dan via stack.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Target Sky130 1.8V dengan worst-case IR-drop < 5% VDD (< 90 mV).",
+          "Berjalan di WSL2 Ubuntu dengan batas RAM <= 16 GB.",
+          "Menggunakan file lokasi vsrc eksplisit dan mengaktifkan analisis EM."
+        ],
+        "description": "Lakukan signoff IR-Drop dan Electromigration (EM) pada desain multi-macro M03 mulai dari setup tegangan, resistansi via, dan vsrc hingga pemetaan hotspot di GUI. Iterasi lebar strap met4/met5 sampai IR-drop turun di bawah 5% VDD.",
+        "title": "Signoff IR-Drop & EM Grid Power Multi-Macro Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan menjalankan analyze_power_grid pada PDN hasil M03 untuk melihat error nyata (PSM-0021/PSM-0038) dan peta panas IR-drop di GUI sebelum masuk ke pemodelan matriks resistif G*V = I.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "author": "Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu",
+          "note": "Bab 3 (Chip Planning - Power and Ground Planning) dan Bab 8 (Timing Closure) membahas pemodelan jaringan resistif PDN serta dampak IR-drop terhadap cell delay.",
+          "title": "VLSI Physical Design: From Graph Partitioning to Timing Closure",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi OpenROAD (bagian PSM / Power Grid Analysis) untuk perintah analyze_power_grid, set_pdnsim_net_voltage, set_layer_rc, format file .loc, dan flag -enable_em.",
+          "title": "OpenROAD Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Analisis Static/Dynamic IR-Drop dan Electromigration (EM) pada PDN.",
+      "theory": {
+        "core_concepts": [
+          "Static vs. Dynamic IR-Drop: penurunan tegangan (ΔV = I × R) akibat arus rata-rata atau lonjakan switching yang memperlambat gate delay.",
+          "Electromigration (EM): perpindahan atom logam akibat rapat arus tinggi pada strap tipis atau via tunggal yang memicu open-circuit.",
+          "Resistive Mesh & VSRC Modeling: pemodelan PDN sebagai jaringan resistor membutuhkan definisi tegangan, resistansi via, dan lokasi bump/pad."
+        ],
+        "key_takeaway": "Stabilitas daya dan keandalan chip terjaga bila IR-drop di bawah 5% VDD dan rapat arus EM aman melalui lebar strap serta via memadai."
+      },
+      "tier_id": "T2",
+      "title": "IR-Drop & Electromigration (EM) Analysis"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M05-D1",
+          "instructions": "Periksa kembali jarak channel antar-SRAM macro dan ukuran halo dari floorplan M02 di GUI. Catat celah sempit (< 10 site widths) yang berpotensi menjepit standard cell di sekitar pin macro.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Audit Ulang Macro Halo & Channel Floorplan M02"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D2",
+          "instructions": "Jalankan global placement dan global routing pada blok uji Sky130, lalu buka peta panas kongesti di GUI. Catat koordinat GCell dan layer metal untuk minimal dua hotspot dengan overflow > 0.",
+          "title": "Membaca Peta Kongesti GCell di OpenROAD GUI"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D3",
+          "instructions": "Terapkan global cell padding sebelum detailed placement, lalu ulangi global routing. Bandingkan routing overflow dan total wirelength (HPWL) sebelum dan sesudah padding, lalu uji instance-specific padding pada cluster padat.",
+          "title": "Eksperimen Global vs. Instance-Specific Cell Padding"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Laporan global route menghasilkan total routing overflow = 0 pada blok uji Sky130 tanpa memperbesar ukuran die.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Minimal 2 hotspot GCell teridentifikasi pada Heat Map dan local overflow turun menjadi 0 dengan kenaikan wirelength < 5%.",
+          "id": "M05-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Menggunakan Sky130 PDK dan OpenROAD di WSL2 Ubuntu (batas RAM 16 GB).",
+          "Dilarang memperbesar ukuran die atau memindahkan posisi SRAM macro dari floorplan M02.",
+          "Detailed placement harus menjaga displacement dalam batas wajar tanpa pelanggaran legalisasi."
+        ],
+        "description": "Optimasi kongesti routing pada blok 4+ SRAM macro Sky130 dengan siklus global placement, cell padding, detailed placement, dan global routing. Iterasi nilai padding hingga seluruh GCell memiliki overflow = 0.",
+        "title": "Optimasi Kongesti Blok Multi-Macro Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan meninjau floorplan M02 di OpenROAD GUI (M05-D1) sebelum menjalankan global_route dan membaca peta kongesti, lalu terapkan cell padding secara bertahap.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu",
+          "note": "Referensi utama untuk algoritma global placement, detailed placement, dan estimasi kongesti routing.",
+          "title": "VLSI Physical Design: From Graph Partitioning to Timing Closure",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi OpenROAD untuk engine RePlAce dan parameter cell padding pada global placement.",
+          "title": "OpenROAD Documentation: Global Placement (RePlAce)",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/main/openroad/gpl/README.html",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi OpenROAD untuk global_route, GCell congestion report, dan layer capacity adjustment.",
+          "title": "OpenROAD Documentation: Global Routing (FastRoute)",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/main/openroad/grt/README.html",
+          "verified": true
+        }
+      ],
+      "summary": "Congestion-driven placement & cell padding: membaca peta kongesti GCell dan mengatasi pin-access bottleneck.",
+      "theory": {
+        "core_concepts": [
+          "GCell Capacity vs. Demand: global routing membagi die menjadi grid GCell dan mencatat overflow saat permintaan track melebihi kapasitas metal.",
+          "Pin-Access Bottleneck: cluster standard cell ber-pin tinggi memicu kongesti lokal pada metal bawah meski total utilization rendah.",
+          "Cell Padding Trade-off: menyisipkan whitespace di sekitar cell membuka akses pin untuk menekan overflow dengan sedikit kenaikan wirelength."
+        ],
+        "key_takeaway": "Peta kongesti GCell memandu penerapan cell padding selektif untuk menghilangkan routing overflow tanpa mengorbankan wirelength berlebihan."
+      },
+      "tier_id": "T2",
+      "title": "Congestion-Driven Placement & Cell Padding"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M06-D1",
+          "instructions": "Jalankan pemeriksaan legalitas placement dan laporan timing awal pada hasil M05. Catat nilai WNS, TNS, serta jumlah pelanggaran max_slew dan max_cap sebelum optimasi.",
+          "spaced_review_of": [
+            "M04",
+            "M05"
+          ],
+          "title": "Audit Baseline Pre-CTS Placement & Timing"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M06-D2",
+          "instructions": "Estimasi parasitik berbasis placement lalu jalankan perbaikan electrical DRC untuk batas panjang wire, slew, dan kapasitansi. Catat jumlah buffer yang disisipkan, perubahan WNS/TNS, dan pastikan placement tetap legal.",
+          "title": "Buffering & Electrical DRC Repair dengan repair_design"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M06-D3",
+          "instructions": "Jalankan optimasi setup timing dengan batas utilisasi 75% dan batas penambahan buffer 15% pada dua nilai slack margin berbeda (0.0 vs 0.05 ns). Bandingkan perbaikan WNS/TNS terhadap kenaikan utilisasi area.",
+          "title": "Setup Timing Closure Pre-CTS dengan Margin Control"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M06-D4",
+          "instructions": "Lakukan legalisasi ulang dan optimasi mirroring setelah buffering selesai. Verifikasi 100% cell berada pada legal site tanpa overlap, lalu catat delta HPWL dan WNS akhir.",
+          "title": "Legalisasi Ulang & Optimasi Mirroring Pasca-Buffering"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Optimasi electrical DRC dan setup timing menghasilkan 0 pelanggaran max_slew dan 0 pelanggaran max_cap pada corner worst-case Sky130.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "WNS pre-CTS mencapai >= -0.05 ns (atau membaik minimal 30% dari baseline) dengan utilisasi core <= 80%.",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Pemeriksaan legalitas placement pasca-optimasi lulus dengan 0 overlap dan 0 cell di luar core.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Menggunakan Sky130 PDK di OpenROAD pada WSL2 Ubuntu (batas RAM 16 GB).",
+          "Penambahan buffer maksimal 15% dari total instance dan utilisasi core maksimal 80%.",
+          "Seluruh cell harus legal (0 error pada check_placement) sebelum tahap CTS."
+        ],
+        "description": "Susun skrip Tcl pre-CTS timing dan buffering closure dari database placement M05 melalui estimasi parasitik, perbaikan electrical DRC, optimasi setup, dan legalisasi ulang. Hasilkan laporan perbandingan WNS/TNS, pelanggaran slew/cap, dan utilisasi.",
+        "title": "Skrip Pre-CTS Timing & Buffering Closure Pipeline"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari baseline laporan timing M05 yang sudah dikenal sebelum menambahkan `repair_design` dan `repair_timing` secara bertahap.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M04",
+        "M05"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi perintah `repair_design`, `repair_timing`, `estimate_parasitics`, dan opsi margin/utilisasi di OpenROAD.",
+          "title": "OpenROAD Gate Resizer (rsz) Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Referensi resmi perintah `detailed_placement`, `check_placement`, dan `optimize_mirroring` untuk legalisasi pasca-buffering.",
+          "title": "OpenROAD Detailed Placement (dpl) Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu",
+          "note": "Bab tentang Timing Closure, Buffering, dan Gate Sizing untuk landasan teori optimasi fisik.",
+          "title": "VLSI Physical Design: From Graph Partitioning to Timing Closure",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Optimasi timing pre-CTS placement dan strategi buffer insertion sebelum Clock Tree Synthesis.",
+      "theory": {
+        "core_concepts": [
+          "Pemisahan Fase Repair: repair_design membereskan electrical DRC (slew, cap, wirelength), sedangkan repair_timing memperbaiki setup melalui sizing dan buffering.",
+          "Kontrol Over-Buffering: batas utilisasi, batas persentase buffer, dan guardband margin mencegah lonjakan kepadatan akibat ketidakakuratan parasitik pra-routing.",
+          "Legalisasi Pasca-Buffering: detailed placement dan optimasi mirroring memastikan 0 overlap sebelum masuk ke tahap CTS."
+        ],
+        "key_takeaway": "Optimasi pre-CTS yang sehat menyeimbangkan perbaikan setup slack dan electrical DRC tanpa memicu ledakan utilisasi atau pelanggaran legalitas."
+      },
+      "tier_id": "T3",
+      "title": "Pre-CTS Placement Timing & Buffering Optimization"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M07-D1",
+          "instructions": "Jalankan evaluasi cepat OpenSTA pada netlist ber-macro untuk membandingkan estimasi daya dan setup/hold slack sebelum dan sesudah penyesuaian floorplan. Catat jalur kritis yang melewati area sekitar macro.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Spaced Review: Dampak Floorplan pada MCMM STA & Power"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D2",
+          "instructions": "Tempatkan 4+ SRAM macro dengan orientasi pin menghadap core, atur macro halo dan lebar channel antar-macro, lalu jalankan global routing hingga overflow = 0.",
+          "title": "Multi-Macro Placement, Halo & Channel Sizing"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D3",
+          "instructions": "Susun skrip PDN untuk membentuk power ring, stripe met4/met5 Sky130, dan koneksi ke pin daya macro. Periksa kontinuitas via dan pastikan tidak ada blokade track berlebih di GUI.",
+          "title": "PDN Generation & Macro Power Hooks (pdngen)"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D4",
+          "instructions": "Konfigurasikan tegangan PDNSim dan resistansi via, jalankan analisis static IR-drop, lalu inspeksi worst-case IR-drop dan Heat Map di OpenROAD GUI.",
+          "title": "Static IR-Drop Analysis & Hotspot Inspection"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Global route pada desain dengan >= 4 SRAM macro menghasilkan 0 routing overflow pada seluruh GCell.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Analisis power grid melaporkan worst-case static IR-drop < 5% VDD (< 90 mV pada Sky130 1.8V) dengan 0 floating power pin.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Heat map kongesti, IR-drop di GUI, dan inspeksi fisik di KLayout tervalidasi dengan 0 short antara PDN dan jalur sinyal.",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dijalankan pada WSL2 Ubuntu (16 GB RAM) menggunakan OpenROAD, OpenSTA, KLayout, dan Sky130 PDK.",
+          "Desain memuat minimal 4 SRAM macro dengan halo dan orientasi pin konsisten.",
+          "Target signoff: 0 routing overflow pada global_route dan worst-case IR-drop < 5% VDD."
+        ],
+        "description": "Integrasikan penempatan 4+ SRAM macro, perancangan PDN multi-layer, dan analisis static IR-drop di OpenROAD menjadi satu alur floorplan-to-PDN signoff yang bersih dari congestion dan memenuhi batas IR-drop < 5% VDD.",
+        "title": "Capstone: 4+ SRAM Multi-Macro Floorplan & PDN Signoff"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari 1–2 macro dengan halo besar untuk melihat perilaku global_route, lalu skalakan ke 4+ macro sebelum menambahkan power strap pdngen dan analisis IR-drop secara bertahap.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M06"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi OpenROAD untuk floorplan, macro placement, pdngen, global_route, dan analyze_power_grid.",
+          "title": "OpenROAD Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Panduan alur RTL-to-GDSII OpenROAD-Flow-Scripts termasuk konfigurasi floorplan, macro placement, dan PDN.",
+          "title": "OpenROAD-Flow-Scripts (ORFS) Documentation",
+          "type": "docs",
+          "url": "https://openroad-flow-scripts.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu",
+          "note": "Referensi teori dasar floorplanning, routing congestion, dan power grid dalam physical design.",
+          "title": "VLSI Physical Design: From Graph Partitioning to Timing Closure",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Capstone floorplan multi-macro & PDN signoff: 4+ SRAM, 0 overflow, IR-drop < 5% VDD.",
+      "theory": {
+        "core_concepts": [
+          "Macro Halo & Channel Sizing: menjaga jarak antar-macro dan orientasi pin agar track routing cukup untuk mencegah overflow.",
+          "PDN & Macro Power Hooks: merancang ring dan stripe met4/met5 yang terhubung ke pin daya macro tanpa memblokir track sinyal.",
+          "Static IR-Drop Signoff: mengukur penurunan tegangan DC pada grid daya dan memetakan hotspot di GUI."
+        ],
+        "key_takeaway": "Floorplan multi-macro yang andal menyeimbangkan lebar channel untuk 0 overflow dengan kerapatan strap PDN untuk menjaga IR-drop < 5% VDD."
+      },
+      "tier_id": "T3",
+      "title": "Level 8C Capstone: Multi-Macro Floorplan & PDN Signoff"
+    }
+  ]
+}

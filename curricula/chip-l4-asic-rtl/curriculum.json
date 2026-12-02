@@ -1,0 +1,715 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l4-asic-rtl",
+  "title": "Chip Design L4: Production ASIC RTL, SoC Interconnects & CDC/RDC",
+  "domain": "Chip Design / Digital ASIC",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 3 (chip-l3-riscv-arch): mahir Synthesizable SystemVerilog, pipeline control, dan simulasi Verilator/Icarus -g2012",
+      "Terbiasa menganalisis critical path dan waveform multi-siklus di WSL2 Ubuntu"
+    ],
+    "non_goals": [
+      "Formal verification bounded model checking SymbiYosys",
+      "SPICE transistor simulation dan PLL analog modeling",
+      "SystemVerilog OOP UVM verification framework",
+      "Physical design floorplanning dan CTS routing",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source di WSL2 (Verilator, Icarus Verilog -g2012, Yosys, Surfer/GTKWave)",
+      "Alokasi waktu 2+ jam/hari dipecah ke unit sesi 60 menit"
+    ],
+    "target_output": "Merancang dan memverifikasi Dual-Clock AXI4 Streaming DMA / Compute Bridge dalam Synthesizable SystemVerilog dengan zero-bubble skid buffers, round-robin arbitration, 2-FF/handshake CDC synchronizers, Gray-code Async FIFO, dan Reset Domain Crossing (RDC) yang lolos stress-test random backpressure serta variasi rasio clock asinkron."
+  },
+  "tiers": [
+    {
+      "description": "Menguasai protokol valid/ready bebas combinational loop dan elastic skid buffers berkinerja 100% throughput.",
+      "id": "T1",
+      "name": "Handshaking & Elastic Pipeline Craft",
+      "order": 1
+    },
+    {
+      "description": "Membangun Synchronous FIFO, Round-Robin Arbiter, AXI4 burst interconnect, dan CDC synchronizer standar industri.",
+      "id": "T2",
+      "name": "SoC Bus Protocols & Multi-Clock CDC",
+      "order": 2
+    },
+    {
+      "description": "Menaklukkan Gray-code Async FIFO, Reset Domain Crossing, dan integrasi Dual-Clock AXI4 Bridge.",
+      "id": "T3",
+      "name": "Async CDC/RDC & Level 4 Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 35,
+          "id": "M01-D1",
+          "instructions": "Implementasikan `axis_source_worked` (8-beat packet, `TLAST` di beat ke-8) dan tahan `m_tready` rendah selama 3 siklus berturut-turut. Verifikasi di waveform bahwa `m_tdata` dan `m_tlast` tetap stabil selama stall. Ubah kondisi update menjadi `if (1'b1)` untuk mengamati *stability violation* dan hilangnya beat pada scoreboard.",
+          "title": "Worked-Example Handshake & Stall Stability Lab"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M01-D2",
+          "instructions": "Buat modul `bad_passthrough` dengan `assign m_tvalid = s_tvalid && m_tready;` lalu jalankan lint/sintesis untuk mengamati peringatan *combinational loop*. Perbaiki antarmuka agar `m_tvalid` independen dari `m_tready`, lalu hubungkan ke testbench dengan `m_tready` acak berbasis 16-bit LFSR selama 5.000 siklus tanpa mismatch.",
+          "title": "Memutus Combinational Loop & Random Backpressure LFSR"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi `axis_packet_gen` dan `axis_sink_checker` berjalan minimal 10.000 siklus dengan random backpressure (probabilitas `m_tready` 10%-90%) dan menghasilkan 0 error pada scoreboard.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Hasil lint melaporkan 0 combinational loop (`UNOPTFLAT = 0`) dan waveform menunjukkan `m_tvalid = 0` saat reset serta payload stabil selama stall.",
+          "id": "M01-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Synthesizable SystemVerilog tanpa jalur kombinasional dari `m_tready` ke `m_tvalid`.",
+          "Sertakan scoreboard otomatis untuk menghitung total beat dan memverifikasi integritas `TLAST`."
+        ],
+        "description": "Rancang `axis_packet_gen` (paket 8-beat dengan `TLAST` di beat ke-8) dan `axis_sink_checker` yang terhubung via antarmuka valid/ready. Uji dengan pola backpressure acak (burst stall, toggle, full-throughput) selama 10.000 siklus.",
+        "title": "Zero-Loop AXI4-Stream Packet Generator & Random-Backpressure Sink"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Dimulai dari worked-example SystemVerilog skeleton pada Drill 1 agar pembelajar langsung melihat perilaku stall di waveform sebelum melakukan debugging combinational loop dan stress-test LFSR mandiri pada Drill 2.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "Arm Limited",
+          "note": "Referensi resmi aturan dependensi TVALID/TREADY dan definisi sinyal payload AXI4-Stream (TDATA, TLAST).",
+          "title": "AMBA 4 AXI4-Stream Protocol Specification (ARM IHI 0051)",
+          "type": "docs",
+          "url": "https://developer.arm.com/documentation/ihi0051/",
+          "verified": true
+        },
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Penjelasan praktis aturan minimum handshake AXI, perilaku reset, dan larangan jalur kombinasional penyebab deadlock.",
+          "title": "AXI Handshaking Rules",
+          "type": "article",
+          "url": "https://zipcpu.com/blog/2021/08/28/axi-rules.html",
+          "verified": true
+        }
+      ],
+      "summary": "Kontrak valid/ready handshaking standar industri untuk mencegah combinational loop, deadlock, dan kegagalan backpressure.",
+      "theory": {
+        "core_concepts": [
+          "Transfer & Stability Rule: Transfer terjadi saat `valid && ready == 1`; setelah `valid` naik, payload dan `valid` wajib stabil hingga `ready == 1`.",
+          "AXI Dependency Rules: `valid` tidak boleh bergantung pada `ready` secara kombinasional, sedangkan `ready` boleh bergantung pada `valid`.",
+          "Zero-Loop Boundary: Isolasi jalur kombinasional antara `ready_in` dan `valid_out` antar-modul mencegah combinational loop dan menjaga Fmax."
+        ],
+        "key_takeaway": "Antarmuka valid/ready bebas deadlock dan combinational loop hanya jika sumber tidak menunggu `ready` untuk menyalakan `valid`, dan payload tetap stabil selama stall."
+      },
+      "tier_id": "T1",
+      "title": "Valid/Ready Handshaking Rules & Zero-Loop Protocol Design"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M02-D1",
+          "instructions": "Lengkapi 2-entry `skid_buffer` dengan state machine 4-kondisi `{s_valid && s_ready, m_valid && m_ready}` (`2'b00` sampai `2'b11`). Verifikasi di waveform bahwa saat `m_ready` turun 1 siklus di tengah burst, `s_ready` tetap tinggi 1 siklus berikutnya dan kata ke-2 tertampung di `reg2` tanpa data hilang.",
+          "title": "Worked-Example: Memutus Jalur Ready dengan 2-Entry Skid Buffer"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D2",
+          "instructions": "Jalankan testbench dengan dua skenario: burst 64 kata pada `m_ready = 1` untuk memastikan 0 bubble, serta random backpressure `s_valid`/`m_ready` selama >= 1.000 siklus. Bandingkan output terhadap queue referensi untuk memastikan 0 data loss dan 0 duplikasi.",
+          "title": "Stress-Test Backpressure Acak & Deteksi Bubble"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M02-D3",
+          "instructions": "Bandingkan kedalaman logika (*longest topological path*) antara 4-stage pipeline combinational `ready` melawan 4-stage `skid_buffer` menggunakan tool sintesis. Catat perbedaan jumlah flip-flop, LUT, dan panjang jalur kombinasional pada sinyal `ready`.",
+          "title": "Analisis Critical Path & Trade-off Area di Yosys"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi random backpressure >= 1.000 siklus menghasilkan 0 data loss, 0 duplikasi, dan 0 urutan tertukar terhadap queue referensi.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Burst 64 kata saat `m_ready == 1` mencapai throughput 100% (0 bubble) dan analisis sintesis menunjukkan 0 jalur kombinasional dari `m_ready` ke `s_ready`.",
+          "id": "M02-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Parameter `DATA_WIDTH = 32` tanpa jalur kombinasional `m_ready -> s_ready`.",
+          "Lolos lint tanpa warning kritis dan verifikasi sintesis bebas combinational loop."
+        ],
+        "description": "Rangkai 4 modul `skid_buffer` secara seri menjadi `elastic_pipe_4s` dengan parameter `DATA_WIDTH = 32`. Uji alirannya di bawah backpressure penuh dari downstream ke upstream selama >= 1.000 siklus.",
+        "title": "4-Stage Elastic AXI4-Stream Pipeline Slice"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 menyediakan kerangka worked-example SystemVerilog dengan TODO terarah pada 4-kondisi {push, pop} agar pembelajar yang baru lulus M01 langsung melihat mekanisme register bayangan sebelum menulis testbench mandiri.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Penjelasan mendalam mengapa registering ready tanpa skid buffer gagal, dan desain 2-entry skid buffer untuk antarmuka AXI/ready-valid.",
+          "title": "Building a Skid Buffer for AXI Processing",
+          "type": "article",
+          "url": "https://zipcpu.com/blog/2019/05/22/skidbuffer.html",
+          "verified": true
+        },
+        {
+          "author": "Eric LaForest (fpgacpu.ca)",
+          "note": "Referensi ringkas arsitektur 2-entry pipeline skid buffer untuk memutus jalur kombinasional ready/valid sambil menjaga throughput 100%.",
+          "title": "Pipeline Skid Buffer",
+          "type": "article",
+          "url": "https://fpgacpu.ca/fpga/Pipeline_Skid_Buffer.html",
+          "verified": true
+        }
+      ],
+      "summary": "Merancang elastic pipeline dan zero-bubble 2-entry Skid Buffer untuk memutus jalur combinational ready dengan throughput 100%.",
+      "theory": {
+        "core_concepts": [
+          "Combinational Ready Bottleneck: Menghubungkan `s_ready = m_ready` menciptakan jalur kombinasional mundur yang membatasi frekuensi clock seiring bertambahnya stage.",
+          "2-Entry Skid Buffer: Register utama `reg1` dan register bayangan `reg2` menampung 1 kata *in-flight* saat stall sehingga throughput tetap 100%.",
+          "Zero-Bubble Control: Transisi 4-kondisi `{s_valid && s_ready, m_valid && m_ready}` menjamin data keluar berurutan tanpa duplikasi atau kehilangan kata."
+        ],
+        "key_takeaway": "Memutus jalur kombinasional `ready` tanpa mengorbankan throughput 100% membutuhkan kapasitas simpan 2 kata (main + skid register) untuk menangkap 1 kata *in-flight* saat stall."
+      },
+      "tier_id": "T1",
+      "title": "Elastic Pipelines & Zero-Bubble Skid Buffers"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 20,
+          "id": "M03-D1",
+          "instructions": "Lengkapi kerangka `sync_fifo` berbasis pointer wrap-bit (`[ADDR_W:0]`) dengan kondisi `empty` (semua bit sama) dan `full` (MSB berbeda, alamat sama). Simulasikan untuk memastikan flag `full` dan `empty` aktif tepat tanpa off-by-one.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Spaced Review Handshake & Kerangka Wrap-Bit FIFO"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D2",
+          "instructions": "Uji `sync_fifo` (DEPTH=8) dengan menulis 8 data hingga `full == 1`, lalu lakukan `wr_en && rd_en` bersamaan saat kondisi `full` dan `empty`. Jalankan 1.000 siklus random push/pop dengan scoreboard untuk memastikan 0 data hilang atau duplikat.",
+          "title": "Verifikasi Boundary & Simultaneous Read-Write FIFO"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D3",
+          "instructions": "Implementasikan 4-port `rr_arbiter` menggunakan double-bus `{req, req}` dan rotating mask dari `last_grant`. Pastikan `last_grant` hanya diperbarui saat `|grant` aktif dan hasil `grant` selalu one-hot.",
+          "title": "Implementasi Mask-Based Round-Robin Arbiter"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M03-D4",
+          "instructions": "Jalankan stress-test 2.000 siklus pada `rr_arbiter` dengan port 0 selalu `req[0] = 1` dan port 1-3 bursty. Hitung distribusi grant per port dan pastikan jeda maksimum antar-grant <= `N` siklus saat `req[i]` aktif.",
+          "title": "Stress-Test Fairness & Anti-Starvation Arbiter"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi `sync_fifo` (DEPTH=8) melewati 1.000 siklus random `wr_en`/`rd_en` termasuk simultaneous read+write dengan 0 data mismatch dan 0 overflow/underflow.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Simulasi `rr_arbiter` (N=4) melewati 2.000 siklus pola asimetris dengan `$onehot0(grant)` selalu terpenuhi dan selisih grant antar-port aktif <= 1.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Integrasi 4-port `rr_arbiter` + `sync_fifo` mencapai throughput >= 95% saat ada request aktif dan `!full`, serta lolos sintesis dengan 0 inferred latch.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Synthesizable SystemVerilog tanpa combinational loop atau inferred latch pada laporan sintesis.",
+          "Terapkan work-conserving backpressure agar `last_grant` tidak berubah saat FIFO penuh."
+        ],
+        "description": "Gabungkan `rr_arbiter` (4-port) untuk memilih requestor yang menulis paket 32-bit ke `sync_fifo` (DEPTH=8) dengan backpressure `full`. Verifikasi bahwa setiap requestor mendapat giliran adil dan data keluar FIFO sesuai urutan masuk.",
+        "title": "4-Port Fair Arbiter-to-FIFO Packet Bridge"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 dan Drill 3 menyediakan kerangka SystemVerilog setengah jadi (worked-example skeleton) agar pembelajar langsung fokus pada logika wrap-bit dan rotating mask tanpa membuang waktu pada boilerplate modul.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Dan Gisselquist",
+          "note": "Membahas desain dasar synchronous FIFO, manajemen pointer baca/tulis, serta penanganan kondisi full dan empty.",
+          "title": "Getting the Basic FIFO Right",
+          "type": "article",
+          "url": "https://zipcpu.com/blog/2017/07/29/fifo.html",
+          "verified": true
+        },
+        {
+          "author": "Sarah L. Harris & David Harris",
+          "note": "Referensi standar arsitektur digital untuk sequential logic, memory array, dan struktur arbiter/prioritas dalam SystemVerilog.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Implementasi Synchronous FIFO berbasis pointer wrap-bit dan Round-Robin Arbiter multi-requestor bebas starvation.",
+      "theory": {
+        "core_concepts": [
+          "Pointer Wrap-Bit FIFO: Menambah 1 MSB ekstra pada `wr_ptr` dan `rd_ptr` membedakan kondisi `full` dan `empty` tanpa mengorbankan slot memori.",
+          "Mask-Based Round-Robin: Menggandakan vektor `{req, req}` dengan rotating mask dari `last_grant` memungkinkan wrap-around 1 siklus tanpa starvation.",
+          "Work-Conserving Backpressure: Arbiter hanya memperbarui `last_grant` saat transfer terjadi (`|grant && !full`) agar tidak ada siklus terbuang saat FIFO penuh."
+        ],
+        "key_takeaway": "Kombinasi pointer wrap-bit pada Synchronous FIFO dan rotating mask pada Round-Robin Arbiter menjamin buffering bebas data loss serta pembagian bandwidth yang adil."
+      },
+      "tier_id": "T2",
+      "title": "Synchronous FIFO & Fair Round-Robin Arbiter"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M04-D1",
+          "instructions": "Lengkapi modul `axi4_lite_hs_check` untuk mendeteksi pelanggaran stabilitas `VALID` (`prev_valid && !prev_ready && !valid`). Simulasikan 20 siklus dan verifikasi di waveform bahwa checker langsung menangkap pelanggaran tersebut.",
+          "spaced_review_of": [
+            "M03"
+          ],
+          "title": "Spaced Review M03 & AXI4-Lite Handshake Checker"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D2",
+          "instructions": "Implementasikan `axi4_lite_csr_slave` (4 register 32-bit) yang menangani kedatangan channel AW dan W secara independen (AW duluan, W duluan, atau simultan). Uji dengan 50 transaksi acak dan pastikan `BVALID` hanya aktif setelah AW dan W selesai berjabat tangan.",
+          "title": "AXI4-Lite CSR Slave dengan Independent AW/W Arrival"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D3",
+          "instructions": "Lengkapi `axi4_burst_addr_gen` untuk AXI4 Full `INCR` burst (`AxLEN` 0-15, `AxSIZE` = 3'b010) agar alamat bertambah `1 << AxSIZE` per beat dan `WLAST` aktif tepat saat `beat_cnt == 0`. Uji panjang burst 1, 4, 8, dan 16 beat.",
+          "title": "AXI4 Full Burst Address Generator & WLAST Counter"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D4",
+          "instructions": "Tambahkan injeksi backpressure acak (probabilitas stall 30% pada `WREADY`, `BREADY`, dan `RREADY`) pada testbench AXI4 Full Burst selama 20 transaksi berturut-turut. Verifikasi 0 beat hilang dan jalankan cek sintesis untuk memastikan 0 inferred latch.",
+          "title": "Multi-Beat Backpressure Stall Stress Test & Yosys Check"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi `axi4_lite_csr_slave` lulus 100% dari 50 transaksi tulis/baca acak dengan variasi urutan AW/W (AW dulu, W dulu, simultan) tanpa deadlock.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Burst generator mengeksekusi transaksi INCR panjang 1, 4, 8, dan 16 beat di bawah stall 30% pada `WREADY`/`RREADY` dengan 0 beat hilang dan `WLAST`/`RLAST` tepat di beat terakhir.",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Sintesis modul AXI4-Lite CSR dan AXI4 Burst Slave menghasilkan 0 inferred latch dan 0 error sintesis.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Synthesizable SystemVerilog dengan semua output interface AXI4 teregister (registered outputs).",
+          "Tidak boleh ada jalur kombinasional langsung dari input ke output pada interface AXI4."
+        ],
+        "description": "Integrasikan AXI4-Lite CSR Slave (4 register kontrol/status) dengan AXI4 Full Burst Memory Wrapper (INCR burst hingga 16 beat) dalam satu modul top-level. Uji dengan campuran transaksi CSR dan burst read/write di bawah random backpressure.",
+        "title": "AXI4-Lite CSR + AXI4 Burst Memory Wrapper"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Setiap drill menyediakan worked-example skeleton SystemVerilog yang siap dikompilasi di Icarus Verilog -g2012 / Verilator pada WSL2 Ubuntu agar pembelajar fokus pada logika protokol AXI4 tanpa terbebani boilerplate dari nol.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Referensi kode RTL open-source untuk AXI4-Lite slave, AXI4 full burst, dan skid buffer dalam Verilog yang bersih dan teruji.",
+          "title": "ZipCPU/wb2axip: Bus bridges and other odds and ends",
+          "type": "tool",
+          "url": "https://github.com/ZipCPU/wb2axip",
+          "verified": true
+        }
+      ],
+      "summary": "Protokol SoC bus AXI4-Lite untuk register CSR dan AXI4 Full Burst dengan penanganan multi-beat backpressure.",
+      "theory": {
+        "core_concepts": [
+          "Arsitektur 5-Channel (AW, W, B, AR, R): Setiap channel diatur handshake VALID/READY independen; sumber tidak boleh menunggu READY untuk menaikkan VALID.",
+          "AXI4 Full Burst (INCR): Satu transaksi alamat menghasilkan hingga 256 beat berdasarkan `AxLEN` dan `AxSIZE`, dengan `WLAST`/`RLAST` sebagai penanda beat akhir.",
+          "Multi-Beat Stall Isolation: Memisahkan state acceptance alamat dari aliran beat data mencegah deadlock saat salah satu channel mengalami stall."
+        ],
+        "key_takeaway": "Protokol AXI4 memisahkan fase alamat, data, dan respons ke dalam 5 channel independen sehingga throughput tinggi tetap terjaga meski terjadi stall pada salah satu channel."
+      },
+      "tier_id": "T2",
+      "title": "SoC Interconnects: AXI4-Lite & AXI4 Burst Protocol"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 45,
+          "id": "M05-D1",
+          "instructions": "Buat `cdc_sync_2ff` untuk sinyal 1-bit antar clock asinkron (100 MHz ke 37 MHz) dengan atribut `ASYNC_REG = \"TRUE\"`. Injeksi nilai `X` pada `ff1` saat transisi dekat rising edge `clk_dst` selama 10.000 siklus dan verifikasi `sync_out` tidak pernah mengeluarkan `X`.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "2-FF Synchronizer & Metastability Injection (Spaced Review M02)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D2",
+          "instructions": "Implementasikan `cdc_handshake_bus` (32-bit) menggunakan toggle-request (`req_tog`) yang disinkronkan 2-FF ke `clk_dst` dan `ack_tog` balik ke `clk_src`. Uji 500 paket acak pada rasio clock 125:41 MHz dan 41:125 MHz tanpa data korup atau paket hilang.",
+          "title": "Closed-Loop Handshake Pulse & Bus Synchronizer"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M05-D3",
+          "instructions": "Simulasikan dua kasus kegagalan CDC: (1) bus 4-bit counter biner melewati 2-FF paralel tanpa Gray code untuk mengamati skew antar-bit, dan (2) dua sinyal `en_a` dan `en_b` yang disinkronkan terpisah lalu di-AND-kan (reconvergent fanout) untuk mengamati glitch 1 siklus. Catat akar masalah dan perbaikannya.",
+          "title": "Diagnosa Kegagalan Multi-Bit & Reconvergent CDC"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi `cdc_sync_2ff` selama 10.000 siklus dengan injeksi `X` pada `ff1` menghasilkan 0 siklus `X` pada `sync_out`.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Modul `cdc_handshake_bus` (32-bit) mentransfer 500 transaksi acak pada rasio clock 125:41 MHz dan 41:125 MHz dengan 0 data korup dan 0 paket hilang.",
+          "id": "M05-G2"
+        },
+        {
+          "criterion": "Waveform merekam minimal 1 kejadian skew multi-bit dan 1 glitch reconvergent CDC, disertai perbaikan RTL yang menghilangkan glitch selama 1.000 siklus uji.",
+          "id": "M05-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Synthesizable SystemVerilog tanpa `#delay` di RTL.",
+          "Wajib mendukung transfer dua arah rasio clock (fast-to-slow dan slow-to-fast) tanpa kehilangan pulsa."
+        ],
+        "description": "Bangun `cdc_cfg_bridge` (32-bit) yang menghubungkan domain kontrol lambat (50 MHz) ke domain datapath cepat (133 MHz) menggunakan `cdc_handshake_bus` dan `cdc_sync_2ff`. Verifikasi integritas transfer dengan testbench 1.000 transaksi acak.",
+        "title": "Dual-Clock Configuration & Status Bridge"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Gunakan pendekatan concrete-before-abstract: mulai dari simulasi injeksi metastability `X` pada kerangka `cdc_sync_2ff` yang sudah disediakan di M05-D1 sebelum membangun `cdc_handshake_bus` dan mendiagnosis reconvergent CDC.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Clifford E. Cummings",
+          "note": "Referensi klasik industri untuk 2-FF synchronizer, MTBF metastability, closed-loop handshake, dan bahaya multi-bit/reconvergent CDC.",
+          "title": "Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog (SNUG 2008)",
+          "type": "article",
+          "url": "http://staff.ustc.edu.cn/~wyu0725/FPGA/snug_collection/Clifford%20E.%20Cummings'%20Paper/04.SystemVerilog/2008-Clock%20Domain%20Crossing%20(CDC)%20Design%20&%20Verification%20Techniques%20Using%20SystemVerilog.pdf",
+          "verified": true
+        },
+        {
+          "author": "Clifford E. Cummings",
+          "note": "Membahas dasar desain multi-asynchronous clock dan teknik sinkronisasi sinyal kontrol vs bus data.",
+          "title": "Synthesis and Scripting Techniques for Designing Multi-Asynchronous Clock Designs (SNUG 2001)",
+          "type": "article",
+          "url": "http://staff.ustc.edu.cn/~wyu0725/FPGA/snug_collection/Synthesis%20and%20Scripting%20Techniques%20for%20Designing%20Multi-Asynchronous%20Clock%20Designs.pdf",
+          "verified": true
+        }
+      ],
+      "summary": "Dasar Multi-Clock Domain & CDC: MTBF metastability, 2-FF synchronizer, closed-loop handshake, dan bahaya reconvergent CDC.",
+      "theory": {
+        "core_concepts": [
+          "Metastability & MTBF: Pelanggaran setup/hold time membuat output flip-flop tak stabil sementara; 2-FF synchronizer memberi 1 siklus resolusi penuh untuk menekan kegagalan secara eksponensial.",
+          "2-FF & Three-Edge Rule: Sinyal kontrol 1-bit aman disinkronkan 2-FF jika lebar pulsa sumber minimal 3 edge clock tujuan (atau diubah menjadi toggle).",
+          "Closed-Loop Handshake & Reconvergent CDC: Bus multi-bit wajib dikunci stabil oleh protokol `req`/`ack` tertutup; menyinkronkan bit paralel secara terpisah memicu skew dan glitch reconvergent."
+        ],
+        "key_takeaway": "Satu bit kontrol asinkron cukup disinkronkan dengan 2-FF jika memenuhi aturan lebar pulsa, sedangkan data multi-bit wajib dikunci stabil oleh protokol handshake tertutup."
+      },
+      "tier_id": "T2",
+      "title": "Multi-Clock Fundamentals & CDC Synchronizers"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M06-D1",
+          "instructions": "Jalankan kembali modul 2-FF CDC synchronizer dari M05 selama 1.000 siklus dengan dua clock asinkron (100 MHz dan 73 MHz). Verifikasi di waveform bahwa sinyal single-bit stabil setelah 2 siklus destination clock tanpa glitch.",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Spaced Review: 2-FF Single-Bit CDC Synchronizer"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D2",
+          "instructions": "Lengkapi `async_fifo_ptr` untuk konversi Binary-to-Gray, 2-FF pointer crossing, serta logika `wfull` dan `rempty` dengan kedalaman `2^ADDR_WIDTH`. Kompilasi dan jalankan lint hingga 0 error dan 0 warning.",
+          "title": "Implementasi Binary-Gray Pointer & Full/Empty Logic"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D3",
+          "instructions": "Lengkapi `reset_sync` (async-assert, sync-deassert 2-FF) agar pelepasan reset selalu sinkron terhadap `clk` tujuan. Uji pelepasan `async_rst_n` di sekitar `posedge clk` pada 20 iterasi acak dan pastikan `sync_rst_n` naik tepat setelah `posedge clk` kedua.",
+          "title": "Reset Synchronizer (Async-Assert, Sync-Deassert) & Simulasi RDC"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D4",
+          "instructions": "Integrasikan `async_fifo_ptr`, dual-port RAM, dan `reset_sync` untuk `wclk`/`rclk`, lalu uji 10.000 paket acak pada 3 rasio clock: `wclk` 2x `rclk`, `rclk` 2x `wclk`, dan 100 vs 67 MHz dengan random `winc`/`rinc`. Verifikasi 0 data drop dan 0 overflow/underflow.",
+          "title": "Stress-Test Dual-Clock Async FIFO dengan Rasio Clock Variatif"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi `async_fifo` lolos 10.000 transaksi acak pada 3 variasi rasio clock asinkron dengan 0 data mismatch, 0 overflow, dan 0 underflow.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Simulasi `reset_sync` pada 20 variasi timing pelepasan `async_rst_n` menunjukkan `sync_rst_n` selalu deassert sinkron pada `posedge clk` kedua tanpa X-propagation.",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Seluruh file RTL lolos lint dan sintesis dasar dengan 0 error dan 0 inferred latch.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Parameter `DATA_WIDTH = 32` dan `ADDR_WIDTH = 4` (kedalaman 16 entry).",
+          "Pisahkan `reset_sync` untuk domain `wclk` dan `rclk` agar aman terhadap Reset Domain Crossing (RDC)."
+        ],
+        "description": "Bangun modul `async_fifo_top` lengkap (dual-port memory, Gray-code pointer synchronizer, `wfull`/`rempty` flags, dan dual `reset_sync`). Sertakan self-checking testbench yang memverifikasi integritas data di bawah random backpressure dan reset asinkron.",
+        "title": "Dual-Clock Async FIFO dengan Reset Domain Crossing Aman"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan spaced review 2-FF single-bit CDC (M05), lalu gunakan worked-example SystemVerilog skeleton untuk Binary-to-Gray pointer dan Reset Synchronizer sebelum menggabungkannya ke stress-test dual-clock penuh.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03",
+        "M05"
+      ],
+      "resources": [
+        {
+          "author": "Clifford E. Cummings",
+          "note": "Referensi utama industri untuk arsitektur Gray-code Async FIFO, pointer (N+1)-bit, dan logika full/empty.",
+          "title": "Simulation and Synthesis Techniques for Asynchronous FIFO Design",
+          "type": "article",
+          "url": "http://www.sunburst-design.com/papers/CummingsSNUG2002SJ_FIFO1.pdf",
+          "verified": true
+        },
+        {
+          "author": "Clifford E. Cummings, Don Mills, Steve Golson",
+          "note": "Membahas teknik async-assert sync-deassert reset synchronizer serta pencegahan recovery/removal violation.",
+          "title": "Asynchronous & Synchronous Reset Design Techniques - Part Deux",
+          "type": "article",
+          "url": "http://www.sunburst-design.com/papers/CummingsSNUG2003Boston_Resets.pdf",
+          "verified": true
+        },
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Penjelasan praktis implementasi pointer Gray-code dan deteksi full/empty pada asynchronous FIFO.",
+          "title": "Crossing Clock Domains with an Asynchronous FIFO",
+          "type": "article",
+          "url": "https://zipcpu.com/blog/2018/07/06/afifo.html",
+          "verified": true
+        }
+      ],
+      "summary": "Merancang Gray-Code Asynchronous FIFO dan Reset Domain Crossing (RDC) dengan async-assert, sync-deassert reset synchronizer.",
+      "theory": {
+        "core_concepts": [
+          "Binary-to-Gray Conversion: Rumus `(bin >> 1) ^ bin` memastikan hanya 1 bit berubah per transisi sehingga 2-FF synchronizer tidak menyampling pointer korup.",
+          "Pointer `(N+1)`-bit: `rempty` terjadi saat semua bit Gray sama, sedangkan `wfull` terjadi saat 2 MSB Gray terbalik dan sisa bit sama.",
+          "Reset Domain Crossing (RDC): Reset synchronizer (async-assert, sync-deassert 2-FF) per domain clock mencegah metastabilitas akibat recovery/removal violation saat reset dilepas."
+        ],
+        "key_takeaway": "Menggabungkan Gray-code pointer 2-FF crossing dengan async-assert, sync-deassert reset synchronizer menjaga integritas data dan stabilitas state di seluruh batas clock dan reset asinkron."
+      },
+      "tier_id": "T3",
+      "title": "Gray-Code Async FIFO & Reset Domain Crossing (RDC)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 25,
+          "id": "M07-D1",
+          "instructions": "Lengkapi `cdc_2ff_sync` dan cek aturan stabilitas handshake AXI4-Stream (`TVALID`/`TDATA` stabil saat `TREADY = 0`). Verifikasi di waveform bahwa tidak ada glitch atau pelanggaran handshake.",
+          "spaced_review_of": [
+            "M04",
+            "M06"
+          ],
+          "title": "Review Handshake AXI4-Stream & 2-FF CDC"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D2",
+          "instructions": "Implementasikan `axis_skid_buffer` zero-bubble (2-entry elastic register) dan uji dengan random `m_tready` (duty cycle 20%-80%). Pastikan throughput 100% saat `m_tready = 1` dan 0 data drop saat stall mendadak.",
+          "title": "Zero-Bubble AXI4-Stream Skid Buffer"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D3",
+          "instructions": "Bangun `async_fifo_gray` dengan konversi Binary-to-Gray, 2-FF pointer sync lintas `clk_sys` dan `clk_core`, serta RDC reset synchronizer. Uji dengan 3 rasio clock asinkron berbeda dan inspeksi pointer Gray di waveform.",
+          "title": "Gray-Code Async FIFO & Reset Synchronizer"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Skid buffer dan Dual-Clock AXI4-Stream DMA Bridge lolos simulasi minimal 10.000 beat transfer dengan random backpressure (`tready` duty cycle 20%-80%) dengan 0 error.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Lolos stress-test pada minimal 3 rasio clock asinkron (100:133 MHz, 133:100 MHz, 50:157 MHz) dengan 0 pelanggaran protokol AXI4-Stream di waveform.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Sintesis top-level `dual_clock_axis_dma_bridge` selesai dengan 0 inferred latch dan 0 lint error.",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Synthesizable SystemVerilog yang lolos lint dan sintesis tanpa inferred latch.",
+          "Gunakan self-checking testbench dengan scoreboard otomatis untuk memverifikasi integritas data dan `TLAST`."
+        ],
+        "description": "Integrasikan `axis_skid_buffer`, `async_fifo_gray`, round-robin arbiter, dan RDC reset synchronizer ke dalam `dual_clock_axis_dma_bridge.sv` yang menjembatani `clk_sys` dan `clk_core`. Verifikasi end-to-end dengan random backpressure dan variasi rasio clock asinkron.",
+        "title": "Dual-Clock AXI4-Stream DMA / Compute Bridge"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Setiap drill menyediakan kerangka (worked-example skeleton) SystemVerilog yang dapat langsung dikompilasi dan diuji di WSL2 Ubuntu dalam jendela fokus 60 menit sebelum digabungkan pada mini-project capstone.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M04",
+        "M06"
+      ],
+      "resources": [
+        {
+          "author": "ARM Limited",
+          "note": "Referensi resmi sinyal TVALID/TREADY/TDATA/TLAST dan aturan stabilitas handshake AXI4-Stream.",
+          "title": "ARM AMBA AXI4-Stream Protocol Specification (ARM IHI 0051B)",
+          "type": "docs",
+          "url": "https://developer.arm.com/documentation/ihi0051/latest/",
+          "verified": true
+        },
+        {
+          "author": "Clifford E. Cummings (Sunburst Design)",
+          "note": "Hosting resmi paper klasik Clifford E. Cummings (SNUG 2002): Simulation and Synthesis Techniques for Asynchronous FIFO Design (Gray-code pointer, 2-FF synchronizer, dan generasi flag full/empty).",
+          "title": "Technical Library - Paradigm Works",
+          "type": "article",
+          "url": "http://www.sunburst-design.com/papers/CummingsSNUG2002SJ_FIFO1.pdf",
+          "verified": true
+        },
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Penjelasan arsitektur zero-bubble skid buffer untuk memutus critical path pada interface AXI-Stream.",
+          "title": "Building a Skid Buffer for AXI processing",
+          "type": "article",
+          "url": "https://zipcpu.com/blog/2019/05/22/skidbuffer.html",
+          "verified": true
+        }
+      ],
+      "summary": "Integrasi Dual-Clock AXI4-Stream DMA Bridge melewati Gray-code Async FIFO dan skid buffer di bawah multi-ratio clock stress test.",
+      "theory": {
+        "core_concepts": [
+          "Zero-Bubble Skid Buffer: Register elastis 2-entry memutus jalur kombinasional `TREADY`/`TVALID` tanpa mengurangi throughput 1 beat/cycle.",
+          "Gray-Code Async FIFO: Pointer Gray-code yang disinkronkan via 2-FF mencegah korupsi pointer saat Clock Domain Crossing (CDC).",
+          "Reset Domain Crossing (RDC): Sinkronisasi pelepasan reset (async-assert, sync-deassert) per domain clock mencegah metastabilitas saat keluar dari kondisi reset."
+        ],
+        "key_takeaway": "Menggabungkan skid buffer untuk isolasi timing intra-domain dan Gray-code Async FIFO dengan reset tersinkronisasi menjamin throughput penuh tanpa data loss di bawah backpressure acak."
+      },
+      "tier_id": "T3",
+      "title": "Level 4 Capstone: Dual-Clock AXI4 Streaming DMA Bridge"
+    }
+  ]
+}

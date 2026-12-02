@@ -1,0 +1,651 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l10b-dv-signoff-apex",
+  "title": "Chip Design L10B: Apex DV Signoff & Bug-Hunting Capstone",
+  "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 9B: mahir Formal, LEC, dan GLS signoff"
+    ],
+    "non_goals": [
+      "Custom RF dan analog transistor amplifier design",
+      "Physical design floorplanning dan CTS routing",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source (pyuvm, Cocotb, SymbiYosys, Verilator, Yosys)"
+    ],
+    "target_output": "Membangun Verification Plan (vPlan) + UVM/Cocotb + Formal + GLS suite lengkap untuk Cache/NoC/DMA SoC yang mendeteksi >=98% injected mutation bugs dan mencapai 100% vPlan signoff."
+  },
+  "tiers": [
+    {
+      "description": "Menyusun vPlan dan VIP compliance checkers.",
+      "id": "T1",
+      "name": "vPlan & Protocol VIP",
+      "order": 1
+    },
+    {
+      "description": "Mengotomasi regression dan verifikasi low-power/reset.",
+      "id": "T2",
+      "name": "Regression & Low-Power Verification",
+      "order": 2
+    },
+    {
+      "description": "Menjalankan mutation testing hingga Apex DV Signoff Capstone.",
+      "id": "T3",
+      "name": "Mutation Audit & Level 10B Apex Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M01-D1",
+          "instructions": "Pecah spesifikasi blok DMA-FIFO (burst transfer, valid/ready handshake, status register) menjadi tabel vPlan berisi minimal 10 Feature ID unik. Petakan setiap fitur ke target engine (Formal, simulasi dinamis, atau regresi cepat), tipe artifact, dan kriteria lulus. Periksa ulang agar seluruh kalimat spesifikasi terwakili tanpa fitur terlewat.",
+          "title": "Spec-to-vPlan Feature Decomposition"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M01-D2",
+          "instructions": "Buat matriks Bug Taxonomy dengan 8 skenario bug injection (2 per kategori: FSM/Control, Protocol/Handshake, Concurrency/Deadlock, Reset/Clock). Catat perubahan RTL, gejala kegagalan, serta Feature ID dan assertion/test penangkapnya. Tandai setiap bug yang belum tertangkap oleh vPlan dari M01-D1.",
+          "title": "Bug-Taxonomy & Mutation Matrix"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D3",
+          "instructions": "Tulis skrip Python untuk memvalidasi file vPlan terhadap matriks bug M01-D2. Pastikan 0 orphan features (semua Feature ID memiliki target engine) dan seluruh 8 skenario bug terpetakan ke minimal satu Feature ID. Perbaiki celah vPlan hingga skrip menghasilkan status PASS.",
+          "title": "vPlan Traceability Audit & Gap Closure"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Tabel vPlan memiliki >= 12 Feature ID yang 100% terpetakan ke minimal satu engine verifikasi dengan 0 orphan features.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Matriks bug taxonomy memetakan >= 8 skenario bug injection lintas 4 kategori dengan >= 98% keterlacakan ke assertion atau coverpoint pada vPlan.",
+          "id": "M01-G2"
+        },
+        {
+          "criterion": "Skrip audit vPlan mengonfirmasi 100% kelengkapan kolom wajib dan menghasilkan laporan PASS dalam < 5 detik.",
+          "id": "M01-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Minimal 12 Feature ID pada vPlan dengan pemetaan eksplisit ke engine Formal atau simulasi dinamis.",
+          "Minimal 8 entri Bug Taxonomy beserta skenario injected mutation.",
+          "Berjalan dalam batas memori WSL2 (<= 16 GB RAM) tanpa tool komersial."
+        ],
+        "description": "Susun dokumen vPlan terstruktur dan matriks Bug Taxonomy untuk subsistem DMA-FIFO. Dokumen ini menjadi fondasi regresi dan verifikasi formal di lingkungan WSL2.",
+        "title": "vPlan & Bug-Taxonomy Blueprint untuk Subsistem DMA-FIFO"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Menggunakan bekal Formal, LEC, dan GLS dari Level 9B sebagai pijakan, modul ini memecah penyusunan vPlan dan Bug Taxonomy menjadi 3 sesi fokus 60 menit di WSL2 dengan contoh konkret subsistem DMA-FIFO sebelum masuk ke implementasi testbench penuh.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "note": "Referensi resmi untuk merancang directed tests, coroutine stimulus, dan coverage collection berbasis Python pada vPlan.",
+          "title": "Cocotb Official Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi implementasi UVM di Python di atas Cocotb untuk pemetaan komponen scoreboard dan sequence ke vPlan.",
+          "title": "pyuvm Documentation",
+          "type": "docs",
+          "url": "https://pyuvm.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi SymbiYosys (.sby) untuk memetakan properti formal (bounded check, cover, induction) pada vPlan.",
+          "title": "SymbiYosys (SBY) Documentation",
+          "type": "docs",
+          "url": "https://symbiyosys.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Memetakan spesifikasi menjadi vPlan terukur dan matriks bug taxonomy untuk mengunci strategi verifikasi.",
+      "theory": {
+        "core_concepts": [
+          "Traceability Matrix (vPlan): Memetakan setiap kebutuhan spesifikasi menjadi Feature ID yang terikat langsung ke assertion, test, atau coverpoint.",
+          "Bug Taxonomy: Mengklasifikasikan cacat RTL ke kategori deterministik (FSM, Protocol, Concurrency, Reset) agar tidak ada kelas bug lolos.",
+          "Engine-Fit Assignment: Memilih engine tepat per fitur—Formal untuk invarian lokal, simulasi dinamis untuk transaksi end-to-end."
+        ],
+        "key_takeaway": "vPlan yang solid mengikat setiap fitur spesifikasi ke engine verifikasi yang tepat dan memastikan setiap kelas bug memiliki detektor eksplisit."
+      },
+      "tier_id": "T1",
+      "title": "Verification Plan (vPlan) & Bug-Taxonomy Engineering"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M02-D1",
+          "instructions": "Bangun kerangka VIP AXI4-Lite menggunakan pyuvm dan Cocotb dengan memisahkan BFM dari Driver, Monitor, dan Agent. Jalankan simulasi terhadap slave sederhana dan pastikan 100% transaksi write/read berhasil tanpa error atau race condition.",
+          "title": "Arsitektur VIP pyuvm Berbasis BFM"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D2",
+          "instructions": "Tulis suite SVA untuk aturan protokol AXI4/AXI4-Lite: stabilitas VALID sebelum READY, stabilitas payload kontrol, dan pelacakan outstanding burst ID. Verifikasi suite SVA secara formal hingga mencapai status PASS tanpa false-positive.",
+          "title": "AXI4 SVA Protocol Compliance Suite"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D3",
+          "instructions": "Suntikkan minimal 5 bug protokol buatan ke DUT AXI4/TileLink (misalnya VALID drop sebelum READY atau burst length mismatch). Uji dengan kombinasi VIP dan SVA checker, lalu catat cycle-to-detect hingga 5/5 bug (100%) tertangkap otomatis.",
+          "title": "Fault Injection & Compliance Diagnostic"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "VIP pyuvm + Cocotb menjalankan >= 100 transaksi acak AXI4-Lite/AXI4 dengan 0 scoreboard mismatch.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Suite SVA Protocol Compliance Checker lolos verifikasi formal dengan 0 failure pada DUT bersih dan mendeteksi 100% (>= 5/5) bug injeksi.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Laporan trade-off arsitektur VIP (passive SVA vs active scoreboard) terdokumentasi dengan metrik cycle-to-detect untuk >= 5 kategori bug.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Berjalan penuh di WSL2 Ubuntu (<= 16 GB RAM) dengan toolchain open-source.",
+          "Dilarang mengubah RTL DUT; seluruh pengecekan berada di VIP dan SVA wrapper.",
+          "SVA checker memantau sinyal antarmuka secara pasif tanpa mengganggu timing handshake."
+        ],
+        "description": "Bangun paket VIP modular untuk antarmuka AXI4-Lite/AXI4 yang menggabungkan pyuvm Agent (BFM, Driver, Monitor) dengan SVA Protocol Compliance Checker. Uji VIP terhadap DUT slave dan jalankan fault-injection untuk membuktikan ketahanan deteksi protokol.",
+        "title": "Modular AXI4 VIP + SVA Compliance Wrapper"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Memanfaatkan pengalaman Level 9B pada SymbiYosys dan Verilator; fokus berpindah dari assertion ad-hoc menjadi arsitektur VIP reusable yang memisahkan BFM, UVM component, dan SVA compliance layer.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "Dan Gisselquist (ZipCPU)",
+          "note": "Referensi open-source SVA protocol checker dan formal property wrapper untuk AXI4/AXI4-Lite yang kompatibel dengan SymbiYosys.",
+          "title": "ZipCPU/wb2axip: Bus bridges and other odds and ends",
+          "type": "tool",
+          "url": "https://github.com/ZipCPU/wb2axip",
+          "verified": true
+        },
+        {
+          "author": "Ray Salemi & pyuvm Contributors",
+          "note": "Dokumentasi resmi dan contoh arsitektur BFM, uvm_agent, serta ConfigDB untuk membangun VIP menggunakan Python + Cocotb.",
+          "title": "pyuvm/pyuvm: The UVM written in Python",
+          "type": "docs",
+          "url": "https://github.com/pyuvm/pyuvm",
+          "verified": true
+        }
+      ],
+      "summary": "Membangun VIP modular berbasis BFM/UVM dan SVA Protocol Compliance Checker untuk antarmuka AXI4/TileLink.",
+      "theory": {
+        "core_concepts": [
+          "Pemisahan BFM & UVM: Memisahkan mekanika sinyal (BFM) dari logika transaksi (Driver, Monitor, Agent) agar VIP reusable lintas proyek.",
+          "SVA Compliance Checker: Mengunci aturan handshake VALID/READY, stabilitas payload, dan pelacakan outstanding transaction ID secara cycle-accurate.",
+          "Passive vs. Active Checking: Mengombinasikan passive SVA checker (formal-ready) dengan active scoreboard VIP untuk integritas data end-to-end."
+        ],
+        "key_takeaway": "VIP yang tangguh memisahkan mekanika sinyal dari logika protokol, lalu mengunci kepatuhan antarmuka secara cycle-accurate dengan SVA."
+      },
+      "tier_id": "T1",
+      "title": "VIP Architecture & Protocol Compliance Checkers"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M03-D1",
+          "instructions": "Jalankan ulang salah satu testbench pyuvm/Cocotb dari M01–M02 sebanyak 2 kali dengan random seed tetap. Bandingkan kedua log dan pastikan urutan stimulus serta hasil scoreboard 100% identik.",
+          "spaced_review_of": [
+            "M01",
+            "M02"
+          ],
+          "title": "Spaced Review: Reproduksi Seed Deterministik M01–M02"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M03-D2",
+          "instructions": "Konfigurasikan pytest untuk menjalankan 16 seed acak secara paralel di WSL2 sambil memantau konsumsi RAM agar tetap <= 12 GB. Buat skrip Python kecil untuk mengelompokkan log gagal berdasarkan failure signature.",
+          "title": "Parallel Regression & Failure Signature Bucketing"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D3",
+          "instructions": "Suntikkan 1 bug timing/protocol ke DUT, jalankan regresi tanpa trace, lalu replay hanya seed yang gagal dengan waveform FST. Lompat ke timestamp error dari log di waveform viewer dan identifikasi sinyal penyebab dalam <= 15 menit.",
+          "title": "Fast Debug Triage: Log-to-Waveform dengan FST"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Regression suite >= 20 seed berjalan paralel di WSL2 dengan puncak penggunaan RAM <= 12 GB dan 0 proses tersisa.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Minimal 2 kegagalan acak direproduksi secara deterministik dengan 100% log transaksi identik menggunakan seed tetap.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Root cause dari minimal 2 bug injeksi ditemukan melalui alur Log-to-Waveform dalam <= 15 menit per bug.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Berjalan di WSL2 Ubuntu dengan batas memori puncak <= 12 GB RAM.",
+          "Setiap kegagalan wajib menghasilkan perintah replay satu-baris dan file waveform .fst."
+        ],
+        "description": "Bangun skrip regression runner berbasis pytest yang menjalankan >= 20 seed acak secara paralel di WSL2. Skrip harus mengelompokkan failure signature dan otomatis memicu replay waveform FST hanya untuk seed yang gagal.",
+        "title": "Regression Runner & Auto-Triage Pipeline untuk Verilator + Cocotb"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Gunakan template Makefile/pytest-xdist yang sudah jadi pada Drill 2 sebelum memodifikasi jumlah worker agar aman terhadap batas 16 GB RAM WSL2.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01",
+        "M02"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi RANDOM_SEED, COCOTB_RANDOM_SEED, dan integrasi pytest (--cocotb-seed).",
+          "title": "Cocotb Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/en/stable/",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi flag --trace-fst, --trace-structs, dan optimasi simulasi Verilator.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
+        },
+        {
+          "note": "Waveform viewer modern berbasis Rust untuk membuka file FST besar dengan cepat.",
+          "title": "Surfer",
+          "type": "tool",
+          "url": "https://surfer-project.org/",
+          "verified": true
+        },
+        {
+          "note": "Waveform viewer standar open-source dengan dukungan native format FST.",
+          "title": "GTKWave Documentation",
+          "type": "docs",
+          "url": "https://gtkwave.sourceforge.net/",
+          "verified": true
+        }
+      ],
+      "summary": "Mengotomasi regresi paralel, reproduksi seed deterministik, dan triase cepat dari log ke waveform.",
+      "theory": {
+        "core_concepts": [
+          "Seed Determinism: Mengunci random seed agar setiap kegagalan acak selalu dapat direproduksi 100% (exact replay).",
+          "Parallel Regression & Bucketing: Menjalankan suite paralel dengan pengelompokan failure signature otomatis dalam batas memori WSL2.",
+          "Log-to-Waveform Triage: Melompat langsung dari timestamp/ID error di log ke sinyal kritis pada waveform FST."
+        ],
+        "key_takeaway": "Regresi yang andal memastikan setiap kegagalan acak dapat direproduksi dengan satu seed dan ditriase ke waveform dalam hitungan menit."
+      },
+      "tier_id": "T2",
+      "title": "Regression Automation, Seed Management & Debug Triage"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M04-D1",
+          "instructions": "Jalankan ulang testbench pyuvm/Cocotb dengan skenario injeksi reset di tengah transaksi aktif pada modul DMA/NoC. Verifikasi bahwa semua scoreboard dan SVA reset-state lulus tanpa sisa transaksi menggantung.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Spaced Review: Mid-Transaction Reset Recovery (M02)"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M04-D2",
+          "instructions": "Tulis properti SVA formal untuk sel Integrated Clock Gating (ICG) guna membuktikan sinyal enable hanya berubah saat clock rendah (glitch-free) dan wake-up latency <= 2 siklus clock.",
+          "title": "Formal Proof: Glitch-Free ICG & Wake-Up Latency"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M04-D3",
+          "instructions": "Bangun sequence Cocotb/pyuvm untuk menguji multi-domain reset sequencing (Domain A lepas reset lebih dulu, diikuti Domain B setelah handshake READY). Injeksikan 3 bug urutan reset dan pastikan scoreboard menangkap 100% pelanggaran.",
+          "title": "Multi-Domain Reset Sequencing & Bug Injection"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M04-D4",
+          "instructions": "Simulasikan skenario sleep/wake-up dengan inisialisasi nilai X pada blok power-gated untuk mendeteksi X-propagation saat isolasi atau retensi gagal diaktifkan sebelum clock dimatikan.",
+          "title": "Power-Gated X-Propagation & Isolation Check"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Verifikasi formal membuktikan 0 counterexample pada properti glitch-free ICG dan wake-up latency <= 2 siklus clock (depth >= 20).",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Suite Cocotb/pyuvm mendeteksi 100% (3/3) injected reset-sequencing bugs antar domain dengan 0 false positive.",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Simulasi dengan X-initialization melaporkan 0 X-leakage pada output interface aktif selama 50 siklus transisi sleep ke wake-up.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Jalankan simulasi dan formal proof di WSL2 Ubuntu (<= 16 GB RAM).",
+          "Pecah pengerjaan menjadi 3 sesi fokus @ 60 menit: Formal ICG, Multi-domain reset, dan Sleep/wake-up X-check."
+        ],
+        "description": "Integrasikan verifikasi Low-Power & Multi-Domain Reset ke testbench SoC. Gabungkan formal proof ICG, sequence reset berurutan di pyuvm, dan deteksi X-propagation saat siklus sleep/wake-up.",
+        "title": "Low-Power & Multi-Domain Reset Verification Suite"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari verifikasi formal ICG terisolasi di SymbiYosys sebelum menggabungkannya ke sequence reset multi-domain dan simulasi X-propagation di Verilator.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Wilson Snyder & Verilator Contributors",
+          "note": "Dokumentasi resmi opsi --x-assign dan --x-initial pada Verilator untuk mendeteksi bug inisialisasi, reset, dan X-propagation pada simulasi dua-state.",
+          "title": "Verilator User's Guide: Command-Line Arguments",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/exe_verilator.html",
+          "verified": true
+        },
+        {
+          "author": "YosysHQ",
+          "note": "Dokumentasi resmi SymbiYosys untuk konfigurasi mode prove, k-induction, dan penanganan reset/clock pada verifikasi formal.",
+          "title": "SymbiYosys (sby) Documentation",
+          "type": "docs",
+          "url": "https://symbiyosys.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Memverifikasi glitch-free clock gating, urutan multi-domain reset, dan isolasi nilai X saat transisi daya.",
+      "theory": {
+        "core_concepts": [
+          "Glitch-Free ICG Enable: Sinyal enable clock gating hanya boleh berubah saat clock stabil (low) agar tidak memicu pulsa sempit perusak state.",
+          "Multi-Domain Reset Sequencing: Reset asinkron harus dilepas secara sinkron sesuai urutan dependensi domain untuk mencegah metastabilitas dan deadlock.",
+          "Isolation & X-Propagation Check: Saat domain daya sleep, isolation cell harus meng-clamp sinyal keluar agar nilai X tidak bocor ke domain aktif."
+        ],
+        "key_takeaway": "Verifikasi low-power dan reset harus membuktikan kestabilan clock gating, urutan pelepasan reset, dan nol kebocoran X di setiap transisi daya."
+      },
+      "tier_id": "T2",
+      "title": "Low-Power & Reset Verification Scenarios"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 20,
+          "id": "M05-D1",
+          "instructions": "Anotasi laporan coverage pada satu modul kontrol (misalnya arbiter atau FIFO controller). Tandai 3 baris/cabang ber-hit tinggi yang belum memiliki SVA assertion atau scoreboard check untuk output-nya.",
+          "spaced_review_of": [
+            "M03",
+            "M04"
+          ],
+          "title": "Spaced Review: Audit Checker-Hole pada Laporan Coverage Verilator"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D2",
+          "instructions": "Konfigurasikan mutation testing untuk modul kontrol target menggunakan Yosys mutate/MCY dan testbench Cocotb/Verilator dalam batas <= 16 GB RAM. Catat jumlah total mutan, equivalent mutants, killed mutants, dan survived mutants.",
+          "title": "Konfigurasi & Eksekusi Mutation Testing dengan MCY"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M05-D3",
+          "instructions": "Ambil minimal 5 survived mutants dari M05-D2 dan klasifikasikan sebagai equivalent mutant atau checker-hole nyata. Tambahkan SVA assertion atau scoreboard check untuk menutup checker-hole hingga seluruh non-equivalent mutants berstatus killed.",
+          "title": "Triase Survived Mutants & Penutupan Checker-Hole"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Mencapai mutation kill rate >= 98% pada seluruh non-equivalent mutants di modul kontrol target.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Menutup 100% survived non-equivalent mutants dengan >= 3 SVA assertion atau scoreboard check baru dan regresi tetap PASS.",
+          "id": "M05-G2"
+        },
+        {
+          "criterion": "Laporan coverage mencapai line & branch >= 95% tanpa exclusion pragma tanpa justifikasi tertulis.",
+          "id": "M05-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Berjalan di WSL2 Ubuntu (<= 16 GB RAM) menggunakan toolchain open-source.",
+          "Pecah menjadi 3 sesi fokus @ 60 menit: baseline coverage, injeksi mutasi & triase, dan penutupan celah."
+        ],
+        "description": "Lakukan Mutation Testing & Coverage-Hole Closure Audit pada subsistem kontrol SoC. Gabungkan analisis coverage dengan mutation testing untuk menyaring equivalent mutants dan menutup checker-holes pada testbench.",
+        "title": "Audit Mutasi & Penutupan Celah Coverage Subsistem Kontrol SoC"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari modul kontrol berukuran kecil (arbiter atau FIFO controller) dengan `-j4` agar eksekusi `mcy` cepat dan aman di bawah batas 16 GB RAM WSL2 sebelum diterapkan ke subsistem DMA/NoC yang lebih besar.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03",
+        "M04"
+      ],
+      "resources": [
+        {
+          "author": "YosysHQ",
+          "note": "Dokumentasi resmi Mutation Coverage with Yosys (MCY): setup config.mcy, formal filtering, dan alur kerja.",
+          "title": "MCY (Mutation Coverage with Yosys) Documentation",
+          "type": "docs",
+          "url": "https://mcy.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "YosysHQ",
+          "note": "Repositori sumber MCY beserta contoh proyek seperti bitcnt untuk latihan awal.",
+          "title": "YosysHQ/mcy GitHub Repository",
+          "type": "tool",
+          "url": "https://github.com/YosysHQ/mcy",
+          "verified": true
+        },
+        {
+          "author": "YosysHQ",
+          "note": "Bundel biner open-source (Yosys, mcy, SymbiYosys, Verilator) siap pakai untuk WSL2 Ubuntu.",
+          "title": "OSS CAD Suite Releases",
+          "type": "tool",
+          "url": "https://github.com/YosysHQ/oss-cad-suite-build/releases",
+          "verified": true
+        }
+      ],
+      "summary": "Mengukur efektivitas testbench melalui mutation testing dan menutup checker-hole pada laporan coverage.",
+      "theory": {
+        "core_concepts": [
+          "Killed vs. Survived Mutants: Membedakan mutan yang ditangkap testbench (killed) dari yang lolos (survived), serta menyaring equivalent mutants secara formal.",
+          "Coverage-Hole vs. Checker-Hole: 100% line coverage tidak menjamin kualitas testbench jika tidak ada checker yang mengamati efek keluaran.",
+          "Targeted Mutation Budgeting: Memfokuskan mutasi pada control logic, FSM, dan arbiter agar eksekusi selesai dalam batas RAM WSL2."
+        ],
+        "key_takeaway": "Structural coverage hanya membuktikan kode dieksekusi, sedangkan mutation testing membuktikan testbench mampu mendeteksi bug saat RTL menyimpang."
+      },
+      "tier_id": "T3",
+      "title": "Mutation Testing & Coverage-Hole Closure Audit"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M06-D1",
+          "instructions": "Audit ulang skrip Formal dan GLS pada subsistem DMA/NoC untuk memastikan 100% assertion lolos tanpa timeout. Jalankan simulasi GLS pada netlist hasil sintesis dan catat 3 potensi celah X-propagation atau reset mismatch.",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Spaced Review: Formal & GLS Signoff Check"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D2",
+          "instructions": "Susun dokumen Verification Plan (vPlan) terstruktur untuk SoC Cache/NoC/DMA yang memetakan minimal 15 verification features ke metode uji spesifik (pyuvm/Cocotb, Formal, atau GLS) dengan target functional coverage >= 95%.",
+          "title": "Menyusun SoC Verification Plan (vPlan)"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D3",
+          "instructions": "Implementasikan testbench pyuvm/Cocotb dengan constrained-random sequence dan reference-model scoreboard untuk subsistem Cache/NoC/DMA. Jalankan regresi hingga mencapai >= 95% line/branch coverage tanpa false-positive mismatch.",
+          "title": "Regresi pyuvm/Cocotb & Coverage Closure"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M06-D4",
+          "instructions": "Suntikkan minimal 50 mutation bugs (stuck-at, bit-flip, FSM error, handshake drop) ke RTL SoC dan jalankan suite gabungan. Analisis setiap mutant yang lolos dan perkuat assertion atau sequence hingga detection rate >= 98%.",
+          "title": "Mutation Testing & Bug-Hunt Defense"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Dokumen vPlan memetakan 100% fitur fungsional dan corner-case Cache/NoC/DMA dengan status signoff 100% terverifikasi.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Regresi penuh (pyuvm/Cocotb + Formal + GLS) di WSL2 (<= 16 GB RAM) berjalan dengan 0 error dan >= 95% code & functional coverage.",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Mutation detection rate mencapai >= 98% dari >= 50 injected mutation bugs dengan root-cause analysis terdokumentasi.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Alokasi memori WSL2 maksimal 16 GB RAM dengan open-source toolchain penuh.",
+          "Pecah menjadi 6 sesi fokus @ 60 menit dari penyusunan vPlan hingga signoff report."
+        ],
+        "description": "Bangun paket Verification Signoff & Bug-Hunt Defense untuk subsistem Cache/NoC/DMA SoC. Gabungkan vPlan, regresi pyuvm/Cocotb, properti Formal, dan GLS netlist hingga mencapai 100% vPlan signoff dan >= 98% mutation detection rate.",
+        "title": "SoC Verification Signoff & Mutation Bug-Hunt Suite"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 6,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari template vPlan dan skrip regresi M05 yang sudah berjalan di WSL2 sebelum mengintegrasikan mutation testing agar beban kognitif tetap terkendali dalam sesi 60 menit.",
+        "session_minutes": 60,
+        "sessions_count": 6
+      },
+      "prerequisites": [
+        "M05"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi arsitektur UVM berbasis Python di atas Cocotb untuk membangun sequence, driver, monitor, dan scoreboard.",
+          "title": "pyuvm Official Documentation",
+          "type": "docs",
+          "url": "https://pyuvm.github.io/pyuvm/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi Cocotb untuk coroutine-based cosimulation dan integrasi dengan Verilator di lingkungan Linux/WSL2.",
+          "title": "Cocotb Official Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/en/stable/",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi konfigurasi file .sby, engine smtbmc, serta mode bmc, prove, dan cover untuk formal signoff.",
+          "title": "SymbiYosys (SBY) Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/",
+          "verified": true
+        }
+      ],
+      "summary": "Menyelesaikan signoff SoC melalui integrasi vPlan, simulasi UVM/Cocotb, Formal, GLS, dan mutation testing >= 98%.",
+      "theory": {
+        "core_concepts": [
+          "vPlan & Traceability Matrix: Memetakan setiap fitur Cache/NoC/DMA ke metrik coverage, assertion Formal, dan skenario GLS saat signoff.",
+          "Mutation Testing Quality Gate: Menyuntikkan bug sintetis ke RTL untuk membuktikan scoreboard dan assertion benar-benar mendeteksi kegagalan.",
+          "Multi-Engine Closure: Menentukan penggunaan simulasi dinamis, Formal, dan GLS secara tepat dalam batas memori 16 GB RAM WSL2."
+        ],
+        "key_takeaway": "Signoff SoC yang tangguh memadukan vPlan traceability, multi-engine verification (UVM/Cocotb, Formal, GLS), dan mutation testing >= 98%."
+      },
+      "tier_id": "T3",
+      "title": "Level 10B Apex Capstone: SoC Verification Signoff & Bug-Hunt"
+    }
+  ]
+}

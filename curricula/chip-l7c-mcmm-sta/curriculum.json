@@ -1,0 +1,717 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l7c-mcmm-sta",
+  "title": "Chip Design L7C: Advanced Standard Cells, Multi-Vt & MCMM STA",
+  "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 1-6: mahir Yosys, SDC dasar, OpenSTA, dan OpenROAD walkthrough"
+    ],
+    "non_goals": [
+      "Custom RF dan analog transistor amplifier design",
+      "SystemVerilog OOP UVM verification framework",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source (OpenSTA, Yosys, OpenROAD, Sky130)"
+    ],
+    "target_output": "Menuntaskan Multi-Corner Multi-Mode (MCMM) Static Timing Analysis Audit di OpenSTA (setup di slow corner, hold di fast corner) pada blok dual-clock kompleks tanpa false-path ilegal."
+  },
+  "tiers": [
+    {
+      "description": "Memahami model NLDM/CCS, Multi-Vt, dan parasitik RC.",
+      "id": "T1",
+      "name": "Timing Libraries, Multi-Vt & Parasitics",
+      "order": 1
+    },
+    {
+      "description": "Menguasai SDC lanjut, PVT corners, MCMM, OCV, dan CPPR.",
+      "id": "T2",
+      "name": "MCMM, OCV Derating & CPPR",
+      "order": 2
+    },
+    {
+      "description": "Menganalisis latch time borrowing hingga Capstone Multi-Corner STA Signoff.",
+      "id": "T3",
+      "name": "Latch Timing & Level 7C Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M01-D1",
+          "instructions": "Buka file Liberty Sky130 (`inv_1`), catat breakpoint `input_net_transition` dan `total_output_net_capacitance` pada tabel `cell_rise` dan `rise_transition`. Hitung interpolasi bilinear manual untuk satu titik di antara breakpoint, lalu verifikasi hasilnya dengan laporan timing OpenSTA pada netlist 1-inverter.",
+          "title": "Bedah NLDM 2D Lookup Table & Interpolasi Manual"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D2",
+          "instructions": "Inspeksi grup `setup_rising` dan `hold_rising` pada flip-flop `dfxtp_1` di file `.lib`. Jalankan 4 variasi kombinasi clock slew dan data slew (cepat/lambat) di OpenSTA, lalu catat perubahan setup/hold requirement dan slack-nya.",
+          "title": "Karakterisasi Setup/Hold Constraint & Sensitivitas Slew"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M01-D3",
+          "instructions": "Simulasikan `nand2_1` di OpenSTA dengan beban kapasitif rendah hingga tinggi secara bertahap. Bandingkan kurva delay serta output slew, lalu dokumentasikan kapan model sumber tegangan NLDM kalah akurat dibanding model arus CCS pada net resistif.",
+          "title": "Analisis Slew/Load Dependency & Intuisi NLDM vs CCS"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menghitung interpolasi bilinear 2D dari tabel `cell_rise` dan `rise_transition` pada `inv_1` dengan selisih <= 1 ps terhadap laporan OpenSTA.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Mendemonstrasikan pergeseran nilai setup/hold constraint >= 10 ps pada `dfxtp_1` akibat variasi clock slew dan data slew di OpenSTA.",
+          "id": "M01-G2"
+        },
+        {
+          "criterion": "Menyusun ringkasan uji 3 tingkat beban di OpenSTA yang memuat nilai delay, output slew, dan batas akurasi NLDM vs CCS.",
+          "id": "M01-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Jalankan di OpenSTA dengan Sky130 PDK (`sky130_fd_sc_hd__tt_025C_1v80.lib`).",
+          "Fokus pada 3 sel standar (`inv_1`, `nand2_1`, `dfxtp_1`) tanpa sintesis RTL kompleks.",
+          "Semua angka delay dan slew wajib berasal dari tabel `.lib` dan laporan OpenSTA."
+        ],
+        "description": "Buat skrip Tcl OpenSTA untuk mengkarakterisasi 3 sel standar Sky130 pada beberapa titik input slew dan output load. Rangkum perbandingan interpolasi manual vs OpenSTA beserta analisis sensitivitas setup/hold dalam satu catatan teknis singkat.",
+        "title": "Mini-Audit Karakterisasi Sel Sky130 di OpenSTA"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan membaca struktur file `.lib` Sky130 nyata (`sky130_fd_sc_hd__tt_025C_1v80.lib`) sebelum melakukan kalkulasi interpolasi manual dan verifikasi di OpenSTA.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi, kode sumber parser Liberty (`liberty/`), dan mesin kalkulasi delay NLDM (`dcalc/`) pada OpenSTA.",
+          "title": "The-OpenROAD-Project/OpenSTA GitHub Repository",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
+          "verified": true
+        },
+        {
+          "note": "Referensi perintah Tcl OpenSTA (`report_checks`, `set_input_transition`, `set_load`) untuk verifikasi timing library.",
+          "title": "OpenSTA",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "J. Bhasker, Rakesh Chadha",
+          "note": "Referensi standar industri untuk anatomi Liberty (`.lib`), model NLDM 2D, dan intuisi CCS dalam Static Timing Analysis.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Anatomi timing library: NLDM 2D lookup tables, intuisi CCS, dan sensitivitas setup/hold terhadap slew dan load.",
+      "theory": {
+        "core_concepts": [
+          "NLDM 2D Lookup Tables: Delay dan output transition disimpan dalam tabel 2D berdasarkan input slew dan output capacitance untuk diinterpolasi OpenSTA.",
+          "CCS vs NLDM: NLDM memakai model sumber tegangan dengan effective capacitance, sedangkan CCS memakai sumber arus untuk akurasi pada net resistif tinggi.",
+          "Sequential Characterization: Nilai setup dan hold flip-flop adalah tabel 2D yang bergantung pada clock slew dan data slew, bukan konstanta tetap."
+        ],
+        "key_takeaway": "Akurasi analisis timing di OpenSTA bergantung langsung pada interpolasi tabel 2D NLDM terhadap kombinasi slew dan beban kapasitif."
+      },
+      "tier_id": "T1",
+      "title": "Deep Standard Cell & Timing Library Internals (NLDM/CCS)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M02-D1",
+          "instructions": "Buka varian Liberty Sky130 (HVT vs SVT/LVT) dan bandingkan delay serta static leakage power untuk `nand2` dan `inv` pada beban sama. Catat rasio penurunan delay terhadap lonjakan leakage, lalu tentukan kandidat sel untuk critical path vs non-critical path.",
+          "title": "Audit Trade-off Delay vs Leakage Multi-Vt"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M02-D2",
+          "instructions": "Ekstrak parasitik RC desain blok Sky130 yang sudah di-route menggunakan OpenRCX menjadi file `.spef`. Temukan 3 net dengan total kapasitansi dan resistansi tertinggi, lalu periksa apakah net tersebut berupa clock net atau high-fanout net.",
+          "title": "Ekstraksi Parasitik RC (.spef) dengan OpenRCX"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D3",
+          "instructions": "Jalankan laporan timing OpenSTA pada netlist yang sama sebelum dan sesudah memuat file `.spef`. Bandingkan WNS dan arrival time pada top-5 critical path, lalu identifikasi path yang bergeser peringkatnya akibat net RC delay.",
+          "title": "Komparasi Timing OpenSTA Pra-SPEF vs Pasca-SPEF"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menghasilkan tabel perbandingan delay dan static leakage power minimal 3 tipe sel (HVT, SVT, LVT) dengan error kalkulasi < 1%.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Mengekstrak file `.spef` valid dengan OpenRCX dan memuatnya ke OpenSTA dengan 0 error unannotated net pada critical path.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Mendokumentasikan pergeseran WNS dan net delay pada minimal 5 critical path sebelum vs sesudah `.spef`, serta memilih strategi swap Multi-Vt.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan OpenROAD, OpenSTA, dan Sky130 PDK.",
+          "Sertakan laporan perbandingan WNS/TNS dan total leakage power sebelum vs sesudah optimasi."
+        ],
+        "description": "Lakukan post-route timing dan leakage audit pada satu blok Sky130 dengan mengekstrak `.spef` via OpenRCX dan memuatnya ke OpenSTA. Identifikasi 3 critical path dengan degradasi slack terbesar, lalu susun rencana cell-swapping Multi-Vt (LVT untuk jalur kritis, HVT untuk slack > 200 ps).",
+        "title": "Post-Route RC Extraction & Multi-Vt Slack Recovery Audit"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Berangkat langsung dari pemahaman Liberty/NLDM di M01: mulai dengan inspeksi file `.spef` yang sudah jadi sebelum menjalankan ekstraksi OpenRCX sendiri agar beban kognitif tetap terkendali.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "J. Bhasker, Rakesh Chadha",
+          "note": "Bab tentang Interconnect Parasitics, Delay Calculation, dan format SPEF dalam Static Timing Analysis.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi OpenSTA untuk perintah `read_spef` dan opsi anotasi parasitik RC.",
+          "title": "GitHub - parallaxsw/OpenSTA",
+          "type": "docs",
+          "url": "https://github.com/parallaxsw/OpenSTA",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi OpenROAD ReadTheDocs mencakup OpenRCX (`extract_parasitics` dan `write_spef`).",
+          "title": "OpenROAD Documentation (OpenRCX Parasitic Extraction)",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Trade-off Multi-Vt cells (leakage vs speed) dan ekstraksi parasitik RC (.spef) untuk akurasi net delay.",
+      "theory": {
+        "core_concepts": [
+          "Multi-Vt Standard Cells: Menurunkan Vt mempercepat switching sel tetapi menaikkan static leakage power secara eksponensial; LVT khusus untuk critical path.",
+          "Parasitic RC & Elmore Delay: Kawat hasil routing memiliki resistansi seri (R) dan kapasitansi (C) yang menambah net delay serta memperlambat slew penerima.",
+          "Anotasi .spef: OpenRCX mengekstrak geometri routing ke format `.spef` agar OpenSTA mengganti estimasi wire-load dengan delay interkoneksi aktual."
+        ],
+        "key_takeaway": "Timing signoff pasca-routing menuntut anotasi parasitik RC aktual (.spef) karena net delay sering mendominasi, sementara Multi-Vt menyeimbangkan kecepatan dan leakage."
+      },
+      "tier_id": "T1",
+      "title": "Multi-Vt Cells & Parasitic RC Extraction (.spef)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M03-D1",
+          "instructions": "Buka proyek single-clock dari M01 di OpenSTA, jalankan pengecekan setup SDC dan laporan timing. Perbaiki `create_clock` serta I/O delay hingga menghasilkan 0 unconstrained endpoints.",
+          "spaced_review_of": [
+            "M01"
+          ],
+          "title": "Spaced Review: Audit SDC Dasar di OpenSTA"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M03-D2",
+          "instructions": "Tambahkan `create_generated_clock` pada output flip-flop pembagi clock dan `set_clock_groups -asynchronous` untuk dua domain terpisah. Verifikasi lewat laporan clock dan timing bahwa path intra-domain tetap dianalisis dan antar-domain terisolasi.",
+          "title": "Generated Clocks & Clock Groups Isolation"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D3",
+          "instructions": "Terapkan `set_multicycle_path` pada jalur multi-siklus dan `set_max_delay -datapath_only` pada jalur CDC. Verifikasi dengan laporan min/max timing bahwa tidak ada `set_false_path` ilegal yang menutupi jalur sinkron.",
+          "title": "Multicycle Path & Safe CDC Max Delay"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan laporan timing OpenSTA pada desain dual-clock dengan 0 unconstrained endpoints dan 0 setup/hold violation intra-domain.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Mengonfigurasi `set_multicycle_path` dan `set_max_delay -datapath_only` sehingga jalur CDC terbatasi <= 1 periode clock tercepat tanpa `set_false_path` ilegal.",
+          "id": "M03-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan OpenSTA dan Sky130 PDK.",
+          "Dilarang menggunakan `set_false_path` pada jalur sinkron atau intra-domain.",
+          "Simpan seluruh laporan timing dan setup check sebagai log verifikasi."
+        ],
+        "description": "Susun file `.sdc` lengkap untuk blok dual-clock (master clock, generated divided clock, dan domain asinkron) pada Sky130. Validasi di OpenSTA hingga bebas dari unconstrained path dan false-path ilegal.",
+        "title": "Audit & Penyusunan SDC Dual-Clock dengan Generated Clock di OpenSTA"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 menyegarkan SDC dasar dari M01 sebagai pijakan sebelum masuk ke contoh kerja `create_generated_clock` dan `set_clock_groups` pada Drill 2 dan 3.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi sintaks SDC OpenSTA termasuk create_generated_clock, set_clock_groups, set_multicycle_path, dan set_max_delay.",
+          "title": "OpenSTA Command Reference (Commands.md)",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/Commands.md",
+          "verified": true
+        },
+        {
+          "note": "Panduan praktis penulisan dan integrasi file SDC pada alur OpenROAD Flow Scripts.",
+          "title": "OpenROAD Flow Scripts Documentation",
+          "type": "docs",
+          "url": "https://openroad-flow-scripts.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi OpenROAD mengenai arsitektur STA dan integrasi OpenSTA.",
+          "title": "OpenROAD Official Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "SDC lanjut: generated clocks, clock groups, multicycle path, dan pembatasan CDC tanpa false-path ilegal.",
+      "theory": {
+        "core_concepts": [
+          "`create_generated_clock` memodelkan clock turunan (seperti pembagi clock) beserta hubungan fasa dan latensinya terhadap master clock.",
+          "`set_clock_groups` memutus analisis timing antar domain clock yang asinkron atau saling eksklusif secara aman.",
+          "Timing exceptions (`set_multicycle_path`, `set_max_delay -datapath_only`) membatasi jalur khusus tanpa menyembunyikan pelanggaran nyata seperti `set_false_path` sembarangan."
+        ],
+        "key_takeaway": "Constraint SDC lanjut harus memodelkan relasi antar-clock secara presisi agar OpenSTA tidak membuang jalur sinkron yang kritis."
+      },
+      "tier_id": "T2",
+      "title": "Advanced SDC Constraints & Clock Groups"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 25,
+          "id": "M04-D1",
+          "instructions": "Buka netlist dan SDC sebelumnya di OpenSTA pada corner nominal, lalu jalankan analisis setup dan hold. Catat 3 path dengan slack terburuk dan pastikan 0 unconstrained path.",
+          "spaced_review_of": [
+            "M02",
+            "M03"
+          ],
+          "title": "Spaced Review: Single-Corner Setup & Hold di OpenSTA"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D2",
+          "instructions": "Definisikan dua corner (`ss_slow` dan `ff_fast`) di OpenSTA dengan memuat file Liberty `ss_100C_1v60` dan `ff_n40C_1v95`. Jalankan setup check di slow corner dan hold check di fast corner, lalu bandingkan selisih arrival time dan slack-nya.",
+          "title": "Konfigurasi Multi-Corner Liberty & Analisis Setup/Hold"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D3",
+          "instructions": "Buat dua skenario mode (functional dan scan/test) menggunakan `set_case_analysis` pada pin `scan_en`. Jalankan analisis di OpenSTA untuk mengamati perpindahan jalur kritis antar mode dan potensi hold violation di fast corner.",
+          "title": "Simulasi Multi-Mode dengan set_case_analysis"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan skrip OpenSTA MCMM untuk 2 corner dan 2 mode tanpa error sintaks dengan setup WNS >= 0 ns dan hold WNS >= 0 ns.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Mengidentifikasi minimal 2 jalur kritis yang berbeda antara slow corner dan fast corner serta menjelaskan penyebab pergeseran slack-nya.",
+          "id": "M04-G2"
+        },
+        {
+          "criterion": "Menyusun matriks signoff MCMM (4 skenario: 2 corner x 2 mode) dengan 0 false-path ilegal.",
+          "id": "M04-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Sky130 PDK (`ss_100C_1v60` untuk setup, `ff_n40C_1v95` untuk hold).",
+          "Dilarang menggunakan `set_false_path` untuk menyembunyikan pelanggaran timing nyata."
+        ],
+        "description": "Lakukan audit Multi-Corner Multi-Mode (MCMM) STA di OpenSTA pada blok dual-clock dengan 2 corner (SS/FF) dan 2 mode (`functional` dan `scan`). Kompilasi matriks signoff 4 skenario (WNS/TNS setup dan hold) beserta catatan perbaikan jika ada pelanggaran.",
+        "title": "Audit MCMM 2-Corner 2-Mode pada Blok Dual-Clock di OpenSTA"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan worked example perbandingan single-corner (-min/-max) di OpenSTA dari M03 sebelum beralih ke sintaks define_corners dan penggabungan multi-mode SDC.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02",
+        "M03"
+      ],
+      "resources": [
+        {
+          "note": "Referensi resmi perintah OpenSTA termasuk read_liberty, define_corners, dan report_checks.",
+          "title": "The-OpenROAD-Project/OpenSTA: OpenSTA engine",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi SkyWater SKY130 PDK mengenai karakterisasi timing corners (ss, tt, ff) dan file Liberty.",
+          "title": "SkyWater SKY130 PDK Documentation",
+          "type": "docs",
+          "url": "https://skywater-pdk.readthedocs.io/en/main/",
+          "verified": true
+        },
+        {
+          "author": "J. Bhasker & Rakesh Chadha",
+          "note": "Buku teks standar industri untuk konsep PVT corners, OCV, dan skenario multi-mode STA.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "PVT Corners (SS/TT/FF) dan analisis Multi-Corner Multi-Mode (MCMM) di OpenSTA.",
+      "theory": {
+        "core_concepts": [
+          "PVT Corners: Setup diuji pada kondisi paling lambat (SS, tegangan rendah, suhu tinggi), sedangkan hold pada kondisi paling cepat (FF, tegangan tinggi, suhu rendah).",
+          "Multi-Corner di OpenSTA: `define_corners` dan `-corner` pada `read_liberty` serta `report_checks` mengevaluasi variasi delay secara simultan.",
+          "Multi-Mode Analysis: `set_case_analysis` memisahkan mode operasi (misalnya functional vs scan) agar constraint antar mode tidak tercampur."
+        ],
+        "key_takeaway": "Signoff timing yang valid menuntut pembuktian bebas setup violation di slow corner dan hold violation di fast corner pada setiap mode."
+      },
+      "tier_id": "T2",
+      "title": "PVT Corners & Multi-Corner Multi-Mode (MCMM) STA"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M05-D1",
+          "instructions": "Jalankan OpenSTA pada desain M04 tanpa derating dengan format clock path lengkap. Catat baseline WNS, TNS, dan identifikasi branch point antara launch dan capture clock pada 1 path terburuk.",
+          "spaced_review_of": [
+            "M04"
+          ],
+          "title": "Spaced Review: Baseline Clock Path M04 di OpenSTA"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M05-D2",
+          "instructions": "Terapkan flat OCV derating (`-early 0.90` dan `-late 1.10`) di OpenSTA lalu jalankan ulang laporan min/max timing. Bandingkan selisih slack sebelum dan sesudah derating untuk memastikan setup dan hold memburuk sesuai arah derate.",
+          "title": "Aplikasi Flat OCV Derating dengan set_timing_derate"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M05-D3",
+          "instructions": "Bandingkan hasil timing saat `sta_crpr_enabled` bernilai 0 vs 1 pada desain ber-derate OCV. Hitung manual `Delay_late - Delay_early` pada segmen common clock path untuk memverifikasi nilai kredit CPPR/CRPR di laporan OpenSTA.",
+          "title": "Verifikasi Kredit CPPR/CRPR pada Common Clock Path"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Mengeksekusi `set_timing_derate -early 0.90` dan `-late 1.10` di OpenSTA tanpa error dan mencatat pergeseran WNS >= 1 ps.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Membuktikan adanya kredit CRPR > 0 ps pada minimal 1 path dengan common clock tree saat membandingkan `sta_crpr_enabled 0` vs `1`.",
+          "id": "M05-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan PDK Sky130 dan OpenSTA tanpa mengubah netlist atau SDC fungsional.",
+          "Catat perbandingan WNS, TNS, dan nilai CRPR credit dalam satu tabel ringkasan singkat."
+        ],
+        "description": "Lakukan audit OCV + CPPR pada blok Sky130 di OpenSTA dengan derating asimetris (`-clock -early 0.92 -late 1.08`, `-data -early 0.95 -late 1.05`). Bandingkan hasil saat `sta_crpr_enabled` 0 vs 1 untuk menilai kecukupan margin.",
+        "title": "Audit OCV Derating dan Dampak CPPR pada Blok Sky130"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari baseline timing report M04 yang sudah dikenal sebelum menambahkan flat OCV derating dan mengaktifkan/mematikan `sta_crpr_enabled` agar efek pesimisme dan kredit CPPR terlihat konkret.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [
+        "M04"
+      ],
+      "resources": [
+        {
+          "author": "J. Bhasker, Rakesh Chadha",
+          "note": "Referensi standar industri untuk teori OCV, derating, dan CPPR pada bab variasi dan signoff STA.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Repositori resmi OpenSTA untuk referensi perintah Tcl `set_timing_derate`, `sta_crpr_enabled`, dan `sta_crpr_mode`.",
+          "title": "OpenSTA Official Repository (parallaxsw/OpenSTA)",
+          "type": "tool",
+          "url": "https://github.com/parallaxsw/OpenSTA",
+          "verified": true
+        }
+      ],
+      "summary": "On-Chip Variation (OCV/AOCV/POCV) derating dan Common Path Pessimism Removal (CPPR).",
+      "theory": {
+        "core_concepts": [
+          "Flat OCV Derating: `set_timing_derate -early/-late` memodelkan variasi lokal antar-sel dalam satu die pada launch dan capture path.",
+          "AOCV & POCV: Mengurangi pesimisme berlebih dari flat OCV dengan memperhitungkan kedalaman logika/jarak (AOCV) atau distribusi statistik delay (POCV).",
+          "CPPR / CRPR: Menghapus pesimisme artifisial pada segmen clock tree bersama karena satu buffer fisik tidak mungkin sekaligus cepat dan lambat."
+        ],
+        "key_takeaway": "OCV derating menjaga margin terhadap variasi lokal die, sedangkan CPPR menghapus pesimisme artifisial pada jalur clock bersama."
+      },
+      "tier_id": "T2",
+      "title": "OCV/AOCV Derating & Common Path Pessimism Removal (CPPR)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M06-D1",
+          "instructions": "Buka desain dual-clock dari M05 di OpenSTA dan jalankan laporan timing min/max dengan detail clock path. Catat 2 jalur dengan slack terketat beserta nilai launch edge, capture edge, dan clock network delay.",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Spaced Review: Audit Jalur Kritis M05 di OpenSTA"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M06-D2",
+          "instructions": "Jalankan laporan timing pada blok berisi positive level-sensitive latch Sky130 tanpa batas borrow, lalu catat nilai `time borrowed`. Terapkan `set_max_time_borrow 0.5` pada pin gate latch dan amati perubahan slack pada stage berikutnya.",
+          "title": "Eksperimen Time Borrowing & set_max_time_borrow"
+        },
+        {
+          "duration_minutes": 40,
+          "id": "M06-D3",
+          "instructions": "Tambahkan `set_clock_uncertainty -setup 0.25` dan `-hold 0.10` pada clock utama di skrip SDC. Bandingkan output timing sebelum dan sesudah uncertainty diterapkan untuk memisahkan skenario pre-CTS dan post-CTS.",
+          "title": "Analisis Clock Uncertainty & Jitter Pre/Post-CTS"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Membuktikan pada laporan OpenSTA jalur latch-to-latch bahwa time borrowed <= 0.5 ns sesuai `set_max_time_borrow 0.5` dengan `slack >= 0.0` ns.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Menerapkan `set_clock_uncertainty -setup 0.25` dan `-hold 0.10` di OpenSTA serta menghasilkan `WNS >= 0.0` ns untuk setup dan hold.",
+          "id": "M06-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan OpenSTA dan library Sky130.",
+          "Dilarang menggunakan `set_false_path` untuk menyembunyikan pelanggaran timing latch."
+        ],
+        "description": "Lakukan audit timing pada blok pipeline campuran flip-flop dan latch di OpenSTA. Terapkan batas `set_max_time_borrow` yang aman dan tambahkan `set_clock_uncertainty` terpisah untuk setup dan hold.",
+        "title": "Audit Timing Latch & Clock Uncertainty di OpenSTA"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari contoh laporan `report_timing` jalur flip-flop yang sudah dikenal di M05 sebelum memperkenalkan transparansi latch dan perhitungan time borrowing.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M05"
+      ],
+      "resources": [
+        {
+          "author": "The OpenROAD Project",
+          "note": "Dokumentasi resmi dan perintah SDC/Tcl OpenSTA termasuk set_max_time_borrow dan set_clock_uncertainty.",
+          "title": "GitHub - The-OpenROAD-Project/OpenSTA: OpenSTA engine",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
+          "verified": true
+        },
+        {
+          "author": "J. Bhasker, Rakesh Chadha",
+          "note": "Referensi standar industri untuk bab Latch Timing, Time Borrowing, dan Clock Uncertainty/Jitter.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Latch timing, pembatasan time borrowing, dan pemodelan clock uncertainty/jitter pada jalur kritis.",
+      "theory": {
+        "core_concepts": [
+          "Transparansi Latch & Time Borrowing: Level-sensitive latch memungkinkan data lewat selama clock aktif, sehingga jalur lambat dapat meminjam waktu dari fase berikutnya.",
+          "`set_max_time_borrow`: Membatasi jumlah waktu yang boleh dipinjam latch agar stage hilir tidak kehabisan budget timing.",
+          "`set_clock_uncertainty`: Menambahkan margin keamanan terpisah untuk setup dan hold guna memodelkan skew pre-CTS serta jitter sumber clock."
+        ],
+        "key_takeaway": "Time borrowing pada latch memberi fleksibilitas budget antar-stage, tetapi wajib dibatasi dan dipadukan dengan clock uncertainty yang realistis."
+      },
+      "tier_id": "T3",
+      "title": "Latch Timing, Time Borrowing & Clock Uncertainty"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 20,
+          "id": "M07-D1",
+          "instructions": "Buka proyek dual-clock dari M06 di OpenSTA dan verifikasi bahwa seluruh clock serta constraint SDC terbaca dengan 0 unconstrained paths. Catat WNS dan TNS awal pada corner nominal sebelum menambahkan definisi multi-corner.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Spaced Review: Baseline SDC & Single-Corner STA Check"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D2",
+          "instructions": "Konfigurasikan corner `slow` (`ss`) dan `fast` (`ff`) di OpenSTA beserta file Liberty dan SPEF masing-masing. Jalankan setup check di `slow` dan hold check di `fast`, lalu temukan minimal 2 path yang lolos di nominal tetapi melanggar di corner ekstrem.",
+          "title": "Multi-Corner Setup/Hold Extraction di OpenSTA"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D3",
+          "instructions": "Audit seluruh `set_false_path` dan `set_clock_groups` pada file SDC untuk memisahkan exception valid (CDC ber-synchronizer) dari yang ilegal. Hapus minimal 1 false-path ilegal, lalu jalankan ulang laporan timing untuk melihat pelanggaran nyata yang terungkap.",
+          "title": "Audit False-Path & CDC Constraint Integrity"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D4",
+          "instructions": "Jalankan `repair_timing` di OpenROAD pada netlist hasil routing untuk menutup hold violation di fast corner tanpa merusak setup di slow corner. Ekspor ulang netlist/SPEF dan verifikasi di OpenSTA bahwa WNS >= 0.0 ns pada kedua corner.",
+          "title": "Signoff Timing Closure & Margin Verification"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Menghasilkan laporan OpenSTA multi-corner dengan WNS >= 0.00 ns, TNS = 0.00 ns untuk setup (slow) dan hold (fast), serta 0 unconstrained paths.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Mengaudit file SDC dan membuktikan 0 false-path ilegal atau wildcard `set_clock_groups` yang menutupi jalur CDC tanpa synchronizer.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Menyelesaikan seluruh alur audit dan timing signoff di OpenSTA dengan waktu eksekusi < 5 menit dan 0 error PDK/Liberty.",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Sky130 PDK corner `ss` (slow) dan `ff` (fast).",
+          "Dilarang menggunakan `set_false_path -from [all_clocks] -to [all_clocks]` atau wildcard global."
+        ],
+        "description": "Lakukan Multi-Corner STA Timing Signoff Audit lengkap pada blok dual-clock kompleks. Hasilkan skrip Tcl multi-corner (`signoff_mcmm.tcl`), file SDC teraudit tanpa false-path ilegal, dan ringkasan laporan timing setup (slow) serta hold (fast) yang bersih.",
+        "title": "Dual-Clock Multi-Corner STA Signoff Package"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Pada Drill 1 dan Drill 2, gunakan template skrip Tcl `define_corners` setengah jadi (completion problem) agar pembelajar fokus membaca perbedaan slack antara slow corner dan fast corner sebelum menulis skrip audit mandiri di Mini-Project.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M06"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi perintah OpenSTA termasuk `define_corners`, `read_liberty -corner`, dan `report_checks`.",
+          "title": "OpenSTA",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Repositori sumber OpenSTA dan contoh skrip Tcl untuk analisis multi-corner.",
+          "title": "The-OpenROAD-Project/OpenSTA GitHub Repository",
+          "type": "tool",
+          "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
+          "verified": true
+        },
+        {
+          "author": "J. Bhasker, Rakesh Chadha",
+          "note": "Referensi standar industri untuk teori PVT corners, setup/hold checks, dan timing exceptions.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": false
+        }
+      ],
+      "summary": "Multi-Corner STA Timing Signoff Audit (setup di slow corner, hold di fast corner) pada blok dual-clock tanpa false-path ilegal.",
+      "theory": {
+        "core_concepts": [
+          "PVT Corner Extremes: Setup wajib diaudit pada slow corner (delay maksimal), sedangkan hold pada fast corner (delay minimal).",
+          "Multi-Corner Tcl Flow: `define_corners`, `read_liberty -corner`, dan `read_spef -corner` mengevaluasi satu netlist pada berbagai kondisi fisik sekaligus.",
+          "Constraint Integrity: Membedakan timing exception sah (CDC ber-synchronizer) dari false-path ilegal yang menyembunyikan pelanggaran nyata."
+        ],
+        "key_takeaway": "Timing signoff yang valid menuntut slack positif di corner ekstrem (setup di slow, hold di fast) dengan SDC bebas false-path ilegal."
+      },
+      "tier_id": "T3",
+      "title": "Level 7C Capstone: Multi-Corner STA Timing Signoff Audit"
+    }
+  ]
+}

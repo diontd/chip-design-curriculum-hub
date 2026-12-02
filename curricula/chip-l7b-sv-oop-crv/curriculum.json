@@ -1,0 +1,727 @@
+{
+  "schema_version": "1.0",
+  "slug": "chip-l7b-sv-oop-crv",
+  "title": "Chip Design L7B: SV OOP, Constrained-Random & Verification Arch",
+  "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
+  "learner_profile": {
+    "daily_session_minutes": 60,
+    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+  },
+  "mastery_spec": {
+    "entry_baseline": [
+      "Lulus Level 1-6: mahir Synthesizable SystemVerilog, AXI4, SVA, dan Cocotb dasar"
+    ],
+    "non_goals": [
+      "Custom RF dan analog transistor amplifier design",
+      "Physical design floorplanning dan CTS routing",
+      "Out-of-order superscalar execution dan cache coherence"
+    ],
+    "real_world_constraints": [
+      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
+      "Toolchain open-source (Verilator, Icarus -g2012, Cocotb, Python 3)"
+    ],
+    "target_output": "Membangun Layered Constrained-Random Verification Environment dengan OOP, virtual interface/mailbox synchronization, dan automated scoreboard untuk multi-port AXI4/FIFO router yang menangkap 100% planted corner-case bugs."
+  },
+  "tiers": [
+    {
+      "description": "Menguasai arsitektur testbench berlapis dan OOP SystemVerilog.",
+      "id": "T1",
+      "name": "Layered TB & SystemVerilog OOP",
+      "order": 1
+    },
+    {
+      "description": "Menulis constrained-random stimulus, mailbox/semaphore, dan multi-thread watchdogs.",
+      "id": "T2",
+      "name": "Constrained-Random & Synchronization",
+      "order": 2
+    },
+    {
+      "description": "Membangun scoreboard otomatis hingga Capstone CRV bug-hunt.",
+      "id": "T3",
+      "name": "Scoreboards & Level 7B Capstone",
+      "order": 3
+    }
+  ],
+  "nodes": [
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M01-D1",
+          "instructions": "Rancang kelas `Transaction` di Python/Cocotb untuk FIFO 1-port (`valid`, `ready`, `data`, `last`) tanpa atribut pin DUT. Tambahkan metode `pack()`/`unpack()`, lalu cetak 10 objek acak untuk memastikan abstraksi bersih.",
+          "title": "Abstraksi Sinyal ke Kelas Transaction"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D2",
+          "instructions": "Pisahkan Generator dan Driver yang terhubung lewat `cocotb.queue.Queue`. Kirim 200 objek `Transaction` dari Generator ke Driver, lalu verifikasi di waveform bahwa backpressure `ready=0` tidak menghilangkan atau menduplikasi data.",
+          "title": "Decoupling Generator dan Driver via Queue"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D3",
+          "instructions": "Bangun Monitor pasif yang menangkap transaksi saat `valid && ready` dan mengirimnya ke Scoreboard berbasis `deque`. Jalankan 500 siklus untuk memastikan 0 mismatch pada RTL bersih, lalu balik 1 bit data untuk menguji deteksi error otomatis.",
+          "title": "Monitor Pasif dan Scoreboard Golden Reference"
+        }
+      ],
+      "id": "M01",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan 1.000 transaksi acak pada RTL referensi bersih dengan 0 false-positive mismatch.",
+          "id": "M01-G1"
+        },
+        {
+          "criterion": "Scoreboard menangkap 100% (3/3) planted bugs secara otomatis tanpa inspeksi waveform manual.",
+          "id": "M01-G2"
+        },
+        {
+          "criterion": "Memastikan 0 akses sinyal DUT langsung di Generator/Scoreboard dan 0 logika checking di Driver.",
+          "id": "M01-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan toolchain open-source (Verilator/Icarus + Cocotb + Python 3).",
+          "Dilarang menaruh logika checking di Driver atau akses sinyal DUT langsung dari Scoreboard.",
+          "Uji terhadap 3 versi RTL dengan planted bugs berbeda."
+        ],
+        "description": "Bangun Layered Testbench lengkap di Cocotb untuk Synchronous FIFO (32-bit, kedalaman 16) yang memisahkan Transaction, Generator, Driver, Monitor, dan Scoreboard. Uji lingkungan ini terhadap 3 planted bugs untuk membuktikan deteksi kegagalan otomatis.",
+        "title": "Layered Testbench untuk Synchronous FIFO dengan Bug Tersembunyi"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari worked-example testbench Cocotb sederhana untuk FIFO 1-port sebelum memisahkan Driver, Monitor, dan Scoreboard ke kelas OOP terpisah di Python/Cocotb.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [],
+      "resources": [
+        {
+          "author": "Chris Spear, Greg Tumbush",
+          "note": "Referensi utama arsitektur testbench berlapis (Transaction, Generator, Driver, Monitor, Scoreboard) dan pemisahan stimulus dari checking.",
+          "title": "SystemVerilog for Verification: A Guide to Learning the Testbench Language Features",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi arsitektur co-simulation Python-HDL, coroutine scheduler, dan penggunaan trigger/queue di Cocotb.",
+          "title": "cocotb Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/",
+          "verified": true
+        },
+        {
+          "note": "Panduan resmi kompilasi RTL ke C++, flag --binary/--trace, dan integrasi simulasi cepat di Linux/WSL2.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Arsitektur Layered Testbench (Transaction, Generator, Driver, Monitor, Scoreboard) untuk memisahkan stimulus dari checking.",
+      "theory": {
+        "core_concepts": [
+          "Transaction-Level Abstraction: membungkus aktivitas pin-level (`valid`/`ready`/`data`) menjadi objek agar stimulus bebas dari detail timing.",
+          "Layered Decoupling: memisahkan Generator (apa yang diuji), Driver (eksekusi sinyal), Monitor (pengamatan pasif), dan Scoreboard (pemeriksaan).",
+          "Self-Checking Golden Reference: Scoreboard membandingkan output aktual Monitor terhadap model referensi deterministik secara otomatis."
+        ],
+        "key_takeaway": "Memisahkan stimulus, pengamatan sinyal, dan pemeriksaan hasil menghasilkan testbench modular yang menangkap bug otomatis pada ribuan transaksi."
+      },
+      "tier_id": "T1",
+      "title": "Verification Architecture & Layered Testbench Design"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 35,
+          "id": "M02-D1",
+          "instructions": "Buat `axi_txn_pkg.sv` berisi base class `AxiTxn` (`addr`, `data`, `burst_len`, `virtual display()`) dan `ErrAxiTxn extends AxiTxn` dengan `super.new()`. Jalankan simulasi untuk menginstansiasi 5 objek tanpa null-pointer error.",
+          "title": "Class Hierarchy & Handle Instantiation"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D2",
+          "instructions": "Buat `virtual class BaseDriver` dengan `pure virtual task drive(AxiTxn txn)` serta turunan `NormalDriver` dan `StressDriver`. Simpan 2 `AxiTxn` dan 2 `ErrAxiTxn` dalam array handle `AxiTxn`, lalu panggil `display()` untuk memverifikasi runtime polymorphism.",
+          "title": "Polymorphism & Virtual Method Dispatch"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D3",
+          "instructions": "Implementasikan `TxnFactory` dengan `create()` dan `set_type_override()`. Jalankan mode normal (0% error) dan mode override `ErrAxiTxn` (100% error pada 10 transaksi) tanpa mengubah kode Driver atau Generator.",
+          "title": "Lightweight Factory & Type Override"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Kompilasi dan simulasi `axi_txn_pkg.sv` berjalan dengan 0 error dan mengeksekusi minimal 10 transaksi polymorphic tanpa crash.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "`TxnFactory::set_type_override()` mengganti 100% transaksi ke `ErrAxiTxn` pada runtime tanpa mengedit kode Driver atau Generator.",
+          "id": "M02-G2"
+        },
+        {
+          "criterion": "Log simulasi menunjukkan `virtual` dispatch memanggil `ErrAxiTxn::display()` pada 100% objek turunan di handle `AxiTxn`.",
+          "id": "M02-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Kompilasi dan jalankan menggunakan Icarus Verilog atau Verilator.",
+          "Dilarang memodifikasi kode Generator atau Driver saat mengaktifkan skenario `ErrAxiTxn`."
+        ],
+        "description": "Bangun kerangka generator-driver OOP untuk transaksi AXI4-Lite/FIFO menggunakan `virtual class BaseDriver`, hierarki `AxiTxn` -> `ErrAxiTxn`, dan `TxnFactory`. Dukung type override langsung dari testbench top-level.",
+        "title": "OOP Transaction & Factory Testbench Skeleton"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan class `AxiTxn` konkret dan `new()` sebelum memperkenalkan `virtual` dispatch dan `TxnFactory`, agar pembelajar melihat langsung masalah rigiditas `new()` sebelum memakai pola factory.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "author": "Chris Spear & Greg Tumbush",
+          "note": "Bab OOP untuk testbench SystemVerilog: handles, inheritance, polymorphism, dan virtual methods.",
+          "title": "SystemVerilog for Verification: A Guide to Learning the Testbench Language Features",
+          "type": "book",
+          "verified": false
+        },
+        {
+          "note": "Referensi ringkas sintaks SystemVerilog class, inheritance, dan polymorphism untuk verifikasi.",
+          "title": "ChipVerify — SystemVerilog OOP & Polymorphism",
+          "type": "article",
+          "url": "https://chipverify.com/systemverilog/systemverilog-polymorphism",
+          "verified": true
+        }
+      ],
+      "summary": "SystemVerilog OOP untuk verifikasi: classes, inheritance, polymorphism, virtual methods, dan factory pattern.",
+      "theory": {
+        "core_concepts": [
+          "Classes & Handles: variabel class adalah handle referensi; alokasikan dengan `new()` dan wariskan lewat `extends` + `super.new()`.",
+          "Polymorphism & Virtual Methods: `virtual` menyelesaikan pemanggilan method pada runtime sesuai tipe objek aktual di dalam handle base class.",
+          "Factory Pattern: sentralisasi instansiasi lewat `create()` memungkinkan override tipe transaksi tanpa mengubah kode environment."
+        ],
+        "key_takeaway": "Kombinasi `virtual` methods dan factory pattern memisahkan arsitektur testbench generik dari variasi skenario uji."
+      },
+      "tier_id": "T1",
+      "title": "SystemVerilog OOP for Verification"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M03-D1",
+          "instructions": "Tambahkan variabel acak `port_id` (0–3) dan `burst_len` (1–16) menggunakan `cocotb_coverage.crv.Randomized`. Jalankan 20 iterasi dan pastikan tidak ada duplikasi `port_id` sebelum keempat port muncul.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Spaced Review M02 & Setup CRV Dasar"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M03-D2",
+          "instructions": "Implementasikan implikasi `(is_burst == 0) -> (burst_len == 1)` dan bobot `dist` tinggi untuk `burst_len` 1 dan 16. Jalankan 1.000 sampel sebelum dan sesudah `solve...before`, lalu cek histogram frekuensi untuk memverifikasi pergeseran probabilitas.",
+          "title": "Eksperimen solve...before dan dist Weights"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M03-D3",
+          "instructions": "Tambahkan soft constraint default pada `burst_len == 4` dan `addr_aligned == True`. Picu kontradiksi solver secara sengaja dengan inline constraint, catat error-nya, lalu perbaiki menggunakan `randomize_with` hingga lolos 100%.",
+          "title": "Soft Constraints & Debugging Kontradiksi Solver"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menghasilkan minimal 2.000 transaksi acak berturut-turut dengan 0% solver contradiction rate.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Log histogram 1.000 sampel membuktikan pergeseran probabilitas `solve...before` dan `dist` dengan deviasi < 5% dari bobot target.",
+          "id": "M03-G2"
+        },
+        {
+          "criterion": "Menimpa minimal 2 soft constraint via `randomize_with` tanpa memicu solver failure.",
+          "id": "M03-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Python 3 + `cocotb-coverage` + Verilator/Icarus.",
+          "Pastikan 0 nilai alamat atau burst length ilegal lolos ke DUT.",
+          "Jalankan 2.000 transaksi acak dengan 0 solver failure."
+        ],
+        "description": "Bangun generator stimulus Constrained-Random berbasis `cocotb_coverage.crv.Randomized` untuk multi-port AXI4/FIFO router. Hasilkan paket lalu lintas dengan distribusi corner-case terarah dan soft constraint default.",
+        "title": "Generator Stimulus CRV untuk Multi-Port AXI4/FIFO Router"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 menyediakan template kelas transaksi Python (cocotb_coverage.crv.Randomized) yang sudah berjalan agar pembelajar dapat langsung menguji distribusi solver sebelum menulis constraint kompleks sendiri.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "note": "Penjelasan mendalam mengenai cara kerja solver bidirectional dan bagaimana solve...before mengubah distribusi probabilitas.",
+          "title": "SystemVerilog solve before",
+          "type": "article",
+          "url": "https://www.chipverify.com/systemverilog/systemverilog-solve-before",
+          "verified": true
+        },
+        {
+          "note": "Contoh praktis penggunaan operator inside, dist (:= dan :/), serta kombinasi constraint pada kelas transaksi.",
+          "title": "SystemVerilog Constraint Examples",
+          "type": "article",
+          "url": "https://www.chipverify.com/systemverilog/systemverilog-constraint-examples",
+          "verified": true
+        },
+        {
+          "note": "Dokumentasi resmi cocotb-coverage untuk implementasi CRV (Randomized, add_rand, add_constraint, randomize_with) di Python/Cocotb.",
+          "title": "cocotb-coverage Documentation",
+          "type": "docs",
+          "url": "https://cocotb-coverage.readthedocs.io/en/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Constrained-Random Verification (CRV): rand/randc, solve...before, dist weights, soft constraints, dan resolusi kontradiksi.",
+      "theory": {
+        "core_concepts": [
+          "Bidirectional Solver & `solve...before`: solver mengevaluasi constraint bersamaan; `solve...before` mengatur urutan evaluasi untuk membentuk probabilitas.",
+          "Weighted `dist` & `randc`: operator `:=` dan `:/` mengarahkan stimulus ke corner case, sedangkan `randc` menjamin permutasi siklik tanpa pengulangan.",
+          "Soft Constraints: memberi nilai default yang dapat ditimpa inline constraint tanpa memicu solver failure."
+        ],
+        "key_takeaway": "CRV yang efektif membentuk distribusi probabilitas ruang solusi secara sadar dengan `solve...before`, `dist`, dan soft constraints tanpa kontradiksi."
+      },
+      "tier_id": "T2",
+      "title": "Constrained-Random Stimulus & Solver Craft"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 30,
+          "id": "M04-D1",
+          "instructions": "Buat `interface axi_stream_if(input logic clk)` dan class `Driver` yang menerima `virtual axi_stream_if vif` via constructor. Jalankan 10 transaksi acak dan pastikan sinyal `tvalid`/`tdata` berubah di waveform.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Menghubungkan Class Driver ke DUT via Virtual Interface"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D2",
+          "instructions": "Hubungkan `Generator` dan `Driver` melalui bounded `mailbox #(Packet) mbx = new(4)` dalam `fork...join` untuk mengirim 50 paket. Perlambat `Driver` (delay 3 siklus) dan verifikasi bahwa `Generator` otomatis tertahan tanpa packet loss.",
+          "title": "Sinkronisasi Generator-Driver dengan Bounded Mailbox"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D3",
+          "instructions": "Simulasikan 2 `MasterDriver` paralel yang menulis ke satu `virtual bus_if` untuk mengamati tabrakan sinyal. Tambahkan `semaphore bus_sem = new(1)` (`get`/`put`), lalu verifikasi 0 tabrakan selama 200 siklus.",
+          "title": "Mengamankan Shared Bus dengan Semaphore Mutex"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan 1.000 transaksi berturut-turut via bounded mailbox dengan 0 packet loss dan 0 deadlock.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Menguji 2 driver paralel pada satu virtual interface dengan `semaphore(1)` selama 500 siklus dan menghasilkan 0 bus contention.",
+          "id": "M04-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan Verilator atau Icarus Verilog.",
+          "Dilarang mengakses sinyal hierarki DUT langsung dari dalam class (wajib via virtual interface)."
+        ],
+        "description": "Bangun kerangka testbench modular untuk FIFO atau AXI-stream yang memisahkan Generator, Driver, dan Monitor menggunakan `virtual interface` dan `mailbox #(T)`. Tambahkan `semaphore` untuk mengamankan akses bersama pada bus kontrol.",
+        "title": "Mini-Testbench Sinkron dengan Virtual Interface, Mailbox & Semaphore"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan contoh kerja `virtual interface` yang menghubungkan satu class `Driver` ke `interface` statis sebelum menggabungkan `mailbox` dan `semaphore` secara paralel.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Chris Spear & Greg Tumbush",
+          "note": "Bab tentang Interfaces, Virtual Interfaces, dan Interprocess Communication (Mailbox & Semaphore).",
+          "title": "SystemVerilog for Verification: A Guide to Learning the Testbench Language Features",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Panduan ringkas sintaks dan contoh kode virtual interface di SystemVerilog.",
+          "title": "SystemVerilog Virtual Interface",
+          "type": "article",
+          "url": "https://www.chipverify.com/systemverilog/systemverilog-virtual-interface",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Penjelasan bounded/unbounded mailbox, parameterized mailbox, serta method put/get/peek.",
+          "title": "SystemVerilog Mailbox",
+          "type": "article",
+          "url": "https://www.chipverify.com/systemverilog/systemverilog-mailbox",
+          "verified": true
+        }
+      ],
+      "summary": "Virtual interfaces, mailboxes, dan semaphores untuk komunikasi antar-komponen testbench secara aman.",
+      "theory": {
+        "core_concepts": [
+          "Virtual Interface: handle dinamis di dalam class OOP yang menunjuk ke `interface` statis hardware agar Driver/Monitor mengakses sinyal DUT.",
+          "Bounded Mailbox: antrean FIFO sinkron (`put`/`get`) antar-thread paralel dengan kapasitas terbatas sebagai mekanisme backpressure alami.",
+          "Semaphore: mekanisme mutex (`new`/`get`/`put`) untuk mencegah tabrakan saat beberapa proses mengakses shared resource bersamaan."
+        ],
+        "key_takeaway": "Gunakan `virtual interface` untuk menjembatani OOP ke sinyal statis, `mailbox` untuk transfer transaksi, dan `semaphore` untuk mencegah race condition."
+      },
+      "tier_id": "T2",
+      "title": "Virtual Interfaces, Mailboxes & Semaphores"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 15,
+          "id": "M05-D1",
+          "instructions": "Buka kembali testbench mailbox/virtual interface dari M04 dan jalankan ulang simulasinya. Pastikan 20 transaksi berurutan terkirim dan diterima dengan 0 data loss sebelum menambah thread paralel.",
+          "spaced_review_of": [
+            "M04"
+          ],
+          "title": "Spaced Review Sinkronisasi M04"
+        },
+        {
+          "duration_minutes": 30,
+          "id": "M05-D2",
+          "instructions": "Balap task transaksi dummy (50 ns) melawan watchdog timer (100 ns) menggunakan `fork...join_any`. Bandingkan perilaku bare `disable fork` (membunuh monitor latar belakang) dengan guard wrapper `fork begin ... end join` (monitor tetap hidup).",
+          "title": "Eksperimen Guard Wrapper disable fork"
+        },
+        {
+          "duration_minutes": 35,
+          "id": "M05-D3",
+          "instructions": "Spawn 4 thread driver paralel menggunakan `fork...join_none` di dalam loop. Sinkronkan penyelesaian seluruh thread dengan `wait fork` sebelum `$finish` dan verifikasi 100% thread selesai.",
+          "title": "Sinkronisasi Dinamis dengan wait fork"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Simulasi menyelesaikan 100% transaksi normal tanpa false timeout dan memicu timeout dalam <= 500 siklus saat `ready` macet.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Thread monitor latar belakang (`fork...join_none`) tetap mencatat 100% transaksi setelah `disable fork` dieksekusi di dalam guard wrapper.",
+          "id": "M05-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Berjalan di Verilator atau Icarus Verilog.",
+          "Dilarang menggunakan bare `disable fork` yang membunuh thread monitor latar belakang.",
+          "Sertakan minimal 1 skenario hang yang memicu laporan timeout."
+        ],
+        "description": "Bangun testbench wrapper dengan timeout watchdog terisolasi (guard wrapper) yang menjalankan monitor latar belakang via `fork...join_none`. Uji skenario transaksi normal dan skenario hang (`ready` macet) tanpa menghentikan monitor.",
+        "title": "AXI4/FIFO Transaction Timeout Watchdog Harness"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 2,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Drill 1 diawali dengan worked example pola fork/join_any + guard wrapper sebelum peserta menulis timeout watchdog sendiri untuk transaksi AXI4/FIFO.",
+        "session_minutes": 60,
+        "sessions_count": 2
+      },
+      "prerequisites": [
+        "M04"
+      ],
+      "resources": [
+        {
+          "author": "Chris Spear, Greg Tumbush",
+          "note": "Bab tentang Threads dan Interprocess Communication (fork/join, wait fork, disable fork).",
+          "title": "SystemVerilog for Verification: A Guide to Learning the Testbench Language Features (3rd Ed.)",
+          "type": "book",
+          "verified": false
+        },
+        {
+          "note": "Referensi sintaks dan contoh simulasi fork/join, join_any, join_none, serta disable fork.",
+          "title": "SystemVerilog fork join / join_any / join_none — ChipVerify",
+          "type": "article",
+          "url": "https://www.chipverify.com/systemverilog/systemverilog-fork-join",
+          "verified": true
+        }
+      ],
+      "summary": "Sinkronisasi multi-threaded (fork/join, fork/join_any, wait fork) dan timeout watchdogs anti-hang.",
+      "theory": {
+        "core_concepts": [
+          "`fork...join`, `fork...join_any`, `fork...join_none`: menentukan kapan parent thread melanjutkan eksekusi terhadap child thread.",
+          "`wait fork` & Guard Wrapper `disable fork`: sinkronisasi dinamis semua child thread dan terminasi terisolasi tanpa membunuh monitor latar belakang.",
+          "Timeout Watchdog Anti-Hang: membalap transaksi terhadap timer batas waktu dan membersihkan thread yang kalah."
+        ],
+        "key_takeaway": "Setiap `fork...join_any` wajib dibungkus guard wrapper sebelum `disable fork` agar watchdog tidak membunuh monitor atau scoreboard latar belakang."
+      },
+      "tier_id": "T2",
+      "title": "Multi-Threaded Synchronization & Timeout Watchdogs"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 20,
+          "id": "M06-D1",
+          "instructions": "Tangkap minimal 100 siklus clock transaksi AXI4/FIFO dari DUT menggunakan coroutine monitor Cocotb. Cetak setiap transaksi valid dan pastikan 0 beat terlewat saat backpressure aktif.",
+          "spaced_review_of": [
+            "M03",
+            "M05"
+          ],
+          "title": "Spaced Review: Monitor & Transaction Capture"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D2",
+          "instructions": "Tulis kelas `golden_reference_model` di Python untuk memprediksi output router/ALU 16-bit dengan bit-width masking eksplisit (`& 0xFFFF`). Uji dengan 50 vektor acak termasuk overflow hingga 0 mismatch.",
+          "title": "Golden Reference Model & Bit-Width Masking"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D3",
+          "instructions": "Bangun Scoreboard asinkron menggunakan dictionary/associative-map berbasis `tx_id` untuk mencocokkan transaksi out-of-order dari 2 port paralel. Tambahkan `check_phase()` yang memicu `AssertionError` jika `expected_map` tersisa > 0.",
+          "title": "Out-of-Order Scoreboard & End-of-Test Drain Check"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan 500 transaksi acak dengan 0 false-positive mismatch pada golden reference model.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Scoreboard menangkap 100% (3/3) planted bugs (dropped packet, bit-flip, duplicate ID) dalam < 30 detik eksekusi.",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Simulasi melaporkan PASS hanya ketika `expected_map` kosong (0 transaksi tersisa) pada `check_phase`.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Jalankan simulasi dengan Verilator atau Icarus Verilog + Cocotb.",
+          "Gunakan associative-map berbasis Transaction ID untuk mendukung latensi variabel.",
+          "Sertakan end-of-test drain check agar simulasi FAIL jika ada transaksi menggantung."
+        ],
+        "description": "Integrasikan golden reference model dan asynchronous out-of-order scoreboard ke testbench Cocotb untuk router AXI4/FIFO multi-port. Verifikasi terhadap 3 planted bugs (dropped packet, corrupted payload, duplicate ID).",
+        "title": "Self-Checking Scoreboard untuk Multi-Port AXI4/FIFO Router"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 3,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan worked-example scoreboard in-order sederhana di Python/Cocotb pada Drill 1 sebelum beralih ke associative-map out-of-order pada Drill 2-3.",
+        "session_minutes": 60,
+        "sessions_count": 3
+      },
+      "prerequisites": [
+        "M03",
+        "M05"
+      ],
+      "resources": [
+        {
+          "note": "Dokumentasi resmi Cocotb untuk coroutine, trigger, dan pola testbench berbasis Python.",
+          "title": "Cocotb Documentation",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/en/stable/",
+          "verified": true
+        },
+        {
+          "note": "Referensi pola arsitektur scoreboard, expected queue, dan perbandingan transaksi aktual vs prediksi.",
+          "title": "UVM Scoreboard Architecture (ChipVerify)",
+          "type": "article",
+          "url": "https://www.chipverify.com/uvm/uvm-scoreboard",
+          "verified": true
+        },
+        {
+          "author": "Chris Spear, Greg Tumbush",
+          "note": "Buku standar industri untuk desain testbench OOP, mailbox, dan self-checking verification.",
+          "title": "SystemVerilog for Verification: A Guide to Learning the Testbench Language Features",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Golden reference model dan self-checking scoreboard asinkron untuk transaksi out-of-order.",
+      "theory": {
+        "core_concepts": [
+          "Golden Reference Model: prediktor terpisah dari RTL dengan bit-width masking eksplisit untuk mencegah mismatch aritmetika.",
+          "Asynchronous ID-Based Scoreboard: associative-map berbasis `tx_id` untuk menangani latensi variabel dan penyelesaian out-of-order.",
+          "End-of-Test Drain Check (`check_phase`): mendeteksi transaksi hilang, duplikat, atau menggantung di akhir simulasi."
+        ],
+        "key_takeaway": "Scoreboard yang andal memisahkan prediksi perilaku dari pencocokan asinkron berbasis ID dan memverifikasi kekosongan antrean di akhir simulasi."
+      },
+      "tier_id": "T3",
+      "title": "Automated Reference Models & Self-Checking Scoreboards"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 25,
+          "id": "M07-D1",
+          "instructions": "Jalankan 100 transaksi AXI4/FIFO acak pada testbench Cocotb/SVA dari M06. Pastikan seluruh SVA handshake (`valid`/`ready` stability saat backpressure) lulus 100% sebelum menambah layer OOP baru.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Spaced Review: SVA & Cocotb Handshake Check"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D2",
+          "instructions": "Buat kelas `Transaction` dengan constraint `dist` untuk memaksa corner cases: burst length min/max, back-to-back write-read, dan ID collision. Generate 500 transaksi dan verifikasi bahwa >= 15% mengenai kondisi boundary.",
+          "title": "CRV Transaction & Weighted Corner-Case Generator"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D3",
+          "instructions": "Implementasikan Driver dan Monitor terpisah menggunakan virtual interface + mailbox/Queue untuk 2-port AXI4/FIFO router. Jalankan 200 siklus dengan random backpressure 30% dan pastikan 0 transaksi hilang atau duplikat.",
+          "title": "Driver-Monitor Synchronization via Mailbox/Queue"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D4",
+          "instructions": "Bangun Golden-Model Scoreboard yang membandingkan output Monitor dengan prediksi urutan router. Uji terhadap DUT bersih (0 false positives pada 1.000 transaksi) lalu suntikkan 1 bug buatan dan pastikan tertangkap dalam < 50 siklus.",
+          "title": "Golden-Model Scoreboard & False-Positive Audit"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan regresi >= 2.000 transaksi CRV pada DUT bersih dengan 0 error dan 0 false positives.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Mendeteksi 100% (5/5) planted corner-case bugs pada router beserta log cycle terjadinya error.",
+          "id": "M07-G2"
+        },
+        {
+          "criterion": "Waktu eksekusi regresi penuh selesai dalam < 120 detik.",
+          "id": "M07-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan toolchain open-source (Verilator/Icarus + Cocotb/Python 3).",
+          "Hasilkan laporan Pass/Fail per bug dengan seed reproduksibel untuk setiap kegagalan."
+        ],
+        "description": "Bangun Layered Constrained-Random Verification Environment lengkap (Transaction, Generator, Driver, Monitor, Scoreboard, Environment) untuk multi-port AXI4/FIFO router. Uji lingkungan ini terhadap 5 planted corner-case bugs tersembunyi.",
+        "title": "Capstone: Multi-Port AXI4/FIFO Router CRV & Bug Hunt"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 4,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dengan kerangka Driver-Monitor 1-port dari M06 sebagai worked example sebelum menskalakan ke multi-port router dan scoreboard penuh agar beban kognitif tetap terkendali dalam sesi 60 menit.",
+        "session_minutes": 60,
+        "sessions_count": 4
+      },
+      "prerequisites": [
+        "M06"
+      ],
+      "resources": [
+        {
+          "author": "Cocotb Contributors",
+          "note": "Dokumentasi resmi arsitektur coroutine, BusMonitor, Driver, dan Scoreboard di Cocotb untuk simulasi dengan Verilator dan Icarus Verilog.",
+          "title": "Cocotb Documentation: Testbench Architecture & Scoreboard",
+          "type": "docs",
+          "url": "https://docs.cocotb.org/",
+          "verified": true
+        },
+        {
+          "author": "ChipVerify",
+          "note": "Panduan lengkap SystemVerilog OOP testbench menggunakan Transaction, Generator, Driver, Monitor, Mailbox, dan Virtual Interface.",
+          "title": "SystemVerilog Testbench Example 1 (OOP, Virtual Interface & Mailbox)",
+          "type": "article",
+          "url": "https://www.chipverify.com/systemverilog/systemverilog-testbench-example-1",
+          "verified": true
+        },
+        {
+          "author": "Verification Guide",
+          "note": "Referensi pola layered testbench dan sinkronisasi antar komponen verifikasi di SystemVerilog.",
+          "title": "SystemVerilog Testbench Architecture",
+          "type": "article",
+          "url": "https://verificationguide.com/systemverilog/systemverilog-testbench/",
+          "verified": true
+        }
+      ],
+      "summary": "Layered CRV Environment untuk multi-port AXI4/FIFO router yang menangkap 100% planted bugs dengan 0 false positives.",
+      "theory": {
+        "core_concepts": [
+          "Layered Testbench Architecture: memisahkan stimulus (Transaction/Generator), pin-level driving/sampling (Driver/Monitor), dan checking (Scoreboard).",
+          "Synchronization & Virtual Interface: mailbox/async Queue untuk komunikasi thread-safe serta virtual interface untuk menjembatani OOP ke RTL.",
+          "Automated Golden-Model Scoreboard: memodelkan perilaku ideal router secara independen untuk mendeteksi corruption, drop, atau ordering bug."
+        ],
+        "key_takeaway": "Memisahkan stimulus acak berbobot dari eksekusi pin-level dan golden model memungkinkan penangkapan 100% corner-case bugs secara otomatis dan reproduksibel."
+      },
+      "tier_id": "T3",
+      "title": "Level 7B Capstone: Layered CRV Environment & Bug Hunt"
+    }
+  ]
+}
