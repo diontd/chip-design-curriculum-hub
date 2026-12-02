@@ -196,11 +196,11 @@
                   <span id="ins-id" class="mono-badge">M01</span>
                   <span id="ins-status" class="status-pill">Ready</span>
                   <span id="ins-load" class="load-pill">Ringan</span>
-                  <span id="ins-time" class="time-pill">40m × 2</span>
+                  <span id="ins-time" class="time-pill">60m × 2</span>
                 </div>
                 <h2 id="ins-title" class="inspector-title">-</h2>
                 <p id="ins-summary" class="inspector-summary">-</p>
-                <div id="ins-dims" class="dim-chips"></div>
+                <div id="ins-dims" class="dim-chips hidden"></div>
                 <div id="ins-prereq-bar" class="prereq-bar hidden"></div>
               </div>
 
@@ -210,58 +210,60 @@
                   <strong>Modul Terkunci</strong>
                   <label class="override-toggle">
                     <input id="chk-override-lock" type="checkbox" />
-                    <span>Override prasyarat</span>
+                    <span>Buka paksa</span>
                   </label>
                 </div>
                 <p id="ins-locked-text" class="locked-guard-text"></p>
               </div>
 
-              <div id="ins-scaffold" class="scaffold-box hidden">
-                <strong>Catatan Scaffolding:</strong>
+              <div id="ins-scaffold" class="scaffold-box hidden" aria-hidden="true">
                 <span id="ins-scaffold-text"></span>
               </div>
 
-              <!-- Theory -->
+              <!-- Inti Materi (Open by default) -->
               <section class="ins-section">
-                <h3>1. Just-in-Time Theory</h3>
+                <h3>Inti Materi</h3>
                 <p id="ins-takeaway" class="takeaway-box"></p>
                 <ul id="ins-concepts" class="concept-list"></ul>
               </section>
 
-              <!-- Drills -->
+              <!-- Target Lulus (Open by default) -->
               <section class="ins-section">
                 <div class="section-head-row">
-                  <h3>2. Deliberate Drills</h3>
-                  <span id="ins-drill-count" class="count-chip">0/0</span>
+                  <h3>Target Lulus</h3>
+                  <span id="ins-gate-count" class="count-chip">0/0</span>
                 </div>
-                <div id="ins-drills" class="check-list"></div>
+                <div id="ins-gates" class="check-list"></div>
               </section>
 
-              <!-- Mini-Project -->
-              <section class="ins-section">
-                <h3>3. Mini-Project</h3>
+              <!-- Latihan Praktik (Collapsible) -->
+              <details class="ins-section ins-accordion">
+                <summary class="ins-accordion-summary">
+                  <span>Latihan Praktik</span>
+                  <span id="ins-drill-count" class="count-chip">0/0</span>
+                </summary>
+                <div id="ins-drills" class="check-list"></div>
+              </details>
+
+              <!-- Proyek Mini (Collapsible) -->
+              <details class="ins-section ins-accordion">
+                <summary class="ins-accordion-summary">
+                  <span>Proyek Mini</span>
+                </summary>
                 <div class="project-card">
                   <div id="ins-project-title" class="project-title"></div>
                   <p id="ins-project-desc" class="project-desc"></p>
                   <ul id="ins-project-constraints" class="constraint-list"></ul>
                 </div>
-              </section>
+              </details>
 
-              <!-- Mastery Gates -->
-              <section class="ins-section">
-                <div class="section-head-row">
-                  <h3>4. Mastery Gates (Pass/Fail)</h3>
-                  <span id="ins-gate-count" class="count-chip">0/0</span>
-                </div>
-                <p class="gate-hint">Centang semua gate setelah benar-benar lolos kriteria terukur untuk membuka modul lanjutan.</p>
-                <div id="ins-gates" class="check-list"></div>
-              </section>
-
-              <!-- Resources -->
-              <section class="ins-section">
-                <h3>5. Referensi &amp; Alat</h3>
+              <!-- Referensi (Collapsible) -->
+              <details class="ins-section ins-accordion">
+                <summary class="ins-accordion-summary">
+                  <span>Referensi</span>
+                </summary>
                 <div id="ins-resources" class="resource-list"></div>
-              </section>
+              </details>
             </div>
           </aside>
         </div>

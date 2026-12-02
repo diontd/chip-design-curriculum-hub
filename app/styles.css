@@ -2011,3 +2011,34 @@ html, body {
   border-color: #ffffff;
   transform: translateX(2px);
 }
+
+/* ===== Simplified Inspector Accordions & Clean Readability ===== */
+#ins-scaffold { display: none !important; }
+.ins-accordion {
+  background: #121216;
+  border: 1.5px solid #23232a;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+.ins-accordion-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: #ffffff;
+  list-style: none;
+}
+.ins-accordion-summary::-webkit-details-marker { display: none; }
+.ins-accordion-summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: #ffd600;
+  margin-left: auto;
+}
+.ins-accordion[open] .ins-accordion-summary::after { content: "−"; }
+.ins-accordion[open] .ins-accordion-summary { margin-bottom: 12px; }
