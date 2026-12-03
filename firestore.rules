@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidSlug(slug, docSlug) {
+      return slug is string
+        && docSlug is string
+        && slug == docSlug
+        && slug.size() >= 3
+        && slug.size() <= 80
+        && slug.matches('^[a-z0-9-]{3,}$');
+    }
+
+    function isValidStringOrNull(val, maxLen) {
+      return val == null || (val is string && val.size() > 0 && val.size() <= maxLen);
+    }
+
+    // =========================================================================
+    // Domain Validators
+    // =========================================================================
+
+    function isValidProgressDoc(slug) {
+      let data = request.resource.data;
+      let allowedKeys = ['slug', 'completed_drills', 'completed_gates', 'active_node_id', 'updated_at'];
+      let requiredKeys = ['slug', 'completed_drills', 'completed_gates', 'active_node_id'];
+
+      return data.keys().hasAll(requiredKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && isValidSlug(slug, data.slug)
+        && data.completed_drills is list
+        && data.completed_drills.size() <= 100
+        && data.completed_gates is list
+        && data.completed_gates.size() <= 100
+        && isValidStringOrNull(data.active_node_id, 120)
+        && (!('updated_at' in data) || (data.updated_at is string && data.updated_at.size() <= 64));
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    match /users/{uid}/progress/{slug} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidProgressDoc(slug);
+      allow update: if isOwner(uid) && isValidProgressDoc(slug);
+      allow delete: if isOwner(uid);
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

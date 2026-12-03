@@ -3623,6 +3623,12 @@ async function persistProgress() {
   saveLocalProgress(payload);
 
   if (!state.serverOnline) {
+    if (window.HubFirebase && window.HubFirebase.getUser()) {
+      window.HubFirebase.saveProgress(payload.slug, payload)
+        .then(() => setSyncStatus(true, "Cloud synced"))
+        .catch(() => setSyncStatus(false, "Saved in browser"));
+      return;
+    }
     setSyncStatus(false, "Saved in browser");
     return;
   }
@@ -3734,13 +3740,26 @@ async function loadCurriculum(slug, focusNodeId = null) {
       fetchJson(`/curricula/${encodeURIComponent(slug)}/curriculum.json`)
     );
     let progress = loadLocalProgress(slug);
-    try {
-      const serverProg = await fetchJson(`/api/progress?slug=${encodeURIComponent(slug)}`);
-      progress = serverProg;
-      saveLocalProgress(progress);
-      setSyncStatus(true, "Synced");
-    } catch (_) {
-      setSyncStatus(false, "Browser cache");
+    if (!state.serverOnline && window.HubFirebase && window.HubFirebase.getUser()) {
+      try {
+        const cloudProg = await window.HubFirebase.loadProgress(slug);
+        if (cloudProg) {
+          progress = cloudProg;
+          saveLocalProgress(progress);
+        }
+        setSyncStatus(true, "Cloud synced");
+      } catch (_) {
+        setSyncStatus(false, "Browser cache");
+      }
+    } else {
+      try {
+        const serverProg = await fetchJson(`/api/progress?slug=${encodeURIComponent(slug)}`);
+        progress = serverProg;
+        saveLocalProgress(progress);
+        setSyncStatus(true, "Synced");
+      } catch (_) {
+        setSyncStatus(false, "Browser cache");
+      }
     }
 
     state.curriculum = curriculum;
@@ -3784,14 +3803,25 @@ async function boot() {
       return fetchJson("/curricula/manifest.json");
     });
     const [summaryData, authData] = staticMode
-      ? [{ summaries: {} }, { auth_enabled: false, providers: [], user: null }]
+      ? [{ summaries: {} }, { auth_enabled: true, providers: ["firebase-google"], user: null }]
       : await Promise.all([
           fetchJson("/api/progress-summary").catch(() => ({ summaries: {} })),
           fetchJson("/auth/status").catch(() => ({ auth_enabled: false, providers: [], user: null })),
         ]);
 
     state.auth = authData;
-    renderAuthBar();
+    if (staticMode && window.HubFirebase) {
+      window.HubFirebase.onAuthChange((fbUser) => {
+        state.auth = {
+          auth_enabled: true,
+          providers: ["firebase-google"],
+          user: fbUser ? { username: fbUser.displayName || fbUser.email || "User" } : null,
+        };
+        renderAuthBar();
+      });
+    } else {
+      renderAuthBar();
+    }
 
     const list = manifestData.curricula || [];
     state.manifest = list;
@@ -4133,11 +4163,26 @@ function renderAuthBar() {
     const btn = document.getElementById("btn-auth-logout");
     if (btn) {
       btn.addEventListener("click", async () => {
+        if (!state.serverOnline && window.HubFirebase) {
+          await window.HubFirebase.signOutUser().catch(() => {});
+          return;
+        }
         await fetch("/auth/logout", { method: "POST" }).catch(() => {});
         window.location.reload();
       });
     }
   } else {
+    const isFb = (state.auth.providers || []).includes("firebase-google");
+    if (isFb && window.HubFirebase) {
+      bar.innerHTML = `<button type="button" id="btn-fb-signin" class="auth-action-btn">Sign in with Google</button>`;
+      const btn = document.getElementById("btn-fb-signin");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          window.HubFirebase.signInGoogle().catch(() => {});
+        });
+      }
+      return;
+    }
     const links = (state.auth.providers || [])
       .map((p) => `<a class="auth-action-btn" href="/auth/login?provider=${encodeURIComponent(p)}">Sign in (${escapeHtml(p === "github" ? "GitHub" : "Google")})</a>`)
       .join("");

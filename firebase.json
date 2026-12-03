@@ -1,8 +1,12 @@
 {
+  "firestore": {
+    "rules": "firestore.rules"
+  },
   "hosting": {
     "public": ".",
     "ignore": [
       "firebase.json",
+      "firestore.rules",
       "**/.*",
       "**/node_modules/**",
       "tests/**",
@@ -17,7 +21,8 @@
     "rewrites": [
       { "source": "/", "destination": "/app/index.html" },
       { "source": "/styles.css", "destination": "/app/styles.css" },
-      { "source": "/app.js", "destination": "/app/app.js" }
+      { "source": "/app.js", "destination": "/app/app.js" },
+      { "source": "/firebase-sync.js", "destination": "/app/firebase-sync.js" }
     ]
   }
 }
