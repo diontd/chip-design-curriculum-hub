@@ -1,0 +1,29 @@
+services:
+  hub:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - hub_data:/app/data
+      - ./curricula:/app/curricula:ro
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - HUB_DOMAIN=${HUB_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - hub
+
+volumes:
+  hub_data:
+  caddy_data:
+  caddy_config:

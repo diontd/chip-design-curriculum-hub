@@ -58,6 +58,7 @@ const state = {
   musicVolume: 0.4,
   archTrackFocus: "all",
   archSelectedSlug: null,
+  auth: { auth_enabled: false, providers: [], user: null },
   prevMetrics: {
     heroXp: 0,
     heroPct: 0,
@@ -3775,10 +3776,14 @@ async function boot() {
   els.empty.classList.add("hidden");
 
   try {
-    const [manifestData, summaryData] = await Promise.all([
+    const [manifestData, summaryData, authData] = await Promise.all([
       fetchJson("/api/manifest"),
       fetchJson("/api/progress-summary").catch(() => ({ summaries: {} })),
+      fetchJson("/auth/status").catch(() => ({ auth_enabled: false, providers: [], user: null })),
     ]);
+
+    state.auth = authData;
+    renderAuthBar();
 
     const list = manifestData.curricula || [];
     state.manifest = list;
@@ -4102,6 +4107,35 @@ window.addEventListener("resize", () => {
   syncAllSegmentedSliders();
   GlossaryTooltip.hide(true);
 });
+
+function renderAuthBar() {
+  const bar = document.getElementById("auth-bar");
+  if (!bar) return;
+  if (!state.auth || !state.auth.auth_enabled) {
+    bar.classList.add("hidden");
+    bar.innerHTML = "";
+    return;
+  }
+  bar.classList.remove("hidden");
+  if (state.auth.user) {
+    bar.innerHTML = `
+      <span class="auth-user-pill">@${escapeHtml(state.auth.user.username)}</span>
+      <button type="button" id="btn-auth-logout" class="auth-action-btn">Sign out</button>
+    `;
+    const btn = document.getElementById("btn-auth-logout");
+    if (btn) {
+      btn.addEventListener("click", async () => {
+        await fetch("/auth/logout", { method: "POST" }).catch(() => {});
+        window.location.reload();
+      });
+    }
+  } else {
+    const links = (state.auth.providers || [])
+      .map((p) => `<a class="auth-action-btn" href="/auth/login?provider=${encodeURIComponent(p)}">Sign in (${escapeHtml(p === "github" ? "GitHub" : "Google")})</a>`)
+      .join("");
+    bar.innerHTML = links;
+  }
+}
 
 GlossaryTooltip.init();
 boot();

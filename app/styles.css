@@ -3715,3 +3715,38 @@ summary:focus-visible,
     transform: none !important;
   }
 }
+
+/* Phase 2 OAuth Auth Bar */
+.auth-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-bar.hidden { display: none; }
+.auth-user-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+.auth-action-btn {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  padding: 7px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.auth-action-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
