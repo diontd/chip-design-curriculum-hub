@@ -1,44 +1,44 @@
 {
   "schema_version": "1.0",
   "slug": "chip-l9a-noc-coherence",
-  "title": "Chip Design L9A: Network-on-Chip, Cache Coherence & Architectural PPA",
+  "title": "Chip Design L9A: Multi-Core On-Chip Networks, Cache Coherence & Design Trade-Offs",
   "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
   "learner_profile": {
     "daily_session_minutes": 60,
-    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+    "workday_context": "2+ hours a day of focused practice, split into 60-minute sessions on Windows with WSL2 Ubuntu (24 GB RAM)."
   },
   "mastery_spec": {
     "entry_baseline": [
-      "Lulus Level 8A: mahir mikroarsitektur CPU OoO, SIMT, dan Systolic Array"
+      "You've finished Level 8A and feel comfortable building out-of-order (OoO) CPUs, GPU-style (SIMT) engines, and systolic arrays."
     ],
     "non_goals": [
-      "Custom RF dan analog transistor amplifier design",
-      "SystemVerilog OOP UVM verification framework",
+      "Custom RF and analog transistor amplifier design",
+      "Object-oriented SystemVerilog UVM verification frameworks",
       "Post-route metal-only ECO timing closure"
     ],
     "real_world_constraints": [
-      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
-      "Toolchain open-source (Verilator, SymbiYosys, Yosys, OpenSTA)"
+      "You're running WSL2 Ubuntu inside Windows with 24 GB of total RAM (16 GB assigned to Linux via .wslconfig).",
+      "You'll use free, open-source chip tools: Verilator, SymbiYosys, Yosys, and OpenSTA."
     ],
-    "target_output": "Merancang 4-Node Coherent Mesh Tile Subsystem (4x4 NoC router fabric + MESI coherence traffic generator) dengan 0 deadlock terverifikasi SymbiYosys dan laporan Pareto PPA."
+    "target_output": "Design a 4-Node Coherent Mesh Tile Subsystem (a 4x4 on-chip router fabric + MESI cache-coherence traffic generator) proven deadlock-free in SymbiYosys and backed by a Power, Performance, and Area (Pareto PPA) trade-off report."
   },
   "tiers": [
     {
-      "description": "Membangun router NoC wormhole dengan virtual channels.",
+      "description": "Build your first wormhole router so data packets flow smoothly across virtual lanes without getting stuck.",
       "id": "T1",
-      "name": "NoC Routing & Virtual Channels",
+      "name": "On-Chip Routing & Virtual Channels",
       "order": 1
     },
     {
-      "description": "Menaklukkan deadlock-free routing, MESI/MOESI, dan memory consistency.",
+      "description": "Keep traffic moving with zero lockups, then teach multiple CPU cores how to share memory cleanly with MESI/MOESI and clear memory rules.",
       "id": "T2",
-      "name": "Deadlock Freedom & Cache Coherence",
+      "name": "Deadlock-Free Paths & Cache Coherence",
       "order": 2
     },
     {
-      "description": "Menganalisis Pareto PPA hingga Capstone 4-Node Coherent Mesh.",
+      "description": "Measure speed, size, and power trade-offs (Pareto PPA) and bring everything together in your 4-Node Coherent Mesh Capstone.",
       "id": "T3",
-      "name": "Architectural PPA & Level 9A Capstone",
+      "name": "Design Trade-Offs (PPA) & Level 9A Capstone",
       "order": 3
     }
   ],
@@ -53,48 +53,48 @@
         {
           "duration_minutes": 35,
           "id": "M01-D1",
-          "instructions": "Bandingkan Ring 16-node dan 2D Mesh 4x4: hitung diameter, average hop count (uniform-random), jumlah link dua arah, dan bisection bandwidth (64-bit @ 1 GHz). Catat trade-off area wiring terhadap latensi.",
-          "title": "Analisis Metrik Topologi Ring vs 2D Mesh"
+          "instructions": "Put a 16-node Ring and a 4x4 2D Mesh side by side. Calculate the longest path (diameter), average hops for random traffic, number of two-way links, and cross-chip capacity (bisection bandwidth at 64-bit @ 1 GHz). Jot down how extra wires trade off against faster delivery.",
+          "title": "Compare Ring vs. 2D Mesh Layouts"
         },
         {
           "duration_minutes": 40,
           "id": "M01-D2",
-          "instructions": "Tulis `flit_packetizer.sv` untuk memecah paket 64-bit menjadi 4 flit 16-bit (1 Head dengan koordinat `(x,y)`, 2 Body, 1 Tail) memakai handshake `valid/ready`. Uji 100 paket acak dan pastikan urutan `HEAD -> BODY -> BODY -> TAIL` terjaga dengan 0 assertion failure.",
-          "title": "Implementasi & Simulasi Flit Packetizer di Verilator"
+          "instructions": "Write `flit_packetizer.sv` to split each 64-bit packet into four 16-bit chunks (1 Head with `(x,y)` coordinates, 2 Body, 1 Tail) using a `valid/ready` handshake. Send 100 random packets through and confirm the `HEAD -> BODY -> BODY -> TAIL` order holds every time with 0 assertion failures.",
+          "title": "Build & Test a Flit Packetizer in Verilator"
         },
         {
           "duration_minutes": 45,
           "id": "M01-D3",
-          "instructions": "Simulasikan aliran 4-flit melalui router pipeline 3-stage dalam dua kondisi: jalur lancar tanpa backpressure dan stall 5 siklus pada `ready` di stage ke-3. Amati waveform untuk memverifikasi perambatan backpressure (*wormhole stalling*) dengan 0 dropped flit.",
-          "title": "Observasi Wormhole Backpressure & Stalling di Waveform"
+          "instructions": "Send a 4-flit packet through a 3-stage router pipeline in two runs: once with a clear road (no backpressure), and once holding `ready` low for 5 cycles at stage 3. Open your signal recording (waveform) to watch the pause ripple backward (*wormhole stalling*) with 0 dropped flits.",
+          "title": "Watch Wormhole Stalls in Your Waveform"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Menghitung diameter, average hop count, jumlah link, dan bisection bandwidth untuk Ring 16-node dan 2D Mesh 4x4 dengan akurasi 100%.",
+          "criterion": "Calculate the diameter, average hop count, link count, and bisection bandwidth for both a 16-node Ring and a 4x4 2D Mesh with 100% accuracy.",
           "id": "M01-G1"
         },
         {
-          "criterion": "Simulasi flit packetizer/depacketizer (16-bit flit) untuk 100 paket acak menghasilkan 0 error integritas data dan latensi head-flit <= 3 siklus tanpa stall.",
+          "criterion": "Run your 16-bit flit packetizer and depacketizer across 100 random packets with 0 data integrity errors and a head-flit wait time (latency) of <= 3 cycles when unblocked.",
           "id": "M01-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Gunakan SystemVerilog synthesizable standar pada RTL.",
-          "Lolos simulasi Verilator tanpa warning lint.",
-          "Selesaikan dalam 2 sesi fokus @ 60 menit."
+          "Write standard, synthesizable SystemVerilog for your hardware design (RTL).",
+          "Pass your Verilator simulation with zero lint warnings.",
+          "Wrap up this build in two focused 60-minute sessions."
         ],
-        "description": "Bangun pasangan `wormhole_tx` (packetizer) dan `wormhole_rx` (depacketizer) yang terhubung melalui 2-hop FIFO link ber-handshake `valid/ready`. Verifikasi pengiriman paket 64-bit sebagai aliran flit 16-bit secara pipelined dan rekonstruksi utuh di penerima saat terjadi backpressure acak.",
+        "description": "Pair up a sender (`wormhole_tx`) and receiver (`wormhole_rx`) across a 2-hop FIFO link with `valid/ready` handshakes. Prove that 64-bit packets stream smoothly as 16-bit flits and come back together intact—even when you inject random stalls.",
         "title": "2-Hop Wormhole Flit Link Simulator"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 2,
         "new_concepts_count": 3,
-        "scaffolding_note": "Gunakan pengalaman pipeline dan handshake valid/ready dari Level 8A sebagai pijakan langsung untuk memahami propagasi flit dan backpressure wormhole.",
+        "scaffolding_note": "Lean on the pipeline stages and valid/ready handshakes you mastered in Level 8A—they'll give you an instant feel for how small data chunks (flits) move and pause.",
         "session_minutes": 60,
         "sessions_count": 2
       },
@@ -102,23 +102,23 @@
       "resources": [
         {
           "author": "William J. Dally & Brian P. Towles",
-          "note": "Bab 1-3 (Topologi Direct Network, Ring, 2D Mesh) dan Bab 12-13 (Flow Control & Wormhole Switching).",
+          "note": "Check out Chapters 1–3 (direct networks, Rings, 2D Meshes) and Chapters 12–13 (flow control and wormhole switching) for clear visuals.",
           "title": "Principles and Practices of Interconnection Networks",
           "type": "book",
           "verified": true
         }
       ],
-      "summary": "Topologi Network-on-Chip (Ring, 2D Mesh) dan Wormhole Switching berbasis flit.",
+      "summary": "Explore how cores connect on a chip—comparing Ring and 2D Mesh layouts—and send data smoothly piece by piece using wormhole switching.",
       "theory": {
         "core_concepts": [
-          "Direct Network (Ring vs 2D Mesh): trade-off antara node degree, diameter (hop count), bisection bandwidth, dan kompleksitas wiring die.",
-          "Dekomposisi Packet ke Flit: pemecahan paket menjadi unit atomik tetap (Head untuk routing, Body untuk payload, Tail untuk dealokasi jalur).",
-          "Wormhole Switching: mengalirkan paket per flit secara pipelined untuk menekan area buffer dan latensi, namun rentan head-of-line blocking saat stall."
+          "Grid Layouts (Ring vs. 2D Mesh): Compare how many neighbors each node has (node degree), how many hops a message takes (diameter), cross-chip capacity (bisection bandwidth), and wire clutter on the chip.",
+          "Splitting Packets into Flits: Break one big packet into bite-sized pieces—a Head chunk with the destination address, Body chunks carrying your data, and a Tail chunk to free up the path.",
+          "Wormhole Switching: Stream those flits through a pipeline to save buffer space and speed up delivery, while watching out for traffic jams (head-of-line blocking) when a path stalls."
         ],
-        "key_takeaway": "Wormhole switching pada 2D Mesh meminimalkan area buffer dan latensi secara pipelined, tetapi mengunci jalur fisik hingga tail flit lewat."
+        "key_takeaway": "Passing packets piece by piece (wormhole switching) across a 2D grid saves buffer space and cuts wait time—just remember a held path stays locked until the tail piece passes through."
       },
       "tier_id": "T1",
-      "title": "NoC Topologies & Wormhole Switching"
+      "title": "How Chips Talk: On-Chip Networks & Wormhole Switching"
     },
     {
       "dimensions": [
@@ -130,52 +130,52 @@
         {
           "duration_minutes": 30,
           "id": "M02-D1",
-          "instructions": "Buat `vc_credit_sender` (`BUFFER_DEPTH=4`, `NUM_VCS=2`) dan simulasikan VC0 mengirim 4 flit tanpa `credit_in` (stall di flit ke-5) sementara VC1 mengirim 2 flit lancar. Verifikasi di waveform bahwa `credit_counter[0]` turun dari 4 ke 0 dan `send_enable[0]` menjadi 0.",
-          "title": "Simulasi Credit Counter Per-VC di Verilator"
+          "instructions": "Build `vc_credit_sender` (`BUFFER_DEPTH=4`, `NUM_VCS=2`). Have lane VC0 send 4 flits with no `credit_in` coming back (so it pauses at flit 5), while lane VC1 sends 2 flits smoothly. Check your waveform to verify `credit_counter[0]` counts down from 4 to 0 and `send_enable[0]` drops to 0.",
+          "title": "Track Per-Lane Credits in Verilator"
         },
         {
           "duration_minutes": 45,
           "id": "M02-D2",
-          "instructions": "Implementasikan `vc_input_buffer` (2 VC, kedalaman 4 flit) dengan `credit_out` 1-cycle pulse setiap kali flit di-pop downstream. Jalankan testbench 200 siklus dengan trafik acak dan pastikan 0 buffer overflow atau drop.",
-          "title": "Implementasi VC Input Buffer & Credit Return"
+          "instructions": "Build `vc_input_buffer` (2 virtual lanes, 4 flits deep each) that sends a 1-cycle `credit_out` pulse whenever a flit leaves downstream. Run a 200-cycle random traffic test and make sure you get 0 buffer overflows or dropped flits.",
+          "title": "Build a Virtual-Lane Buffer & Credit Return"
         },
         {
           "duration_minutes": 45,
           "id": "M02-D3",
-          "instructions": "Bandingkan throughput efektif VC1 pada router 1-VC vs 2-VC saat VC0 mengalami backpressure penuh selama 50 siklus. Pastikan VC1 pada konfigurasi 2-VC mempertahankan minimal 80% throughput ideal tanpa tertahan VC0.",
-          "title": "Uji Isolasi Head-of-Line Blocking 1-VC vs 2-VC"
+          "instructions": "Measure how fast lane VC1 moves in a 1-lane router vs. a 2-lane router while lane VC0 is completely stalled for 50 cycles. Confirm your 2-lane setup keeps VC1 running at 80% or more of its ideal speed without getting stuck behind VC0.",
+          "title": "Test Lane Isolation: 1-VC vs. 2-VC"
         }
       ],
       "id": "M02",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulasi `vc_credit_sender` dan `vc_input_buffer` selama 1.000 siklus menghasilkan 0 buffer overflow dan 0 credit leakage (credit awal == credit akhir saat idle).",
+          "criterion": "Simulate `vc_credit_sender` and `vc_input_buffer` for 1,000 cycles with 0 buffer overflows and 0 lost credits (starting credits == ending credits when idle).",
           "id": "M02-G1"
         },
         {
-          "criterion": "Router 2-VC mempertahankan throughput VC1 >= 0.8 flit/cycle saat VC0 di-stall selama 50 siklus.",
+          "criterion": "Keep VC1 throughput at >= 0.8 flit/cycle in your 2-VC router while VC0 stays stalled for 50 cycles.",
           "id": "M02-G2"
         },
         {
-          "criterion": "Sintesis Yosys pada router 2-VC selesai bersih dengan 0 latch inference dan 0 combinational loop.",
+          "criterion": "Synthesize your 2-VC router cleanly in Yosys with 0 unintended latches and 0 combinational loops.",
           "id": "M02-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Gunakan 2 Virtual Channel dengan buffer 4 flit per VC.",
-          "Terapkan credit-based flow control per-VC tanpa valid/ready antar-router.",
-          "Lolos simulasi Verilator dan sintesis bersih di Yosys."
+          "Use 2 Virtual Channels with a 4-flit buffer in each lane.",
+          "Use per-lane credit-based flow control between routers instead of valid/ready.",
+          "Pass both Verilator simulation and a clean Yosys synthesis run."
         ],
-        "description": "Rancang 2-port-to-2-port Virtual Channel Router mini (2 VC, 4-flit FIFO per VC) dengan VC Allocator, Switch Allocator round-robin, dan credit-based flow control. Kerjakan dalam 3 sesi @ 60 menit: input buffer + credit, allocator, lalu simulasi serta sintesis.",
-        "title": "Mini VC-Router 2-Port dengan Credit-Based Flow Control"
+        "description": "Build a mini 2-port-to-2-port Virtual Channel Router (2 virtual lanes, 4-flit FIFO per lane) complete with a VC allocator, round-robin switch allocator, and credit tracking. Split it across three 60-minute sessions: buffers + credits first, allocators second, and simulation + synthesis third.",
+        "title": "2-Port Virtual-Lane Router with Credit Control"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dengan modul terisolasi `vc_credit_sender` sebelum menggabungkannya ke router penuh agar learner melihat perilaku credit counter dan stall secara konkret di waveform sebelum masuk ke arbitrasi 2-stage.",
+        "scaffolding_note": "Start small by testing the standalone `vc_credit_sender` module first. Watching the credit counter tick down and pause in your waveform makes the two-step router arbiter much easier to tackle next.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -185,30 +185,30 @@
       "resources": [
         {
           "author": "William J. Dally, Brian Towles",
-          "note": "Bab Virtual Channels dan Credit-Based Flow Control sebagai referensi utama arsitektur router NoC.",
+          "note": "Your go-to chapters on Virtual Channels and Credit-Based Flow Control for building real router hardware.",
           "title": "Principles and Practices of Interconnection Networks",
           "type": "book",
           "verified": true
         },
         {
-          "note": "Implementasi open-source 2D mesh NoC router dalam SystemVerilog dengan dukungan Virtual Channel dan XY routing untuk dipelajari struktur modulnya.",
+          "note": "A clean, open-source 2D mesh SystemVerilog router with Virtual Channels and XY routing—great for seeing how real modules are organized.",
           "title": "taichi-ishitani/tnoc (SystemVerilog NoC Router)",
           "type": "tool",
           "url": "https://github.com/taichi-ishitani/tnoc",
           "verified": true
         }
       ],
-      "summary": "Arsitektur Virtual Channel Router dan Credit-Based Flow Control untuk mencegah Head-of-Line blocking.",
+      "summary": "Split a single physical wire into independent virtual lanes (Virtual Channels) with credit tracking so one stalled packet never blocks traffic behind it.",
       "theory": {
         "core_concepts": [
-          "Virtual Channel (VC) multiplexing membagi satu physical link menjadi beberapa logical channel ber-buffer independen untuk memutus Head-of-Line blocking.",
-          "Credit-Based Flow Control melacak kapasitas buffer downstream per VC lewat credit counter untuk mencegah overflow tanpa backpressure combinational panjang.",
-          "VC Allocator dan Switch Allocator melakukan arbitrasi dua tahap agar flit VC yang bebas tetap melintasi crossbar."
+          "Virtual Lanes (Virtual Channel Multiplexing): Share one physical link across multiple independent buffers so a jammed packet in one lane won't block packets behind it (breaking head-of-line blocking).",
+          "Credit-Based Flow Control: Track open buffer slots ahead of you with a simple credit counter—preventing overflows without slow, long-distance stall wires.",
+          "Two-Step Scheduling (VC & Switch Allocators): Pick which virtual lane gets a buffer slot, then pick which ready flit crosses the switch."
         ],
-        "key_takeaway": "Pemisahan buffer dan kredit per Virtual Channel memungkinkan trafik lancar melewati paket yang terblokir pada physical link yang sama."
+        "key_takeaway": "Giving each virtual lane its own buffer and credit count lets smooth traffic zip right past a stalled packet sharing the same physical wire."
       },
       "tier_id": "T1",
-      "title": "Virtual Channel Router & Credit-Based Flow Control"
+      "title": "Virtual Lanes & Credit Counters: Stopping Traffic Jams"
     },
     {
       "dimensions": [
@@ -220,51 +220,51 @@
         {
           "duration_minutes": 30,
           "id": "M03-D1",
-          "instructions": "Review logika arbitrase dari M02, lalu petakan Channel Dependency Graph (CDG) pada 2D mesh 4x4 dengan XY routing. Tandai seluruh 8 kemungkinan belokan dan buktikan tidak ada siklus saat paket berpindah dari X ke Y.",
+          "instructions": "Do a quick refresh on your M02 arbiter logic, then map out the Channel Dependency Graph (CDG) on a 4x4 2D mesh using XY routing. Mark all 8 possible turns and confirm zero circular loops form as packets travel from X to Y.",
           "spaced_review_of": [
             "M02"
           ],
-          "title": "Spaced Review M02 & Pemetaan CDG XY Routing"
+          "title": "M02 Refresher & Mapping XY Turns"
         },
         {
           "duration_minutes": 45,
           "id": "M03-D2",
-          "instructions": "Implementasikan routing XY dan West-First turn model pada RTL router dari M02, lalu uji dengan trafik adversarial (transpose & bit-complement). Bandingkan waktu drain dan pastikan 0 paket macet selama >= 10.000 siklus.",
-          "title": "Implementasi & Uji Trafik Adversarial XY vs Turn Model"
+          "instructions": "Add XY and West-First turn-model routing to your M02 router RTL, then stress-test both with tough traffic patterns (transpose and bit-complement). Compare how fast traffic clears and confirm 0 packets get stuck over >= 10,000 cycles.",
+          "title": "Test XY vs. Turn-Model Routing Under Stress"
         },
         {
           "duration_minutes": 60,
           "id": "M03-D3",
-          "instructions": "Tulis asersi SVA untuk bounded liveness (`req |-> ##[1:N] ack`) dan unbounded liveness (`s_eventually`) pada port router. Jalankan SymbiYosys (mode prove dan live) hingga PASS tanpa counterexample pada depth >= 30 siklus.",
-          "title": "Bukti Formal Bebas Deadlock di SymbiYosys"
+          "instructions": "Write SystemVerilog assertions (SVA) on your router ports for bounded progress (`req |-> ##[1:N] ack`) and eventual progress (`s_eventually`). Run SymbiYosys in `prove` and `live` modes until both PASS with 0 counterexamples up to depth >= 30 cycles.",
+          "title": "Prove Zero Deadlock in SymbiYosys"
         }
       ],
       "id": "M03",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulasi mesh 4x4 dengan trafik transpose dan bit-complement selama >= 10.000 siklus menghasilkan 0 paket tertahan (100% drain).",
+          "criterion": "Simulate your 4x4 mesh under transpose and bit-complement traffic for >= 10,000 cycles with 0 stuck packets (100% drain).",
           "id": "M03-G1"
         },
         {
-          "criterion": "Verifikasi formal SymbiYosys pada router XY/West-First selesai PASS dengan 0 counterexample pada depth >= 30 siklus.",
+          "criterion": "Pass SymbiYosys formal verification on your XY/West-First router with 0 counterexamples at depth >= 30 cycles.",
           "id": "M03-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Jalankan di Verilator dan SymbiYosys (batas RAM 16 GB).",
-          "Bandingkan minimal 2 skema routing: XY deterministic dan West-First adaptive.",
-          "Sertakan log PASS SymbiYosys untuk klaim bebas deadlock."
+          "Run inside Verilator and SymbiYosys within your 16 GB RAM budget.",
+          "Compare at least 2 routing styles: deterministic XY and adaptive West-First.",
+          "Include a passing SymbiYosys log backing up your zero-deadlock result."
         ],
-        "description": "Bangun subsistem router 2D mesh 4x4 yang mendukung pemilihan routing XY dan West-First. Lengkapi dengan harness formal SymbiYosys untuk membuktikan bebas deadlock pada kondisi backpressure penuh.",
-        "title": "4x4 Mesh Deadlock-Free Router & Formal Harness"
+        "description": "Build a 4x4 2D mesh router subsystem that lets you switch between XY and West-First routing. Add a SymbiYosys formal test setup to prove zero gridlock even under full backpressure.",
+        "title": "4x4 Grid Deadlock-Free Router & Formal Proof"
       },
       "pedagogy": {
         "cognitive_load": "berat",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dari router dan flow control yang sudah dibuat di M02; gunakan contoh graf ketergantungan kanal (CDG) sederhana 2x2 sebelum menskalakan ke mesh 4x4 dan menulis properti liveness di SymbiYosys.",
+        "scaffolding_note": "Build right on top of the router and credit logic you finished in M02. Sketch a tiny 2x2 path map (Channel Dependency Graph) first before scaling to 4x4 and writing liveness checks in SymbiYosys.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -274,31 +274,31 @@
       "resources": [
         {
           "author": "William J. Dally, Brian P. Towles",
-          "note": "Rujukan utama untuk Channel Dependency Graph (CDG), deadlock-free routing, dan virtual channels pada bab Routing & Flow Control.",
+          "note": "Essential reading on Channel Dependency Graphs (CDG), deadlock-free routing, and virtual channels in the Routing & Flow Control chapters.",
           "title": "Principles and Practices of Interconnection Networks",
           "type": "book",
           "verified": true
         },
         {
           "author": "YosysHQ",
-          "note": "Referensi resmi konfigurasi file .sby untuk mode bmc, prove, dan live pada verifikasi formal SymbiYosys.",
+          "note": "Official guide to `.sby` setup files and how `bmc`, `prove`, and `live` verification modes work in SymbiYosys.",
           "title": "SymbiYosys (SBY) Documentation — Verification Modes",
           "type": "docs",
           "url": "https://symbiyosys.readthedocs.io/en/latest/reference.html",
           "verified": true
         }
       ],
-      "summary": "Deadlock-Free Routing (XY, turn models) dan bukti formal bebas deadlock di SymbiYosys.",
+      "summary": "Prevent traffic gridlock by breaking circular path loops (XY and turn-model routing), then prove mathematically in SymbiYosys that packets never freeze.",
       "theory": {
         "core_concepts": [
-          "Channel Dependency Graph (CDG) & Teorema Dally-Seitz: routing bebas deadlock jika CDG asiklik; XY routing memutus siklus secara deterministik.",
-          "Glass-Ni Turn Model (West-First, North-Last, Negative-First): mencegah siklus dengan melarang subset belokan pada mesh 2D tanpa tambahan VC.",
-          "Verifikasi Formal Liveness: membedakan safety (prove) dan liveness (`s_eventually`) serta bounded liveness untuk menghindari timeout solver."
+          "Loop-Free Path Maps (CDG & Dally-Seitz Theorem): A network stays deadlock-free whenever its path-wait graph has no circles; XY routing breaks circles by always finishing East/West moves before North/South.",
+          "Turn Models (West-First, North-Last, Negative-First): Prevent loops on a 2D grid without extra virtual lanes simply by forbidding a few specific turns.",
+          "Proving Progress (Formal Liveness): Tell apart safety checks (nothing bad happens) from liveness checks (`s_eventually`, good things eventually happen), and use time-bounded liveness so the solver finishes fast."
         ],
-        "key_takeaway": "Bebas deadlock dijamin dengan memutus setiap siklus pada Channel Dependency Graph dan dibuktikan lewat properti liveness di SymbiYosys."
+        "key_takeaway": "You guarantee zero gridlock by breaking every loop in your path dependency map—and then proving with SymbiYosys that every waiting packet eventually moves."
       },
       "tier_id": "T2",
-      "title": "Deadlock-Free Routing & Formal Proof"
+      "title": "Deadlock-Free Routing & Formal Proof in SymbiYosys"
     },
     {
       "dimensions": [
@@ -310,55 +310,55 @@
         {
           "duration_minutes": 20,
           "id": "M04-D1",
-          "instructions": "Review kontrak `valid/ready` dari M01 dengan mengimplementasikan snoop-bus arbiter 2-master di SystemVerilog. Simulasikan 1.000 siklus dengan request acak dan pastikan 0 starvation (grant maksimal dalam 4 siklus).",
+          "instructions": "Bring back the `valid/ready` handshake from M01 by building a 2-master snoop-bus arbiter in SystemVerilog. Run 1,000 cycles of random requests and check that neither master ever starves (every request wins a grant within 4 cycles).",
           "spaced_review_of": [
             "M01"
           ],
-          "title": "Spaced Review: Snoop-Bus Arbiter & Handshake"
+          "title": "Refresher: 2-Master Bus Arbiter & Handshake"
         },
         {
           "duration_minutes": 40,
           "id": "M04-D2",
-          "instructions": "Implementasikan FSM snooping MESI 4-state (Modified, Exclusive, Shared, Invalid) dengan port CPU dan snoop bus. Uji Read Hit, Read Miss, Write Hit (`S->M`), dan Snoop Invalidate serta pastikan 0 mismatch terhadap tabel referensi.",
-          "title": "Implementasi FSM Cache Controller MESI"
+          "instructions": "Code a 4-state MESI snooping state machine (Modified, Exclusive, Shared, Invalid) with both a CPU port and a snoop-bus port. Test Read Hit, Read Miss, Write Hit (`S->M`), and Snoop Invalidate, checking for 0 mismatches against your reference table.",
+          "title": "Build a 4-State MESI Cache Controller"
         },
         {
           "duration_minutes": 40,
           "id": "M04-D3",
-          "instructions": "Tambahkan asersi SVA untuk Single-Writer Multiple-Reader (SWMR) invariant pada dua cache controller MESI di shared snoop bus. Jalankan Bounded Model Checking (BMC) sedalam 20 siklus di SymbiYosys hingga status PASS.",
-          "title": "Verifikasi Formal SWMR Invariant dengan SymbiYosys"
+          "instructions": "Add SystemVerilog assertions (SVA) checking the Single-Writer Multiple-Reader (SWMR) rule across two MESI caches sharing a bus. Run Bounded Model Checking (BMC) to depth 20 cycles in SymbiYosys until it returns PASS.",
+          "title": "Prove the One-Writer Rule in SymbiYosys"
         }
       ],
       "id": "M04",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulasi 2-node MESI menyelesaikan 5.000 transaksi read/write acak dengan 0 data mismatch terhadap golden memory model.",
+          "criterion": "Simulate your 2-node MESI setup across 5,000 random load/store transactions with 0 data mismatches against a golden memory model.",
           "id": "M04-G1"
         },
         {
-          "criterion": "SymbiYosys BMC (depth >= 20 siklus) membuktikan SWMR invariant dengan status PASS dan 0 assertion failure.",
+          "criterion": "Pass SymbiYosys BMC (depth >= 20 cycles) proving the SWMR rule holds with 0 assertion failures.",
           "id": "M04-G2"
         },
         {
-          "criterion": "Perbandingan MESI vs MOESI pada workload producer-consumer 1.000 siklus menunjukkan penurunan write-back ke main memory minimal 20%.",
+          "criterion": "Compare MESI vs. MOESI on a 1,000-cycle producer-consumer workload and measure at least a 20% drop in write-backs to main memory.",
           "id": "M04-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Gunakan 2-node cache subsystem dengan shared snoop bus (data 32-bit, 4-entry direct-mapped).",
-          "Kerjakan dalam 2 sesi @ 60 menit: integrasi 2-node MESI, lalu penambahan state Owned (MOESI).",
-          "Jalankan simulasi dan formal check dalam batas RAM <= 16 GB."
+          "Use a 2-node cache setup on a shared snoop bus (32-bit data, 4-entry direct-mapped cache).",
+          "Split the work into two 60-minute sessions: get 2-node MESI working first, then add the Owned (MOESI) state.",
+          "Keep both simulation and formal runs under your 16 GB RAM limit."
         ],
-        "description": "Bangun subsistem 2-node snooping cache controller yang mendukung protokol MESI dan perluas dengan state Owned (MOESI). Evaluasi trade-off traffic snoop bus pada workload producer-consumer di Verilator.",
+        "description": "Build a 2-core snooping cache subsystem supporting MESI, then add the Owned state for MOESI. Measure how much shared-bus traffic you save on a producer-consumer workload in Verilator.",
         "title": "2-Node Snooping MESI/MOESI Cache Subsystem"
       },
       "pedagogy": {
         "cognitive_load": "berat",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Gunakan diagram tabel transisi state MESI sebagai worked example sebelum menulis kode RTL FSM agar tidak kewalahan saat menangani tabrakan antara CPU request dan snoop request secara bersamaan.",
+        "scaffolding_note": "Keep a MESI state transition chart right beside you as a worked example before coding the state machine—it makes handling simultaneous CPU requests and bus snoop events much calmer.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -368,31 +368,31 @@
       "resources": [
         {
           "author": "Vijay Nagarajan, Daniel J. Sorin, Mark D. Hill, David A. Wood",
-          "note": "Bab 2 dan Bab 6 membahas fundamental koherensi memori, SWMR invariant, dan protokol snooping MESI/MOESI secara sistematis.",
+          "note": "Chapters 2 and 6 walk cleanly through cache coherence basics, the SWMR rule, and MESI/MOESI snooping step by step.",
           "title": "A Primer on Memory Consistency and Cache Coherence (2nd Edition)",
           "type": "book",
           "url": "https://library.oapen.org/bitstream/20.500.12657/61248/1/978-3-031-01764-3.pdf",
           "verified": true
         },
         {
-          "note": "Referensi ringkas diagram transisi state Modified, Exclusive, Shared, dan Invalid beserta sinyal bus snoop.",
+          "note": "Quick visual cheat sheet of the Modified, Exclusive, Shared, and Invalid states and their bus snoop signals.",
           "title": "MESI protocol - Wikipedia",
           "type": "article",
           "url": "https://en.wikipedia.org/wiki/MESI_protocol",
           "verified": true
         }
       ],
-      "summary": "Protokol Snooping Cache Coherence MESI/MOESI dan verifikasi invarian SWMR.",
+      "summary": "Coordinate shared data across multiple CPU caches over a common bus using MESI and MOESI rules, and prove only one core writes at a time.",
       "theory": {
         "core_concepts": [
-          "Single-Writer Multiple-Reader (SWMR) & Data-Value Invariant sebagai hukum dasar koherensi memori multi-core.",
-          "Protokol Snooping MESI (Modified, Exclusive, Shared, Invalid) menggunakan snoop bus untuk menjaga konsistensi antar-cache.",
-          "Perluasan MOESI (state Owned) menghindari write-back ke main memory saat terjadi dirty-sharing antar-core."
+          "One Writer, Many Readers (SWMR & Data-Value Invariant): The golden rule of shared caches—at any moment, either one core has write permission or many cores share read-only copies holding the latest data.",
+          "Snooping MESI (Modified, Exclusive, Shared, Invalid): Caches eavesdrop on a shared bus so every core updates its local line state automatically.",
+          "Saving Memory Trips with MOESI (Owned State): Let a core share modified data directly with another core instead of writing it back to main memory every time."
         ],
-        "key_takeaway": "Koherensi snooping menegakkan invarian SWMR melalui observasi transaksi bus bersama dan transisi state deterministik."
+        "key_takeaway": "Snooping coherence keeps every core seeing the same truth by having caches listen to a shared bus and follow strict, predictable state rules."
       },
       "tier_id": "T2",
-      "title": "Multi-Core Cache Coherence (Snooping MESI/MOESI)"
+      "title": "Keeping Cores in Sync: Snooping Cache Coherence (MESI/MOESI)"
     },
     {
       "dimensions": [
@@ -404,51 +404,51 @@
         {
           "duration_minutes": 15,
           "id": "M05-D1",
-          "instructions": "Review transisi MESI dari M04, lalu petakan Read-Miss dan Upgrade-Request untuk 4 node ke tabel pesan point-to-point (Request, Forward, Invalidate, Ack) pada Home-Node Directory ber-4-bit presence vector. Pastikan tanpa broadcast dan setiap transaksi berakhir stabil (I, S, atau M).",
+          "instructions": "Revisit your M04 MESI transitions, then map Read-Miss and Upgrade requests for 4 nodes into targeted messages (Request, Forward, Invalidate, Ack) using a Home-Node Directory with a 4-bit presence vector. Make sure there are zero broadcasts and every transaction settles cleanly in I, S, or M.",
           "spaced_review_of": [
             "M04"
           ],
-          "title": "Spaced Review: Snooping MESI ke Directory Point-to-Point"
+          "title": "Refresher: From Snooping MESI to Point-to-Point Directory"
         },
         {
           "duration_minutes": 45,
           "id": "M05-D2",
-          "instructions": "Implementasikan Home-Node Directory Controller 4-node (4-bit presence vector, state M/S/I, transient wait-ack). Simulasikan stimulus 4-node acak dan pastikan 0 pelanggaran SWMR serta ack counter kembali ke 0 sebelum transaksi berikutnya.",
-          "title": "RTL Directory Controller & Verifikasi Invarian SWMR"
+          "instructions": "Write a 4-node Home-Node Directory Controller (4-bit presence vector, M/S/I states, and transient wait-ack tracking). Run random 4-node traffic and confirm 0 SWMR violations and that the ack counter always returns to 0 before the next transaction.",
+          "title": "Build a Directory Controller & Check SWMR"
         },
         {
           "duration_minutes": 45,
           "id": "M05-D3",
-          "instructions": "Bangun litmus test Store Buffering (2 core, 2 alamat) untuk membandingkan SC (tanpa write buffer) vs TSO (FIFO write buffer dengan load-bypassing). Tambahkan instruksi FENCE untuk menguras write buffer dan buktikan di SymbiYosys bahwa outcome `r1=0, r2=0` hilang.",
-          "title": "Litmus Test SC vs TSO & Penambahan FENCE di SymbiYosys"
+          "instructions": "Build a 2-core, 2-address Store Buffering litmus test comparing strict ordering (SC, no write buffer) against TSO (a FIFO write buffer with load bypassing). Add a FENCE instruction to drain the write buffer and prove in SymbiYosys that the stale outcome `r1=0, r2=0` disappears.",
+          "title": "Test SC vs. TSO & FENCE in SymbiYosys"
         }
       ],
       "id": "M05",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulasi 4-node Directory Controller berjalan minimal 10.000 transaksi acak dengan 0 pelanggaran SWMR dan 0 timeout.",
+          "criterion": "Run your 4-node Directory Controller through at least 10,000 random transactions with 0 SWMR violations and 0 timeouts.",
           "id": "M05-G1"
         },
         {
-          "criterion": "SymbiYosys BMC/prove (depth >= 20 siklus) pada litmus test Store Buffering dengan FENCE lulus dengan 0 assertion failure untuk larangan `r1=0, r2=0`.",
+          "criterion": "Pass SymbiYosys BMC/prove (depth >= 20 cycles) on the Store Buffering litmus test with FENCE, achieving 0 assertion failures forbidding `r1=0, r2=0`.",
           "id": "M05-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Gunakan SystemVerilog synthesizable dengan Verilator dan SymbiYosys (batas RAM 16 GB).",
-          "Gunakan abstraksi crossbar point-to-point deterministik tanpa 2D mesh penuh.",
-          "Selesaikan dalam 3 sesi @ 60 menit: directory RTL, write-buffer TSO + FENCE, dan verifikasi litmus test."
+          "Write synthesizable SystemVerilog tested with Verilator and SymbiYosys (<= 16 GB RAM).",
+          "Use a simple point-to-point crossbar model instead of a full 2D mesh for now.",
+          "Finish in three 60-minute sessions: directory RTL, TSO write buffer + FENCE, and litmus-test proofs."
         ],
-        "description": "Rancang 4-Node Directory-Coherent Memory Controller yang mendukung model konsistensi TSO dengan FIFO write buffer per core dan instruksi FENCE. Buktikan kebenaran koherensi (SWMR) dan konsistensi litmus test di Verilator serta SymbiYosys.",
-        "title": "4-Node Directory Coherence & TSO FENCE Litmus Verifier"
+        "description": "Build a 4-node directory-coherent memory controller supporting Total Store Order (TSO) via per-core FIFO write buffers and FENCE instructions. Prove both cache coherence (SWMR) and memory ordering in Verilator and SymbiYosys.",
+        "title": "4-Node Directory & TSO FENCE Litmus Verifier"
       },
       "pedagogy": {
         "cognitive_load": "berat",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dengan Drill M05-D1 (spaced review 15 menit) untuk menjembatani pemahaman snooping MESI dari M04 ke pesan point-to-point Directory sebelum masuk ke implementasi RTL dan verifikasi formal SC vs TSO.",
+        "scaffolding_note": "Start with the quick 15-minute refresher in M05-D1 to connect your M04 snooping MESI intuition to point-to-point directory messages before diving into RTL and formal SC vs. TSO tests.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -458,31 +458,31 @@
       "resources": [
         {
           "author": "Vijay Nagarajan, Daniel J. Sorin, Mark D. Hill, David A. Wood",
-          "note": "Referensi utama industri untuk protokol directory coherence, transient states, serta model konsistensi SC, TSO, dan Relaxed Ordering (Edisi ke-2, 2020).",
+          "note": "The industry-standard reference on directory coherence, transient states, and SC, TSO, and relaxed memory ordering (2nd Edition, 2020).",
           "title": "A Primer on Memory Consistency and Cache Coherence",
           "type": "book",
           "verified": true
         },
         {
           "author": "YosysHQ",
-          "note": "Dokumentasi resmi SymbiYosys untuk konfigurasi file .sby, properti formal (assert, assume, cover), dan mode BMC/prove.",
+          "note": "Official SymbiYosys docs covering `.sby` configuration, formal assertions (`assert`, `assume`, `cover`), and BMC/prove modes.",
           "title": "SymbiYosys (SBY) Official Documentation",
           "type": "docs",
           "url": "https://symbiyosys.readthedocs.io/",
           "verified": true
         }
       ],
-      "summary": "Directory-Based Coherence dan Memory Consistency Models (SC, TSO, Weak Ordering, FENCE).",
+      "summary": "Replace noisy bus broadcasts with a scalable point-to-point directory, then use formal litmus tests to tame out-of-order writes with FENCE.",
       "theory": {
         "core_concepts": [
-          "Directory-Based Coherence menggantikan broadcast dengan Home-Node Directory ber-presence vector dan invalidasi point-to-point agar skalabel di atas 8 node.",
-          "Memory Consistency (SC vs TSO vs Weak): membedakan koherensi (satu alamat) dari konsistensi (lintas-alamat), di mana TSO merelaksasi Store->Load lewat write buffer.",
-          "Memory Fences (FENCE/MEMBAR) menguras write buffer dan memaksa visibilitas store sebelum load berikutnya dieksekusi."
+          "Directory-Based Coherence: Trade noisy all-core broadcasts for a Home-Node Directory with a tracker bitmask (presence vector) and targeted invalidation messages—so designs scale smoothly past 8 nodes.",
+          "Memory Ordering (SC vs. TSO vs. Weak): Coherence tracks one address at a time, while consistency governs order across multiple addresses—where Total Store Order (TSO) lets loads slip ahead of buffered stores.",
+          "Memory Fences (FENCE/MEMBAR): Flush the write buffer and make sure earlier stores are visible everywhere before later loads run."
         ],
-        "key_takeaway": "Directory menjaga invarian SWMR secara skalabel, sedangkan model konsistensi dan FENCE menentukan kapan urutan lintas-alamat harus dipaksakan."
+        "key_takeaway": "A directory scales cache sharing cleanly to many cores, while memory ordering rules and FENCE instructions decide when writes must become visible to other cores."
       },
       "tier_id": "T2",
-      "title": "Directory Coherence & Memory Consistency Models"
+      "title": "Scaling Up: Directory Coherence & Memory Ordering Rules"
     },
     {
       "dimensions": [
@@ -494,54 +494,54 @@
         {
           "duration_minutes": 45,
           "id": "M06-D1",
-          "instructions": "Review RTL router dari M03, lalu jalankan sintesis Yosys (target `sky130_fd_sc_hd`) untuk varian 2-stage dan 3-stage. Catat selisih area combinational vs sequential (DFF) dan pastikan 0 latch tak terduga.",
+          "instructions": "Bring back your M03 router RTL and synthesize both 2-stage and 3-stage versions in Yosys targeting `sky130_fd_sc_hd`. Record how combinational area vs. flip-flop (DFF) area changes and confirm 0 unexpected latches.",
           "spaced_review_of": [
             "M03"
           ],
-          "title": "Sintesis Yosys & Pembandingan Area Pipeline"
+          "title": "Synthesize & Compare Pipeline Area in Yosys"
         },
         {
           "duration_minutes": 50,
           "id": "M06-D2",
-          "instructions": "Siapkan file `.sdc` dasar (clock 10 ns) dan jalankan OpenSTA pada netlist 2-stage dan 3-stage dari M06-D1 untuk mencatat WNS, TNS, dan critical path. Perketat periode clock bertahap hingga menemukan Fmax dengan WNS >= 0 ns.",
-          "title": "Analisis Timing OpenSTA & Pencarian Fmax"
+          "instructions": "Set up a basic `.sdc` constraint file (starting at a 10 ns clock) and run OpenSTA on your 2-stage and 3-stage netlists from M06-D1 to capture WNS, TNS, and the critical path. Tighten the clock period step by step until you find the highest Fmax with WNS >= 0 ns.",
+          "title": "Check Timing in OpenSTA & Find Top Speed (Fmax)"
         },
         {
           "duration_minutes": 55,
           "id": "M06-D3",
-          "instructions": "Ukur throughput efektif (flits/cycle) 2-stage vs 3-stage router di Verilator pada workload sintetis yang sama. Gabungkan data Fmax, area, dan estimasi power dari OpenSTA ke tabel CSV lalu plot kurva Pareto.",
-          "title": "Eksplorasi Trade-off PPA & Kurva Pareto"
+          "instructions": "Measure real throughput (flits/cycle) for your 2-stage vs. 3-stage router in Verilator under the same synthetic traffic. Combine Fmax, area, and OpenSTA power estimates into a CSV table and plot the Pareto curve.",
+          "title": "Plot Your PPA Trade-Offs & Pareto Curve"
         }
       ],
       "id": "M06",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Alur Yosys + OpenSTA berjalan end-to-end dan menghasilkan WNS >= 0 ns serta laporan area untuk minimal 2 konfigurasi pipeline depth.",
+          "criterion": "Run the Yosys + OpenSTA flow end-to-end with WNS >= 0 ns and complete area reports for at least 2 pipeline depths.",
           "id": "M06-G1"
         },
         {
-          "criterion": "Tabel PPA memuat Fmax (MHz), area (um^2), total power (mW), dan throughput/IPC untuk minimal 3 titik desain.",
+          "criterion": "Build a PPA table recording Fmax (MHz), area (um^2), total power (mW), and throughput/IPC across at least 3 design points.",
           "id": "M06-G2"
         },
         {
-          "criterion": "Kurva atau tabel Pareto PPA mengidentifikasi minimal 1 konfigurasi Pareto-optimal beserta alasan kuantitatif trade-off-nya.",
+          "criterion": "Produce a Pareto PPA plot or table that picks out at least 1 Pareto-optimal design point with a clear, numbers-backed explanation of its trade-offs.",
           "id": "M06-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Gunakan Verilator, Yosys, dan OpenSTA dengan standard cell `sky130_fd_sc_hd` (batas RAM 16 GB).",
-          "Selesaikan dalam 3 sesi @ 60 menit: sintesis area, analisis Fmax, dan kurva Pareto PPA."
+          "Use Verilator, Yosys, and OpenSTA with the `sky130_fd_sc_hd` cell library (<= 16 GB RAM).",
+          "Complete across three 60-minute sessions: area synthesis, Fmax timing search, and Pareto PPA analysis."
         ],
-        "description": "Lakukan eksplorasi PPA arsitektural pada modul router/datapath dari M03 dan M05 dengan memvariasikan kedalaman pipeline (2-stage, 3-stage, 4-stage). Hasilkan skrip otomatis Yosys + OpenSTA dan laporan Pareto PPA yang membandingkan throughput, Fmax, area, dan daya.",
-        "title": "Laporan Eksplorasi Pareto PPA Router Pipeline"
+        "description": "Explore Speed, Size, and Power trade-offs on your M03/M05 router and datapath by testing 2-stage, 3-stage, and 4-stage pipelines. Deliver automated Yosys + OpenSTA scripts and a Pareto PPA report comparing throughput, Fmax, area, and power.",
+        "title": "Router Pipeline Pareto PPA Exploration Report"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dari netlist router yang sudah dikenal dari M03/M05 agar beban kognitif fokus pada alur kerja Yosys + OpenSTA, bukan menulis RTL baru dari nol. Gunakan skrip Tcl/shell templat sebelum memodifikasi constraint SDC.",
+        "scaffolding_note": "Work with the router designs you already know from M03 and M05 so your brain stays focused on learning the Yosys + OpenSTA flow rather than coding new hardware from scratch. Start from a template Tcl/shell script before tweaking timing constraints (.sdc).",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -551,38 +551,38 @@
       ],
       "resources": [
         {
-          "note": "Dokumentasi resmi Yosys untuk sintesis RTL, pass optimasi, dan technology mapping dengan ABC.",
+          "note": "Official Yosys docs covering RTL synthesis, optimization passes, and technology mapping with ABC.",
           "title": "Yosys Open SYnthesis Suite Documentation",
           "type": "docs",
           "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/",
           "verified": true
         },
         {
-          "note": "Repositori resmi OpenSTA untuk analisis timing statis (WNS/TNS), pembacaan Liberty/SDC, dan report_power.",
+          "note": "Official OpenSTA repository for static timing analysis (WNS/TNS), Liberty/SDC loading, and `report_power`.",
           "title": "GitHub - parallaxsw/OpenSTA",
           "type": "tool",
           "url": "https://github.com/parallaxsw/OpenSTA",
           "verified": true
         },
         {
-          "note": "Dokumentasi resmi PDK SkyWater 130nm termasuk karakteristik standard cell library sky130_fd_sc_hd.",
+          "note": "Official SkyWater 130nm PDK docs detailing the `sky130_fd_sc_hd` standard cell library.",
           "title": "SkyWater 130nm PDK Documentation",
           "type": "docs",
           "url": "https://skywater-pdk.readthedocs.io/",
           "verified": true
         }
       ],
-      "summary": "Eksplorasi PPA arsitektural di Yosys dan OpenSTA: pipeline depth, Fmax, area, dan power.",
+      "summary": "Turn your router RTL into real gate estimates with Yosys and OpenSTA, hunt down the fastest clock speed (Fmax), and plot your Pareto PPA trade-offs.",
       "theory": {
         "core_concepts": [
-          "Pipeline Depth vs Critical Path: menambah stage menaikkan Fmax, tetapi menambah area register, clock power, dan penalti IPC saat stall.",
-          "Static Timing Analysis (STA): OpenSTA mengevaluasi worst-case path delay (WNS/TNS) terhadap `.sdc` menggunakan Liberty (`.lib`) tanpa simulasi vektor.",
-          "Pareto Frontier PPA: memetakan batas optimal antara Performance (Fmax * IPC), Power, dan Area untuk memilih titik operasi terbaik."
+          "Pipeline Depth vs. Longest Delay Path: Splitting logic across more stages boosts clock frequency (Fmax), yet adds extra flip-flops, clock power, and stall penalties.",
+          "Static Timing Analysis (STA): OpenSTA checks your worst-case path delays (WNS and TNS) against a timing constraint file (`.sdc`) and cell library (`.lib`)—no test vectors needed.",
+          "Pareto Trade-Off Frontier (PPA): Map the best balance between Performance (Fmax * IPC), Power, and Area so you can pick the smartest design point."
         ],
-        "key_takeaway": "Pipeline lebih dalam menaikkan Fmax, tetapi hanya optimal jika kenaikan throughput mengalahkan penalti area, daya, dan IPC."
+        "key_takeaway": "Adding more pipeline stages pushes your top clock speed (Fmax) higher—but it's only a win if the real throughput gain beats the cost in chip area, power, and stall delays."
       },
       "tier_id": "T3",
-      "title": "Architectural PPA Exploration (Yosys & OpenSTA)"
+      "title": "Measuring Real Chip Trade-Offs: Speed, Size & Power (Yosys & OpenSTA)"
     },
     {
       "dimensions": [
@@ -594,61 +594,61 @@
         {
           "duration_minutes": 20,
           "id": "M07-D1",
-          "instructions": "Review antarmuka bus dari M06 dan jalankan testbench Verilator existing. Tambahkan 2 SVA assertion untuk memverifikasi handshake `valid/ready` tanpa drop atau duplikasi flit selama 500 siklus acak.",
+          "instructions": "Revisit your M06 bus interface and run your existing Verilator testbench. Add 2 SVA assertions verifying that `valid/ready` handshakes never drop or duplicate a flit across 500 random cycles.",
           "spaced_review_of": [
             "M06"
           ],
-          "title": "Spaced Review: Valid/Ready Handshake & Bus Protocol M06"
+          "title": "Refresher: Bus Handshakes & SVA Checks from M06"
         },
         {
           "duration_minutes": 45,
           "id": "M07-D2",
-          "instructions": "Implementasikan 2x2 (4-node) NoC router fabric dengan XY routing dan 3 Virtual Channel terpisah (REQ, FWD, RESP). Simulasikan di Verilator untuk memastikan semua paket tiba dengan 0 flit hilang dan 0 cyclic dependency.",
-          "title": "2x2 XY Mesh Router & 3-VC Isolation"
+          "instructions": "Build a 2x2 (4-node) NoC router fabric using XY routing and 3 separate Virtual Channels (REQ, FWD, RESP). Simulate in Verilator to confirm every packet arrives with 0 lost flits and 0 circular dependencies.",
+          "title": "Wire a 2x2 XY Mesh with 3 Virtual Lanes"
         },
         {
           "duration_minutes": 55,
           "id": "M07-D3",
-          "instructions": "Hubungkan MESI coherence traffic generator ke 4-node mesh fabric dan tulis wrapper formal SymbiYosys. Definisikan bounded progress assertion (`req |-> ##[1:32] resp`) lalu jalankan BMC depth 40 untuk membuktikan 0 deadlock.",
-          "title": "MESI Traffic Generator & SymbiYosys Deadlock Proof"
+          "instructions": "Hook up your MESI coherence traffic generator to the 4-node mesh fabric and write a SymbiYosys formal wrapper. Add a bounded progress assertion (`req |-> ##[1:32] resp`) and run BMC to depth 40 to prove 0 deadlocks.",
+          "title": "Connect MESI Traffic & Prove Zero Deadlock"
         },
         {
           "duration_minutes": 50,
           "id": "M07-D4",
-          "instructions": "Jalankan sweep sintesis Yosys dan OpenSTA untuk 3 kedalaman buffer FIFO (depth 2, 4, 8). Catat metrik area, Fmax, dan rata-rata latensi transaksi ke tabel perbandingan Pareto PPA.",
-          "title": "Yosys + OpenSTA Pareto PPA Sweep"
+          "instructions": "Sweep Yosys synthesis and OpenSTA timing across 3 FIFO buffer depths (depth 2, 4, and 8). Record area, Fmax, and average transaction latency in a Pareto PPA comparison table.",
+          "title": "Run Your Yosys + OpenSTA Pareto PPA Sweep"
         }
       ],
       "id": "M07",
       "is_capstone": true,
       "mastery_gates": [
         {
-          "criterion": "Simulasi 4-Node Mesh Tile Subsystem menyelesaikan minimal 10.000 transaksi koherensi acak dengan 0 data mismatch dan 0 protocol violation.",
+          "criterion": "Simulate your 4-Node Mesh Tile Subsystem across at least 10,000 random coherence transactions with 0 data mismatches and 0 protocol violations.",
           "id": "M07-G1"
         },
         {
-          "criterion": "SymbiYosys lulus pembuktian 0 deadlock dengan bounded progress assertion (`req |-> ##[1:32] resp`) pada depth >= 40 tanpa counterexample.",
+          "criterion": "Pass SymbiYosys formal verification proving 0 deadlocks via a bounded progress assertion (`req |-> ##[1:32] resp`) at depth >= 40 with 0 counterexamples.",
           "id": "M07-G2"
         },
         {
-          "criterion": "Sintesis Yosys + OpenSTA menghasilkan laporan Pareto PPA untuk minimal 3 variasi kedalaman buffer dengan 0 negative slack pada target frekuensi.",
+          "criterion": "Run Yosys + OpenSTA synthesis to produce a Pareto PPA report covering at least 3 buffer-depth configurations with 0 negative slack at your target clock frequency.",
           "id": "M07-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Jalankan Verilator, SymbiYosys, Yosys, dan OpenSTA dalam batas RAM <= 16 GB.",
-          "0 deadlock dan 0 kegagalan asersi koherensi pada SymbiYosys.",
-          "Bandingkan minimal 3 konfigurasi kedalaman buffer FIFO / jumlah VC pada laporan Pareto PPA."
+          "Run Verilator, SymbiYosys, Yosys, and OpenSTA within your <= 16 GB RAM budget.",
+          "Achieve 0 deadlocks and 0 coherence assertion failures in SymbiYosys.",
+          "Compare at least 3 FIFO buffer-depth or virtual-channel configurations in your Pareto PPA report."
         ],
-        "description": "Rancang dan verifikasi 4-Node Coherent Mesh Tile Subsystem yang menggabungkan 2x2 NoC router fabric (XY routing + 3 VC) dengan MESI coherence traffic generator. Kerjakan dalam 4 sesi @ 60 menit: integrasi fabric, bukti formal 0 deadlock, dan laporan Pareto PPA.",
+        "description": "Design and verify a 4-Node Coherent Mesh Tile Subsystem combining a 2x2 NoC router fabric (XY routing + 3 virtual channels) with a MESI coherence traffic generator. Complete across four 60-minute sessions: fabric integration, formal zero-deadlock proof, and Pareto PPA tuning.",
         "title": "4-Node Coherent Mesh Tile Subsystem & Pareto PPA Report"
       },
       "pedagogy": {
         "cognitive_load": "berat",
         "estimated_hours": 4,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dari router tunggal yang sudah teruji sebelum menghubungkan 4 node, dan gunakan bounded progress assertion di SymbiYosys agar waktu solver tetap ringan di bawah batas 16 GB RAM WSL2.",
+        "scaffolding_note": "Verify one standalone router thoroughly before wiring up all 4 nodes. Using time-bounded progress assertions in SymbiYosys keeps solver runtimes snappy within your 16 GB WSL2 RAM budget.",
         "session_minutes": 60,
         "sessions_count": 4
       },
@@ -658,35 +658,35 @@
       "resources": [
         {
           "author": "William J. Dally, Brian P. Towles",
-          "note": "Rujukan utama untuk XY dimension-order routing, virtual channel flow control, dan pencegahan deadlock pada topologi mesh.",
+          "note": "Primary reference for XY dimension-order routing, virtual-channel flow control, and stopping mesh deadlocks.",
           "title": "Principles and Practices of Interconnection Networks",
           "type": "book",
           "verified": true
         },
         {
           "author": "Vijay Nagarajan, Daniel J. Sorin, Mark D. Hill, David A. Wood",
-          "note": "Rujukan standar untuk protokol koherensi MESI, transient states, dan pemisahan kelas pesan untuk menghindari protocol deadlock.",
+          "note": "Standard reference for MESI coherence, transient states, and splitting message classes to prevent protocol deadlocks.",
           "title": "A Primer on Memory Consistency and Cache Coherence (Second Edition)",
           "type": "book",
           "verified": true
         },
         {
           "author": "YosysHQ",
-          "note": "Dokumentasi resmi konfigurasi .sby, engine smtbmc, dan mode BMC/k-induction untuk verifikasi formal RTL.",
+          "note": "Official docs for `.sby` setup, the `smtbmc` engine, and BMC/k-induction modes for formal RTL verification.",
           "title": "SymbiYosys (sby) Documentation",
           "type": "docs",
           "url": "https://symbiyosys.readthedocs.io/",
           "verified": true
         }
       ],
-      "summary": "Capstone 4-Node Coherent Mesh Tile Subsystem dengan bukti formal 0 deadlock dan laporan Pareto PPA.",
+      "summary": "Bring everything together into a 4-node coherent chip grid—proven deadlock-free in SymbiYosys and tuned with a complete Pareto PPA report.",
       "theory": {
         "core_concepts": [
-          "XY Routing & 3 Virtual Channel (REQ, FWD, RESP) memutus cyclic channel dependency dan mencegah protocol-level deadlock.",
-          "Directory-Based MESI Coherence menjaga konsistensi lintas 4 tile dengan penanganan transient states saat terjadi race condition.",
-          "Formal Liveness-to-Safety & Pareto PPA: membuktikan 0 deadlock lewat bounded progress (`req |-> ##[1:N] resp`) sebelum sweep area/timing."
+          "XY Routing + 3 Virtual Lanes (REQ, FWD, RESP): Break circular path waits and keep request, forward, and response traffic isolated so coherence protocols never jam.",
+          "Directory-Based MESI Across 4 Tiles: Keep all 4 cores synchronized even when racing requests trigger tricky transient states.",
+          "Bounded Liveness & Pareto PPA: Prove 0 deadlocks using bounded progress assertions (`req |-> ##[1:N] resp`) first, then sweep buffer sizes for area and timing."
         ],
-        "key_takeaway": "Bebas deadlock pada mesh koheren menuntut pemisahan VC per kelas pesan yang diverifikasi formal sebelum optimasi Pareto PPA."
+        "key_takeaway": "A deadlock-free coherent grid needs separate virtual lanes per message class—proven formally before you tune size, speed, and power on the Pareto curve."
       },
       "tier_id": "T3",
       "title": "Level 9A Capstone: 4-Node Coherent Mesh Tile Subsystem"

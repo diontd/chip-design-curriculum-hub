@@ -1,42 +1,42 @@
 {
   "schema_version": "1.0",
   "slug": "chip-l8b-uvm-coverage",
-  "title": "Chip Design L8B: UVM Methodology & Coverage-Driven Closure",
+  "title": "Chip Design L8B: Building UVM Test Suites & Closing Coverage",
   "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
   "learner_profile": {
     "daily_session_minutes": 60,
-    "workday_context": "2+ jam/hari intensif dipecah ke sesi fokus 60 menit pada Windows + WSL2 Ubuntu (24 GB RAM)"
+    "workday_context": "2+ focused hours a day, broken into steady 60-minute sessions on Windows with WSL2 Ubuntu (24 GB RAM)."
   },
   "mastery_spec": {
     "entry_baseline": [
-      "Lulus Level 7B: mahir layered testbench, OOP, constrained-random, dan scoreboard"
+      "You've finished Level 7B and feel comfortable building layered testbenches, object-oriented code (OOP), smart random tests (constrained-random), and automatic checkers (scoreboards)."
     ],
     "non_goals": [
-      "Custom RF dan analog transistor amplifier design",
-      "Physical design floorplanning dan CTS routing",
-      "Out-of-order superscalar execution dan cache coherence"
+      "Custom radio-frequency (RF) and analog transistor amplifier design",
+      "Physical chip layout (floorplanning) and clock-tree routing (CTS)",
+      "Out-of-order superscalar CPU execution and cache coherence"
     ],
     "real_world_constraints": [
-      "Windows 24 GB RAM menjalankan WSL2 Ubuntu (alokasi 16 GB via .wslconfig)",
-      "Toolchain open-source (pyuvm, Cocotb, Verilator, Python 3)"
+      "Windows 24 GB RAM running WSL2 Ubuntu (with 16 GB allocated via .wslconfig)",
+      "Open-source tools only (pyuvm, Cocotb, Verilator, Python 3)"
     ],
-    "target_output": "Membangun Full UVM Verification Suite (agents, TLM, virtual sequences, RAL, functional coverage closure 100%) untuk SoC DMA + Register Block."
+    "target_output": "Build a complete, industry-style verification suite using UVM (Universal Verification Methodology)—with reusable agents, transaction messaging (TLM), multi-bus scenarios (virtual sequences), register modeling (RAL), and 100% functional coverage—to test a real SoC DMA engine and its register block."
   },
   "tiers": [
     {
-      "description": "Memahami UVM phases, factory, dan config DB.",
+      "description": "Learn how UVM organizes testbench parts, runs phases in order, and swaps settings cleanly without editing core code.",
       "id": "T1",
-      "name": "UVM Architecture, Factory & Config DB",
+      "name": "UVM Foundations, Factory & Config DB",
       "order": 1
     },
     {
-      "description": "Membangun UVM Agents, TLM, Virtual Sequences, dan RAL.",
+      "description": "Build reusable bus agents, connect scoreboards with message pipes (TLM), coordinate multiple buses, and model control registers (RAL).",
       "id": "T2",
-      "name": "UVM Agents, TLM & RAL",
+      "name": "UVM Agents, Messaging (TLM) & Register Models (RAL)",
       "order": 2
     },
     {
-      "description": "Menutup functional coverage hingga Capstone UVM lengkap.",
+      "description": "Measure what your tests actually hit, plug every remaining gap to 100% coverage, and ship your full SoC DMA verification suite.",
       "id": "T3",
       "name": "Coverage Closure & Level 8B Capstone",
       "order": 3
@@ -53,51 +53,51 @@
         {
           "duration_minutes": 35,
           "id": "M01-D1",
-          "instructions": "Definisikan 1 kelas turunan `uvm_object` dan 2 kelas turunan `uvm_component` (`MyEnv`, `MyTest`) dengan relasi parent-child. Cetak topologi dengan `print_topology()` dan verifikasi hanya `uvm_component` yang muncul di pohon hierarki.",
-          "title": "Membedakan uvm_object vs uvm_component Hierarchy"
+          "instructions": "Create 1 class that inherits from `uvm_object` and 2 classes that inherit from `uvm_component` (`MyEnv`, `MyTest`) linked in a parent-child tree. Print the layout with `print_topology()` and confirm that only `uvm_component` classes appear in the tree.",
+          "title": "Sort Permanent Parts from Data (uvm_object vs. uvm_component)"
         },
         {
           "duration_minutes": 40,
           "id": "M01-D2",
-          "instructions": "Implementasikan `build_phase`, `connect_phase`, dan `report_phase` pada hierarki `MyTest -> MyEnv -> DummyDriver` dengan logging urutan eksekusi. Jalankan simulasi dan verifikasi `build_phase` berjalan top-down sedangkan `connect_phase` berjalan bottom-up.",
-          "title": "Tracing Urutan Eksekusi UVM Phases"
+          "instructions": "Add print logs inside `build_phase`, `connect_phase`, and `report_phase` across the `MyTest -> MyEnv -> DummyDriver` tree. Run the simulation and verify that `build_phase` runs top-down while `connect_phase` runs bottom-up.",
+          "title": "Watch UVM Phases Run Step by Step"
         },
         {
           "duration_minutes": 45,
           "id": "M01-D3",
-          "instructions": "Jalankan `run_phase` tanpa `raise_objection()` untuk mengamati terminasi langsung di 0 ns. Ulangi dengan `raise_objection()`, tunggu 100 ns, lalu panggil `drop_objection()` dan bandingkan kedua log.",
-          "title": "Mengontrol Durasi Simulasi dengan Objection Mechanism"
+          "instructions": "Run `run_phase` without `raise_objection()` first to see the simulation stop immediately at 0 ns. Next, add `raise_objection()`, wait 100 ns, call `drop_objection()`, and compare the two logs.",
+          "title": "Control Test Length with Objections"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulasi selesai dengan exit code 0 dan `print_topology()` menampilkan minimal 3 level hierarki `uvm_component`.",
+          "criterion": "Simulation exits with code 0 and `print_topology()` prints at least 3 levels of the `uvm_component` tree.",
           "id": "M01-G1"
         },
         {
-          "criterion": "Log eksekusi membuktikan `build_phase` berjalan top-down dan `connect_phase` berjalan bottom-up pada 100% komponen.",
+          "criterion": "Execution logs confirm that `build_phase` runs top-down and `connect_phase` runs bottom-up across 100% of components.",
           "id": "M01-G2"
         },
         {
-          "criterion": "Simulasi dengan objection aktif berjalan tepat 100 ns (10 siklus clock 10 ns) dan berhenti bersih di `report_phase`.",
+          "criterion": "Simulation with an active objection runs for exactly 100 ns (10 clock cycles of 10 ns each) and finishes cleanly in `report_phase`.",
           "id": "M01-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Sertakan minimal 1 `uvm_object` konfigurasi dan 3 `uvm_component` (Test, Env, Driver).",
-          "Gunakan `raise_objection()` dan `drop_objection()` untuk mengunci durasi simulasi."
+          "Include at least 1 configuration `uvm_object` and 3 `uvm_component` classes (Test, Env, Driver).",
+          "Use `raise_objection()` and `drop_objection()` to control the exact simulation duration."
         ],
-        "description": "Bangun kerangka UVM Testbench (`Test -> Env -> DummyDriver`) untuk blok DMA yang menerima objek konfigurasi (`uvm_object`). Eksekusi seluruh fase dasar dan tahan simulasi selama 200 ns menggunakan objection mechanism sebelum mencetak status PASS di `report_phase`.",
-        "title": "DMA Testbench Skeleton dengan UVM Phases & Objection"
+        "description": "Build a clean UVM testbench starter (`Test -> Env -> DummyDriver`) for a DMA block that accepts a settings object (`uvm_object`). Run all core phases and hold the simulation open for 200 ns using objections before printing PASS in `report_phase`.",
+        "title": "DMA Testbench Starter with Phases & Objections"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Pembelajar sudah menguasai OOP dan layered testbench di Level 7B; Drill 1 langsung memetakan kelas Python OOP ke uvm_object vs uvm_component agar transisi ke arsitektur UVM terasa konkret sebelum masuk ke phase dan objection.",
+        "scaffolding_note": "You already know Python OOP and layered testbenches from Level 7B. Drill 1 maps familiar Python classes directly to uvm_object and uvm_component so the jump to UVM feels concrete before you tackle phases and objections.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -105,7 +105,7 @@
       "resources": [
         {
           "author": "Ray Salemi / pyuvm Contributors",
-          "note": "Repositori resmi pyuvm untuk implementasi IEEE 1800.2 UVM di atas Cocotb.",
+          "note": "Official pyuvm repository implementing IEEE 1800.2 UVM on top of Cocotb.",
           "title": "pyuvm Official GitHub Repository",
           "type": "tool",
           "url": "https://github.com/pyuvm/pyuvm",
@@ -113,7 +113,7 @@
         },
         {
           "author": "pyuvm Contributors",
-          "note": "Dokumentasi API resmi untuk uvm_component, uvm_object, phases, dan objection di pyuvm.",
+          "note": "Official API docs for uvm_component, uvm_object, phases, and objections in pyuvm.",
           "title": "pyuvm Documentation (ReadTheDocs)",
           "type": "docs",
           "url": "https://pyuvm.readthedocs.io/",
@@ -121,24 +121,24 @@
         },
         {
           "author": "Universal Verification Methodology Community",
-          "note": "Contoh terstruktur modul UVM dasar, komponen, dan objection menggunakan pyuvm.",
+          "note": "Structured beginner examples showing basic UVM modules, components, and objections in pyuvm.",
           "title": "learn_uvm_pyuvm Examples",
           "type": "docs",
           "url": "https://github.com/universal-verification-methodology/learn_uvm_pyuvm",
           "verified": true
         }
       ],
-      "summary": "Hierarki `uvm_component` vs `uvm_object`, urutan UVM phases, dan kontrol durasi simulasi via objection mechanism.",
+      "summary": "Learn how UVM separates permanent testbench structure (uvm_component) from short-lived data (uvm_object), runs phases in strict order, and keeps simulation alive with objections.",
       "theory": {
         "core_concepts": [
-          "`uvm_component` bersifat statis membentuk pohon hierarki, sedangkan `uvm_object` bersifat dinamis untuk data transaksi dan konfigurasi.",
-          "UVM phases berjalan deterministik: `build_phase` top-down, `connect_phase` bottom-up, `run_phase` konkuren, dan `report_phase` di akhir.",
-          "`raise_objection()` dan `drop_objection()` mengontrol durasi `run_phase` agar simulasi tidak berhenti prematur di 0 ns."
+          "Permanent Structure vs. Moving Data: `uvm_component` forms the fixed testbench tree (like drivers and environments), while `uvm_object` holds temporary data like packets and settings.",
+          "Predictable Phase Order: UVM runs setup steps top-down (`build_phase`), wiring steps bottom-up (`connect_phase`), active simulation together (`run_phase`), and summaries at the end (`report_phase`).",
+          "Keeping Simulation Alive: Calling `raise_objection()` and `drop_objection()` inside `run_phase` tells UVM when your test is busy so it doesn't quit right at 0 ns."
         ],
-        "key_takeaway": "Pisahkan struktur statis (`uvm_component`) dari data dinamis (`uvm_object`), sinkronkan lewat phases, dan kunci durasi dengan objection."
+        "key_takeaway": "Keep your fixed structure (`uvm_component`) separate from temporary data (`uvm_object`), let phases wire everything in order, and use objections to control when your test ends."
       },
       "tier_id": "T1",
-      "title": "UVM Foundations, Phases & Objection Mechanism"
+      "title": "UVM Building Blocks, Phases & Simulation Control"
     },
     {
       "dimensions": [
@@ -150,51 +150,51 @@
         {
           "duration_minutes": 25,
           "id": "M02-D1",
-          "instructions": "Ubah instansiasi driver dan monitor di dalam agent dari constructor langsung menjadi `.create()`. Pindahkan handle BFM dan parameter `tx_count` ke `ConfigDB().set()` di `uvm_test` dan `ConfigDB().get()` di `build_phase()`, lalu verifikasi output tetap identik.",
-          "title": "Konversi .create() & ConfigDB Dasar"
+          "instructions": "Change driver and monitor creation inside your agent from direct constructors to `.create()`. Move the BFM handle and `tx_count` into `ConfigDB().set()` inside `uvm_test` and `ConfigDB().get()` inside `build_phase()`, then confirm the simulation output stays identical.",
+          "title": "Switch to .create() & Basic ConfigDB"
         },
         {
           "duration_minutes": 30,
           "id": "M02-D2",
-          "instructions": "Buat subclass `error_driver` yang menyuntikkan 1 bit error pada setiap transaksi ke-5. Uji dua skenario: `set_type_override_by_type()` (global) dan `set_inst_override_by_type()` (path spesifik), lalu verifikasi dari log bahwa hanya target yang berubah pada instance override.",
-          "title": "Type Override vs Instance Override"
+          "instructions": "Create an `error_driver` subclass that injects a 1-bit error on every 5th transaction. Test both `set_type_override_by_type()` (global) and `set_inst_override_by_type()` (one specific path), and check the log to confirm only the targeted path changes in the instance override.",
+          "title": "Global vs. Single-Instance Swaps (Overrides)"
         },
         {
           "duration_minutes": 25,
           "id": "M02-D3",
-          "instructions": "Bungkus 3 parameter (`is_active`, `tx_count`, `error_rate`) ke dalam 1 kelas `agent_cfg` turunan `uvm_object` dan suntikkan via `ConfigDB`. Sengaja salah-ketik path target sekali untuk mengamati kegagalan `get()`, lalu perbaiki hingga simulasi lolos.",
-          "title": "Config Object & Audit Path Mismatch"
+          "instructions": "Pack 3 settings (`is_active`, `tx_count`, `error_rate`) into one `agent_cfg` class (a `uvm_object` subclass) and pass it via `ConfigDB`. Intentionally mistype the target path once to see how `get()` fails, then fix the path until the run passes.",
+          "title": "Bundle Settings in a Config Object & Catch Path Typos"
         }
       ],
       "id": "M02",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Semua komponen diinstansiasi dengan `.create()` dan lolos minimal 1 type override serta 1 instance override dengan 0 error.",
+          "criterion": "All components are created with `.create()` and pass at least 1 type override and 1 instance override with 0 errors.",
           "id": "M02-G1"
         },
         {
-          "criterion": "Minimal 1 Config Object berisi >= 3 parameter berhasil disuntikkan via `ConfigDB().set()` dan dibaca di `build_phase()` tanpa fallback error.",
+          "criterion": "At least 1 Config Object holding >= 3 settings is passed via `ConfigDB().set()` and fetched in `build_phase()` with 0 fallback errors.",
           "id": "M02-G2"
         },
         {
-          "criterion": "Menjalankan `normal_test` dan `error_inj_test` pada RTL yang sama menghasilkan perilaku berbeda tanpa mengubah 1 baris pun kode env atau RTL.",
+          "criterion": "Running `normal_test` and `error_inj_test` against the same RTL produces different behavior without changing 1 line of env or RTL code.",
           "id": "M02-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Wajib menggunakan `.create()` untuk semua komponen yang dapat di-override.",
-          "Seluruh parameter konfigurasi dibungkus dalam 1 Config Object di `ConfigDB`."
+          "Create every overridable component with `.create()`.",
+          "Bundle all settings inside 1 Config Object in `ConfigDB`."
         ],
-        "description": "Ubah testbench M01 agar seluruh parameter konfigurasi dibungkus dalam 1 Config Object dan disuntikkan dari `uvm_test` via `ConfigDB`. Buat test baru yang menukar driver default dengan `error_driver` melalui Factory Override tanpa mengubah kode env atau agent.",
-        "title": "Configurable Error-Injection Testbench via Factory & ConfigDB"
+        "description": "Upgrade your M01 testbench so all settings live in one Config Object passed from `uvm_test` via `ConfigDB`. Add a second test that swaps the default driver for `error_driver` using a Factory Override without editing any env or agent code.",
+        "title": "Error-Injection Testbench via Factory & ConfigDB"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 2,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dari testbench M01 yang sudah berjalan di pyuvm + Verilator, lalu ubah satu instansiasi menjadi .create() dan satu parameter menjadi ConfigDB().set/get sebelum menulis override penuh.",
+        "scaffolding_note": "Start from your working M01 testbench in pyuvm + Verilator. Swap just one component creation to `.create()` and one setting to `ConfigDB().set()`/`get()` before building a full override test.",
         "session_minutes": 60,
         "sessions_count": 2
       },
@@ -204,7 +204,7 @@
       "resources": [
         {
           "author": "pyuvm Contributors",
-          "note": "Referensi resmi pyuvm untuk penggunaan ConfigDB(), uvm_factory(), dan .create() serta perbedaannya dengan SV-UVM.",
+          "note": "Official pyuvm reference for ConfigDB(), uvm_factory(), .create(), and how they differ from SystemVerilog UVM.",
           "title": "pyuvm Official Repository (GitHub)",
           "type": "docs",
           "url": "https://github.com/pyuvm/pyuvm",
@@ -212,7 +212,7 @@
         },
         {
           "author": "ChipVerify",
-          "note": "Panduan praktis SV-UVM untuk uvm_config_db::set/get dan pemetaan konsepnya ke commercial simulator (VCS/Xcelium).",
+          "note": "Practical SystemVerilog UVM guide to uvm_config_db::set/get and how these patterns map to commercial simulators (VCS/Xcelium).",
           "title": "UVM Configuration Database (uvm_config_db)",
           "type": "article",
           "url": "https://www.chipverify.com/uvm/uvm-config-db",
@@ -220,23 +220,23 @@
         },
         {
           "author": "Ray Salemi",
-          "note": "Buku pengantar klasik SV-UVM yang membahas pola Factory dan Configuration Database secara bertahap.",
+          "note": "Classic step-by-step introduction to SystemVerilog UVM covering the Factory pattern and Configuration Database.",
           "title": "The UVM Primer: A Step-by-Step Introduction to the Universal Verification Methodology",
           "type": "book",
           "verified": false
         }
       ],
-      "summary": "UVM Factory overrides dan `uvm_config_db` untuk menyuntikkan konfigurasi tanpa mengubah env atau RTL inti.",
+      "summary": "Use the UVM Factory to swap components at runtime and `uvm_config_db` to pass settings in—all without touching your environment or RTL code.",
       "theory": {
         "core_concepts": [
-          "Gunakan `.create()` alih-alih constructor langsung agar UVM Factory dapat menukar tipe kelas saat runtime.",
-          "`set_type_override_by_type` mengganti semua instansi secara global, sedangkan `set_inst_override_by_type` hanya mengganti path hierarki spesifik.",
-          "`ConfigDB` (`uvm_config_db`) menyuntikkan handle BFM dan Config Object dari `uvm_test` ke komponen anak tanpa hardcode path."
+          "Factory Creation: Use `.create()` instead of calling a class constructor directly so the UVM Factory can swap in a different class when a test starts.",
+          "Global vs. Targeted Swaps: `set_type_override_by_type` swaps every instance everywhere, while `set_inst_override_by_type` swaps only one specific path in your testbench tree.",
+          "Central Settings Sharing: `ConfigDB` (`uvm_config_db`) lets `uvm_test` pass bus handles (BFMs) and configuration objects down to child parts without hardcoding paths."
         ],
-        "key_takeaway": "Gunakan Factory Override untuk menukar perilaku kelas dan ConfigDB untuk menyuntikkan parameter tanpa menyentuh kode env atau RTL."
+        "key_takeaway": "Let the Factory swap testbench behavior and let ConfigDB deliver settings so your environment and RTL stay untouched."
       },
       "tier_id": "T1",
-      "title": "UVM Factory Overrides & Configuration DB"
+      "title": "Swapping Parts & Settings Safely (Factory & Config DB)"
     },
     {
       "dimensions": [
@@ -248,60 +248,60 @@
         {
           "duration_minutes": 15,
           "id": "M03-D1",
-          "instructions": "Tambahkan kerangka `uvm_agent` ke `uvm_env` M02 dan teruskan handle BFM menggunakan `uvm_config_db`. Jalankan simulasi untuk memastikan hierarki `build_phase` tercetak tanpa error.",
+          "instructions": "Add a `uvm_agent` shell inside your M02 `uvm_env` and pass the BFM handle through `uvm_config_db`. Run the simulation to confirm the `build_phase` hierarchy prints with 0 errors.",
           "spaced_review_of": [
             "M02"
           ],
-          "title": "Spaced Review: Integrasi ConfigDB & Env M02 ke Slot Agent"
+          "title": "Quick Refresh: Plug M02 Env & ConfigDB into an Agent"
         },
         {
           "duration_minutes": 40,
           "id": "M03-D2",
-          "instructions": "Buat `BusSeqItem` (alamat, data, arah) dan `BusDriver` yang memanggil `get_next_item()`, mendorong sinyal bus, lalu memanggil `item_done()`. Verifikasi dari log atau waveform bahwa 5 transaksi berurutan selesai tanpa hang.",
-          "title": "Implementasi Sequence Item & Driver Pull Handshake"
+          "instructions": "Create `BusSeqItem` (address, data, direction) and `BusDriver` that calls `get_next_item()`, drives the bus pins, and calls `item_done()`. Check your log or waveform to confirm 5 back-to-back transactions finish without hanging.",
+          "title": "Build a Sequence Item & Driver Pull Loop"
         },
         {
           "duration_minutes": 45,
           "id": "M03-D3",
-          "instructions": "Implementasikan `BusMonitor` dengan `uvm_analysis_port` untuk menyampling sinyal bus saat valid, merekonstruksi `BusSeqItem`, dan memanggil `self.ap.write(item)`. Hubungkan ke subscriber sementara dan pastikan 10 dari 10 transaksi tercatat identik.",
-          "title": "Implementasi Monitor Pasif & Analysis Port Broadcast"
+          "instructions": "Build `BusMonitor` with a `uvm_analysis_port` that samples the bus when valid is high, rebuilds `BusSeqItem`, and calls `self.ap.write(item)`. Connect a temporary listener and confirm 10 out of 10 transactions match.",
+          "title": "Build a Passive Monitor & Broadcast Port"
         },
         {
           "duration_minutes": 40,
           "id": "M03-D4",
-          "instructions": "Rakit `BusAgent` yang membaca `get_is_active()`: selalu buat monitor, buat driver/sequencer hanya saat `UVM_ACTIVE`, dan hubungkan `seq_item_port` ke `seq_item_export` di `connect_phase`. Uji mode `UVM_ACTIVE` dan `UVM_PASSIVE` via `uvm_config_db`.",
-          "title": "Perakitan UVM Agent Active/Passive & Koneksi TLM"
+          "instructions": "Assemble `BusAgent` to check `get_is_active()`: always build the monitor, build the driver and sequencer only in `UVM_ACTIVE`, and wire `seq_item_port` to `seq_item_export` in `connect_phase`. Test both `UVM_ACTIVE` and `UVM_PASSIVE` via `uvm_config_db`.",
+          "title": "Wire an Active/Passive Agent with TLM"
         }
       ],
       "id": "M03",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulasi 20 transaksi acak pada mode `UVM_ACTIVE` mencapai 100% kecocokan (20/20 transaksi) antara driver dan monitor.",
+          "criterion": "Running 20 random transactions in `UVM_ACTIVE` mode achieves 100% match (20/20 transactions) between driver and monitor.",
           "id": "M03-G1"
         },
         {
-          "criterion": "Mode `UVM_PASSIVE` via `uvm_config_db` berjalan dengan 0 error dan 0 instansiasi driver/sequencer pada log topologi.",
+          "criterion": "Switching to `UVM_PASSIVE` via `uvm_config_db` runs with 0 errors and 0 driver or sequencer instances in the topology log.",
           "id": "M03-G2"
         },
         {
-          "criterion": "Handshake `get_next_item()` dan `item_done()` selesai tanpa deadlock pada 50 siklus clock berturut-turut.",
+          "criterion": "The `get_next_item()` and `item_done()` handshake finishes cleanly with 0 deadlocks across 50 straight clock cycles.",
           "id": "M03-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Agent mendukung toggle `UVM_ACTIVE` dan `UVM_PASSIVE` tanpa mengubah kode driver atau monitor.",
-          "Semua transaksi driver harus tertangkap identik oleh monitor melalui `uvm_analysis_port`."
+          "The agent must switch between `UVM_ACTIVE` and `UVM_PASSIVE` without changing driver or monitor code.",
+          "Every driver transaction must be captured identically by the monitor via `uvm_analysis_port`."
         ],
-        "description": "Bangun UVM Agent lengkap untuk antarmuka bus `valid/ready` yang membungkus `BusSeqItem`, `BusDriver`, `uvm_sequencer`, dan `BusMonitor`. Jalankan 20 transaksi pada mode `UVM_ACTIVE` dan verifikasi mode `UVM_PASSIVE` melalui `uvm_config_db`.",
-        "title": "Bus Interface UVM Agent (Active & Passive)"
+        "description": "Build a full UVM Agent for a `valid/ready` bus interface containing `BusSeqItem`, `BusDriver`, `uvm_sequencer`, and `BusMonitor`. Run 20 transactions in `UVM_ACTIVE` mode and verify `UVM_PASSIVE` mode through `uvm_config_db`.",
+        "title": "Active & Passive UVM Agent for a Valid/Ready Bus"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dari kerangka uvm_test dan uvm_env yang sudah berjalan di M02 (worked-example scaffolding), lalu isi komponen driver, monitor, dan agent satu per satu sebelum menggabungkannya di mini-project.",
+        "scaffolding_note": "Start from your working M02 `uvm_test` and `uvm_env` skeleton as a worked example. Fill in the driver, monitor, and agent one piece at a time before combining them in the mini-project.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -311,7 +311,7 @@
       "resources": [
         {
           "author": "pyuvm Contributors",
-          "note": "Repositori resmi pyuvm beserta contoh TinyALU yang menunjukkan struktur uvm_agent, uvm_driver, uvm_monitor, dan uvm_sequencer di atas Cocotb.",
+          "note": "Official pyuvm repository including the TinyALU example showing uvm_agent, uvm_driver, uvm_monitor, and uvm_sequencer on Cocotb.",
           "title": "pyuvm Official Repository (GitHub)",
           "type": "docs",
           "url": "https://github.com/pyuvm/pyuvm",
@@ -319,7 +319,7 @@
         },
         {
           "author": "Ray Salemi & pyuvm Contributors",
-          "note": "Dokumentasi API resmi untuk kelas uvm_agent, uvm_driver, uvm_monitor, uvm_sequencer, dan mekanisme TLM/ConfigDB di pyuvm.",
+          "note": "Official API docs for uvm_agent, uvm_driver, uvm_monitor, uvm_sequencer, and TLM/ConfigDB in pyuvm.",
           "title": "pyuvm Documentation (ReadTheDocs)",
           "type": "docs",
           "url": "https://pyuvm.readthedocs.io/",
@@ -327,23 +327,23 @@
         },
         {
           "author": "Ray Salemi",
-          "note": "Referensi konseptual pemetaan UVM Agent, Driver, Monitor, dan Sequencer dari SystemVerilog UVM ke pola pyuvm.",
+          "note": "Conceptual guide for mapping Agent, Driver, Monitor, and Sequencer patterns from SystemVerilog UVM to pyuvm.",
           "title": "The UVM Primer: A Step-by-Step Introduction to the Universal Verification Methodology",
           "type": "book",
           "verified": false
         }
       ],
-      "summary": "Membangun UVM Agent lengkap (Driver, Monitor, Sequencer, Sequence Item) untuk antarmuka bus.",
+      "summary": "Build a complete, reusable UVM Agent—packing a Sequence Item, Sequencer, Driver, and Monitor—to drive and observe a bus interface.",
       "theory": {
         "core_concepts": [
-          "`uvm_agent` mode `UVM_ACTIVE` mengaktifkan driver, sequencer, dan monitor; `UVM_PASSIVE` hanya mengaktifkan monitor untuk observasi.",
-          "`uvm_driver` menarik `uvm_sequence_item` via `get_next_item()`, mendorong sinyal pin-level, lalu mengonfirmasi selesai dengan `item_done()`.",
-          "`uvm_monitor` menyampling pin secara pasif, merekonstruksi `uvm_sequence_item`, dan menyiarkannya lewat `uvm_analysis_port`."
+          "Active vs. Listen-Only Mode: In `UVM_ACTIVE` mode, an agent runs its driver, sequencer, and monitor; in `UVM_PASSIVE` mode, it runs only the monitor to watch the bus.",
+          "Driver Handshake: `uvm_driver` pulls each `uvm_sequence_item` with `get_next_item()`, wiggles the bus pins, and signals completion with `item_done()`.",
+          "Passive Bus Watching: `uvm_monitor` samples bus pins passively, rebuilds a `uvm_sequence_item`, and broadcasts it out through a `uvm_analysis_port`."
         ],
-        "key_takeaway": "Pemisahan generasi transaksi (sequencer), eksekusi pin-level (driver), dan observasi pasif (monitor) membuat `uvm_agent` modular dan reusable."
+        "key_takeaway": "Separating traffic creation (sequencer), pin driving (driver), and passive watching (monitor) makes your `uvm_agent` modular and easy to reuse."
       },
       "tier_id": "T2",
-      "title": "UVM Agents, Drivers, Monitors & Sequencers"
+      "title": "Building Reusable Bus Agents (Drivers, Monitors & Sequencers)"
     },
     {
       "dimensions": [
@@ -355,60 +355,60 @@
         {
           "duration_minutes": 15,
           "id": "M04-D1",
-          "instructions": "Verifikasi agent M03 dapat beralih antara mode `UVM_ACTIVE` dan `UVM_PASSIVE` tanpa error pada `connect_phase`. Catat port mana saja yang aktif pada masing-masing mode.",
+          "instructions": "Confirm your M03 agent switches cleanly between `UVM_ACTIVE` and `UVM_PASSIVE` with 0 errors in `connect_phase`. Note which ports stay active in each mode.",
           "spaced_review_of": [
             "M03"
           ],
-          "title": "Spaced Review: Agent Active/Passive & Connect Phase"
+          "title": "Quick Refresh: Agent Modes & Connect Phase"
         },
         {
           "duration_minutes": 40,
           "id": "M04-D2",
-          "instructions": "Tambahkan `uvm_analysis_port` pada Monitor untuk mem-broadcast transaksi dengan `self.ap.write(item)`. Hubungkan ke `uvm_tlm_analysis_fifo` di Scoreboard, jalankan 200 transaksi acak, dan pastikan jumlah item di FIFO tepat 200.",
-          "title": "Implementasi Analysis Port & TLM Analysis FIFO"
+          "instructions": "Add a `uvm_analysis_port` to your Monitor that broadcasts items with `self.ap.write(item)`. Connect it to a `uvm_tlm_analysis_fifo` in the Scoreboard, run 200 random transactions, and verify the FIFO receives all 200 items.",
+          "title": "Wire an Analysis Port to a TLM FIFO"
         },
         {
           "duration_minutes": 40,
           "id": "M04-D3",
-          "instructions": "Buat Virtual Sequence yang menjalankan 2 sub-sequence secara berurutan (konfigurasi) lalu paralel pada 2 agent berbeda. Verifikasi di log bahwa kedua sequence berjalan sesuai urutan.",
-          "title": "Koordinasi Multi-Agent dengan Virtual Sequence"
+          "instructions": "Write a Virtual Sequence that runs 2 sub-sequences—first sequentially (setup) and then in parallel—across 2 different agents. Check the logs to confirm both sequences follow the exact order.",
+          "title": "Coordinate Two Agents with a Virtual Sequence"
         },
         {
           "duration_minutes": 45,
           "id": "M04-D4",
-          "instructions": "Sisipkan 1 transaksi korup atau urutan terbalik pada salah satu stream. Jalankan `check_phase` Scoreboard dengan `try_get()` untuk mendeteksi mismatch otomatis dan melaporkan `UVM_ERROR`.",
-          "title": "Debugging Mismatch & Ordering pada TLM Scoreboard"
+          "instructions": "Inject 1 corrupted or swapped-order transaction into one data stream. Use `try_get()` inside the Scoreboard's `check_phase` to catch the mismatch automatically and flag `UVM_ERROR`.",
+          "title": "Catch Out-of-Order & Corrupted Data in the Scoreboard"
         }
       ],
       "id": "M04",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Monitor mem-broadcast 100% transaksi (0 paket hilang dari 500 transaksi acak) ke Scoreboard via `uvm_tlm_analysis_fifo`.",
+          "criterion": "The Monitor broadcasts 100% of transactions (0 dropped out of 500 random items) to the Scoreboard through `uvm_tlm_analysis_fifo`.",
           "id": "M04-G1"
         },
         {
-          "criterion": "Virtual Sequence mengoordinasikan 2 agent hingga selesai dengan 0 scoreboard mismatch dan 0 `UVM_ERROR`.",
+          "criterion": "The Virtual Sequence coordinates 2 agents from start to finish with 0 scoreboard mismatches and 0 `UVM_ERROR` messages.",
           "id": "M04-G2"
         },
         {
-          "criterion": "Simulasi multi-agent selesai dalam < 30 detik dengan penggunaan RAM di bawah 16 GB.",
+          "criterion": "The multi-agent simulation completes in < 30 seconds while keeping RAM usage under 16 GB.",
           "id": "M04-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Scoreboard dilarang mengakses sinyal internal DUT langsung; semua observasi wajib melalui `uvm_analysis_port`.",
-          "Gunakan Virtual Sequence untuk mengoordinasikan Control Agent dan Data Stream Agent."
+          "The Scoreboard must never touch internal DUT signals directly; all observations must arrive through `uvm_analysis_port`.",
+          "Use a Virtual Sequence to coordinate the Control Agent and Data Stream Agent."
         ],
-        "description": "Bangun environment multi-agent untuk subsistem DMA/Register: 1 Control Agent, 1 Data Stream Agent, 1 Scoreboard berlangganan via `uvm_tlm_analysis_fifo`, dan 1 Virtual Sequence. Jalankan skenario konfigurasi diikuti transfer data paralel.",
-        "title": "Multi-Agent TLM Scoreboard & Virtual Sequence Subsystem"
+        "description": "Build a multi-agent environment for a DMA/Register subsystem: 1 Control Agent, 1 Data Stream Agent, 1 Scoreboard subscribed via `uvm_tlm_analysis_fifo`, and 1 Virtual Sequence. Run a setup sequence followed by parallel data transfers.",
+        "title": "Multi-Agent Subsystem with TLM Scoreboard & Virtual Sequence"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dari agent tunggal yang sudah lulus di M03: tambahkan analysis_port pada monitor terlebih dahulu (worked example), baru hubungkan ke scoreboard FIFO dan virtual sequence secara bertahap.",
+        "scaffolding_note": "Start from your working M03 single agent: add an `analysis_port` to the monitor first as a worked step, then wire up the scoreboard FIFO and virtual sequence one by one.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -418,7 +418,7 @@
       "resources": [
         {
           "author": "Ray Salemi & pyuvm Contributors",
-          "note": "Referensi utama implementasi uvm_analysis_port, uvm_tlm_analysis_fifo, dan uvm_sequence berbasis async/await di Python.",
+          "note": "Main reference for async/await uvm_analysis_port, uvm_tlm_analysis_fifo, and uvm_sequence implementations in Python.",
           "title": "pyuvm Official GitHub Repository",
           "type": "tool",
           "url": "https://github.com/pyuvm/pyuvm",
@@ -426,7 +426,7 @@
         },
         {
           "author": "pyuvm Contributors",
-          "note": "Dokumentasi API resmi untuk kelas TLM 1.0 dan sequence di pyuvm.",
+          "note": "Official API documentation for TLM 1.0 classes and sequences in pyuvm.",
           "title": "pyuvm Documentation (ReadTheDocs)",
           "type": "docs",
           "url": "https://pyuvm.readthedocs.io/",
@@ -434,23 +434,23 @@
         },
         {
           "author": "Ray Salemi",
-          "note": "Buku referensi konsep dasar TLM dan arsitektur UVM yang dapat dipetakan langsung dari SV-UVM ke pyuvm.",
+          "note": "Reference book explaining TLM and UVM architecture concepts that map directly from SystemVerilog UVM to pyuvm.",
           "title": "The UVM Primer: A Step-by-Step Introduction to the Universal Verification Methodology",
           "type": "book",
           "verified": false
         }
       ],
-      "summary": "TLM Analysis Ports, Scoreboard subscription, dan Virtual Sequences untuk koordinasi multi-interface.",
+      "summary": "Connect monitors to scoreboards cleanly using message pipes (`uvm_analysis_port`) and coordinate multiple bus agents together with Virtual Sequences.",
       "theory": {
         "core_concepts": [
-          "`uvm_analysis_port` dan `uvm_tlm_analysis_fifo` menyediakan broadcast non-blocking satu-ke-banyak dari Monitor ke Scoreboard tanpa tight coupling.",
-          "Scoreboard menarik transaksi dari FIFO menggunakan `try_get()` atau `get_port` untuk membandingkan expected vs actual.",
-          "Virtual Sequence mengoordinasikan beberapa sub-sequence pada berbagai agent sequencer secara sekuensial maupun paralel."
+          "Decoupled Broadcast Pipes: `uvm_analysis_port` and `uvm_tlm_analysis_fifo` send copies of transactions from one Monitor to many subscribers without locking or tight wiring.",
+          "Automated Checking: A Scoreboard pulls observed items from its FIFO using `try_get()` or `get_port` and compares actual DUT output against expected results.",
+          "Multi-Bus Choreography: A Virtual Sequence runs sub-sequences across different agent sequencers—either one after another or at the same time."
         ],
-        "key_takeaway": "Memisahkan observasi pasif (TLM Analysis Port) dari orkestrasi lintas-antarmuka (Virtual Sequence) menjaga agent tetap modular di level SoC."
+        "key_takeaway": "Separating passive bus watching (TLM Analysis Ports) from multi-bus orchestration (Virtual Sequences) keeps every agent modular at the SoC level."
       },
       "tier_id": "T2",
-      "title": "TLM Analysis Ports & Virtual Sequences"
+      "title": "Connecting Scoreboards & Coordinating Buses (TLM & Virtual Sequences)"
     },
     {
       "dimensions": [
@@ -462,54 +462,54 @@
         {
           "duration_minutes": 15,
           "id": "M05-D1",
-          "instructions": "Jalankan testbench CSR tanpa RAL untuk 10 transaksi write/read. Verifikasi monitor mengirim item ke scoreboard melalui `uvm_analysis_port` tanpa error.",
+          "instructions": "Run your register (CSR) testbench without RAL for 10 write/read transactions. Confirm the monitor sends every item to the scoreboard via `uvm_analysis_port` with 0 errors.",
           "spaced_review_of": [
             "M03"
           ],
-          "title": "Spaced Review: Jalur TLM Bus CSR ke Scoreboard"
+          "title": "Quick Refresh: CSR Bus TLM Path to Scoreboard"
         },
         {
           "duration_minutes": 45,
           "id": "M05-D2",
-          "instructions": "Bangun model RAL untuk 4 register CSR (CTRL, STATUS, ADDR, COUNT) dengan akses RW, RO, dan W1C. Hubungkan `uvm_reg_adapter` dan `uvm_reg_predictor`, lalu uji 20 kali `write()`/`read()` frontdoor dan bandingkan `mirrored` vs `desired`.",
-          "title": "Pemodelan uvm_reg_block, Adapter, dan Predictor"
+          "instructions": "Create a RAL model for 4 CSR registers (CTRL, STATUS, ADDR, COUNT) mixing RW, RO, and W1C fields. Wire `uvm_reg_adapter` and `uvm_reg_predictor`, run 20 frontdoor writes and reads, and compare `mirrored` against `desired` values.",
+          "title": "Build a uvm_reg_block, Adapter & Predictor"
         },
         {
           "duration_minutes": 45,
           "id": "M05-D3",
-          "instructions": "Tambahkan HDL backdoor path untuk `poke()`/`peek()` langsung ke RTL, lalu jalankan `uvm_reg_hw_reset_seq` dan `uvm_reg_bit_bash_seq`. Suntikkan 1 bug register disengaja dan pastikan bit-bash test mendeteksinya.",
-          "title": "Backdoor Access & Bit-Bash Self-Test"
+          "instructions": "Map HDL backdoor paths so `poke()` and `peek()` reach the RTL directly, then run `uvm_reg_hw_reset_seq` and `uvm_reg_bit_bash_seq`. Inject 1 intentional register bug and confirm the bit-bash test catches it.",
+          "title": "Add Backdoor Access & Bit-Bash Self-Tests"
         }
       ],
       "id": "M05",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Model RAL (>= 4 CSR) berhasil di-`lock_model()` dan lulus 100% pada `uvm_reg_hw_reset_seq` serta `uvm_reg_bit_bash_seq`.",
+          "criterion": "The RAL model (>= 4 CSRs) locks cleanly via `lock_model()` and passes 100% of `uvm_reg_hw_reset_seq` and `uvm_reg_bit_bash_seq` checks.",
           "id": "M05-G1"
         },
         {
-          "criterion": "Frontdoor `write()`/`read()` sinkron dengan nilai `mirrored` pada 20 transaksi acak berturut-turut dengan 0 error scoreboard.",
+          "criterion": "Frontdoor `write()` and bus-fetch transactions stay in sync with `mirrored` values across 20 straight random writes and reads with 0 scoreboard errors.",
           "id": "M05-G2"
         },
         {
-          "criterion": "Backdoor `poke()`/`peek()` beroperasi dalam 0 siklus bus dan mendeteksi minimal 1 fault injeksi pada log.",
+          "criterion": "Backdoor `poke()` and `peek()` complete in 0 bus cycles and catch at least 1 injected fault in the simulation log.",
           "id": "M05-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Model RAL mencakup minimal 4 register CSR dengan variasi field RW, RO, dan W1C.",
-          "Sertakan tabel pemetaan singkat sintaks RAL `pyuvm` ke SV-UVM komersial."
+          "Model at least 4 CSR registers covering RW, RO, and W1C field types.",
+          "Include a short cheat-sheet table mapping `pyuvm` RAL syntax to commercial SystemVerilog UVM."
         ],
-        "description": "Integrasikan RAL penuh ke testbench blok register CSR (CTRL, STATUS, ADDR, COUNT). Test sequence harus mengonfigurasi DUT via frontdoor, memverifikasi nilai via backdoor, dan menjalankan regression self-test otomatis.",
-        "title": "RAL Verification Suite untuk Blok Register CSR"
+        "description": "Plug a full RAL model into your CSR register block testbench (CTRL, STATUS, ADDR, COUNT). Write a test sequence that sets up the DUT via frontdoor bus writes, checks values via backdoor `peek()`, and runs automated regression self-tests.",
+        "title": "RAL Verification Suite for a CSR Register Block"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 menyegarkan koneksi TLM monitor-ke-scoreboard dari M03 selama 15 menit sebelum memperkenalkan `uvm_reg_block` dan `uvm_reg_adapter` secara bertahap dengan contoh kerangka di pyuvm.",
+        "scaffolding_note": "Drill 1 gives you a quick 15-minute refresh on M03's monitor-to-scoreboard TLM path before introducing `uvm_reg_block` and `uvm_reg_adapter` step by step with pyuvm templates.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -519,7 +519,7 @@
       "resources": [
         {
           "author": "pyuvm Contributors",
-          "note": "Dokumentasi resmi kelas `uvm_reg`, `uvm_reg_block`, `uvm_reg_map`, `uvm_reg_adapter`, dan `uvm_reg_predictor` di pyuvm.",
+          "note": "Official documentation for `uvm_reg`, `uvm_reg_block`, `uvm_reg_map`, `uvm_reg_adapter`, and `uvm_reg_predictor` in pyuvm.",
           "title": "pyuvm Documentation",
           "type": "docs",
           "url": "https://pyuvm.readthedocs.io/",
@@ -527,24 +527,24 @@
         },
         {
           "author": "ChipVerify",
-          "note": "Panduan langkah demi langkah arsitektur UVM RAL, adapter, predictor, frontdoor/backdoor access, dan built-in sequences pada SV-UVM.",
+          "note": "Step-by-step guide to UVM RAL architecture, adapters, predictors, frontdoor/backdoor access, and built-in sequences in SystemVerilog UVM.",
           "title": "UVM Register Model Classes",
           "type": "article",
           "url": "https://www.chipverify.com/uvm/uvm-register-model",
           "verified": true
         }
       ],
-      "summary": "Register Abstraction Layer (RAL): pemodelan CSR, akses frontdoor/backdoor, dan bit-bash self-test.",
+      "summary": "Build a Register Abstraction Layer (RAL) to model chip control registers, run frontdoor and backdoor access, and trigger built-in self-tests.",
       "theory": {
         "core_concepts": [
-          "Hirarki RAL (`uvm_reg_field`, `uvm_reg`, `uvm_reg_block`, `uvm_reg_map`) melacak nilai `mirrored` vs `desired` setiap register.",
-          "Akses Frontdoor (`uvm_reg_adapter` + `uvm_reg_predictor`) melewati transaksi bus, sedangkan Backdoor (`peek`/`poke`) mengakses HDL path dalam 0 siklus.",
-          "Built-in self-test (`uvm_reg_hw_reset_seq`, `uvm_reg_bit_bash_seq`) memverifikasi nilai reset dan atribut akses RW/RO/W1C secara otomatis."
+          "Register Mirroring: RAL classes (`uvm_reg_field`, `uvm_reg`, `uvm_reg_block`, `uvm_reg_map`) track what a register should hold (`desired`) versus what the chip actually holds (`mirrored`).",
+          "Frontdoor vs. Backdoor Paths: Frontdoor access (`uvm_reg_adapter` + `uvm_reg_predictor`) sends real bus transactions, while Backdoor access (`peek`/`poke`) touches hardware paths in 0 bus cycles.",
+          "Built-in Self-Tests: Ready-made sequences (`uvm_reg_hw_reset_seq`, `uvm_reg_bit_bash_seq`) automatically test reset defaults and RW/RO/W1C bit behaviors."
         ],
-        "key_takeaway": "RAL memisahkan verifikasi register dari protokol bus fisik sehingga pengujian CSR dapat dilakukan secara portabel dan deterministik."
+        "key_takeaway": "RAL separates register testing from bus pin details so your register checks stay portable and predictable across projects."
       },
       "tier_id": "T2",
-      "title": "Register Abstraction Layer (RAL) Modeling"
+      "title": "Modeling Control Registers Cleanly (RAL)"
     },
     {
       "dimensions": [
@@ -556,50 +556,50 @@
         {
           "duration_minutes": 15,
           "id": "M06-D1",
-          "instructions": "Sambungkan coverage subscriber ke `uvm_analysis_port` monitor DMA M04 tanpa mengubah scoreboard. Verifikasi jumlah sampel coverage sama persis dengan jumlah transaksi di scoreboard.",
+          "instructions": "Connect a coverage subscriber to your M04 DMA monitor's `uvm_analysis_port` without altering the scoreboard. Confirm the total sampled items match the scoreboard's transaction count.",
           "spaced_review_of": [
             "M04"
           ],
-          "title": "Spaced Review: TLM Analysis Port ke Coverage Subscriber"
+          "title": "Quick Refresh: Tap the Monitor Port for Coverage"
         },
         {
           "duration_minutes": 45,
           "id": "M06-D2",
-          "instructions": "Implementasikan 3 `CoverPoint` (`burst_len`, `xfer_dir`, `addr_align`) dan 1 `CoverCross` (`burst_len` x `xfer_dir`) beserta `ignore_bins` dan `illegal_bins`. Jalankan 50 transaksi acak dan periksa laporan `coverage_db`.",
-          "title": "CoverPoint, CoverCross, & Filter Bins di cocotb-coverage"
+          "instructions": "Define 3 `CoverPoint` metrics (`burst_len`, `xfer_dir`, `addr_align`) and 1 `CoverCross` (`burst_len` x `xfer_dir`), including `ignore_bins` and `illegal_bins`. Run 50 random transactions and inspect the `coverage_db` report.",
+          "title": "Build CoverPoints, CoverCross & Bin Filters"
         },
         {
           "duration_minutes": 45,
           "id": "M06-D3",
-          "instructions": "Temukan minimal 3 bin 0% (coverage holes) dari laporan regresi 50 transaksi. Tulis directed sequence atau ubah constraint randomisasi untuk menutup lubang tersebut hingga 100% dalam <= 2 kali run regresi.",
-          "title": "Coverage-Driven Feedback Loop & Hole Closure"
+          "instructions": "Find at least 3 unhit 0% bins (coverage holes) from your 50-transaction regression report. Write a directed sequence or adjust random constraints to close every hole to 100% in <= 2 regression runs.",
+          "title": "Spot Gaps & Close Coverage Holes"
         }
       ],
       "id": "M06",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Mencapai 100% functional coverage pada seluruh `CoverPoint` dan `CoverCross` (0 unhit valid bins) dengan 0 hit pada `illegal_bins`.",
+          "criterion": "All `CoverPoint` and `CoverCross` metrics reach 100% functional coverage (0 unhit valid bins) with 0 hits in `illegal_bins`.",
           "id": "M06-G1"
         },
         {
-          "criterion": "Menutup minimal 3 coverage holes menggunakan constraint atau directed sequence dalam <= 2 iterasi regresi dengan 100% scoreboard pass rate.",
+          "criterion": "At least 3 coverage holes are closed using constraints or directed sequences in <= 2 regression runs with a 100% scoreboard pass rate.",
           "id": "M06-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Ekspor laporan akhir `coverage_db` dan petakan setiap `CoverPoint`/`CoverCross` ke sintaks `covergroup` SV-UVM.",
-          "Setiap `ignore_bins` wajib memiliki alasan spesifikasi DMA yang jelas."
+          "Export the final `coverage_db` report and map each `CoverPoint`/`CoverCross` to its SystemVerilog `covergroup` equivalent.",
+          "Document a clear DMA spec justification for every `ignore_bins` rule."
         ],
-        "description": "Bangun Coverage Collector yang terhubung ke `uvm_analysis_port` monitor untuk subsistem DMA + Register Block. Jalankan siklus regresi tertutup (analisis hole + tuning constraint) hingga mencapai 100% functional coverage.",
-        "title": "DMA + Register Block Functional Coverage Closure Suite"
+        "description": "Build a Coverage Collector wired to your monitor's `uvm_analysis_port` for the DMA and Register Block subsystem. Run a closed-loop regression—spotting holes and tuning constraints—until you hit 100% functional coverage.",
+        "title": "Functional Coverage Closure for DMA + Register Block"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
         "estimated_hours": 3,
         "new_concepts_count": 3,
-        "scaffolding_note": "Mulai dari contoh `CoverPoint` tunggal pada transaksi DMA yang sudah berjalan di M04-M05 sebelum menggabungkannya menjadi `CoverCross` dan menutup coverage holes.",
+        "scaffolding_note": "Start with a single `CoverPoint` on your working M04–M05 DMA transactions before building `CoverCross` combinations and closing remaining coverage holes.",
         "session_minutes": 60,
         "sessions_count": 3
       },
@@ -609,7 +609,7 @@
       ],
       "resources": [
         {
-          "note": "Dokumentasi resmi decorator CoverPoint, CoverCross, ignore_bins, dan coverage_db yang dipakai langsung di pyuvm/Cocotb.",
+          "note": "Official documentation for CoverPoint, CoverCross, ignore_bins, and coverage_db decorators used directly in pyuvm/Cocotb.",
           "title": "cocotb-coverage Documentation",
           "type": "docs",
           "url": "https://cocotb-coverage.readthedocs.io/en/latest/",
@@ -617,23 +617,23 @@
         },
         {
           "author": "Chris Spear & Greg Tumbush",
-          "note": "Referensi standar industri untuk sintaks covergroup, cross coverage, dan bin filtering di SystemVerilog UVM (VCS/Xcelium).",
+          "note": "Industry-standard reference for SystemVerilog UVM covergroup syntax, cross-coverage, and bin filtering (VCS/Xcelium).",
           "title": "SystemVerilog for Verification: A Guide to Learning the Testbench Language Features",
           "type": "book",
           "verified": false
         }
       ],
-      "summary": "Functional Coverage Closure: covergroups, cross-coverage, `ignore_bins`/`illegal_bins`, dan loop penutupan coverage.",
+      "summary": "Track which real chip scenarios your tests actually hit using coverpoints and cross-coverage, filter out impossible cases, and plug every gap to 100%.",
       "theory": {
         "core_concepts": [
-          "`CoverPoint` mengukur ruang skenario fungsional (nilai register, panjang burst, arah transfer) yang benar-benar dieksekusi testbench.",
-          "`CoverCross` mengukur interaksi antar-variabel sambil menyaring kombinasi tak relevan (`ignore_bins`) dan kondisi terlarang (`illegal_bins`).",
-          "Coverage closure loop membaca laporan `coverage_db`, mendiagnosis lubang coverage, lalu menyetel constraint atau directed sequence hingga 100%."
+          "Tracking Real Scenarios: `CoverPoint` measures which functional combinations—like register settings, burst lengths, and transfer directions—your testbench actually ran.",
+          "Combinations & Filters: `CoverCross` tracks pairs of variables together while filtering out irrelevant cases (`ignore_bins`) and forbidden states (`illegal_bins`).",
+          "Coverage Closure Loop: Read the `coverage_db` report, spot any 0% holes, and tune random constraints or add directed tests until you reach 100%."
         ],
-        "key_takeaway": "Menutup lubang functional coverage membutuhkan `ignore_bins` yang sesuai spesifikasi serta penyetelan constraint atau directed sequence yang terukur."
+        "key_takeaway": "Hitting 100% functional coverage takes valid `ignore_bins` backed by the spec plus smart constraint tuning or targeted sequences for tricky corners."
       },
       "tier_id": "T3",
-      "title": "Functional Coverage Closure & Cross-Coverage"
+      "title": "Measuring & Closing Functional Coverage"
     },
     {
       "dimensions": [
@@ -645,60 +645,60 @@
         {
           "duration_minutes": 15,
           "id": "M07-D1",
-          "instructions": "Jalankan ulang testbench UVM M06 dan suntikkan 1 transaksi rusak secara sengaja. Pastikan TLM scoreboard menangkap mismatch tersebut dalam < 100 siklus simulasi.",
+          "instructions": "Re-run your M06 UVM testbench and intentionally inject 1 corrupted transaction. Confirm the TLM scoreboard catches the mismatch in < 100 simulation cycles.",
           "spaced_review_of": [
             "M06"
           ],
-          "title": "Spaced Review M06: TLM Scoreboard & Agent Handshake"
+          "title": "Quick Refresh: Catch a Bad Packet in the TLM Scoreboard"
         },
         {
           "duration_minutes": 45,
           "id": "M07-D2",
-          "instructions": "Definisikan `uvm_reg_block` untuk register kontrol, status, dan alamat DMA beserta adapter dan predictor. Jalankan `hw_reset` dan `bit_bash` pada seluruh field register untuk memastikan 0 mismatch.",
-          "title": "Bangun Model RAL DMA & Jalankan Bit-Bash Test"
+          "instructions": "Define a `uvm_reg_block` for the DMA control, status, and address registers along with its adapter and predictor. Run `hw_reset` and `bit_bash` across all register fields and confirm 0 mismatches.",
+          "title": "Build the DMA RAL Model & Run Bit-Bash Self-Tests"
         },
         {
           "duration_minutes": 45,
           "id": "M07-D3",
-          "instructions": "Buat `uvm_virtual_sequencer` yang menghubungkan sequencer register bus dan data bus DMA. Tulis 1 virtual sequence untuk mengonfigurasi DMA via RAL sambil memicu transfer burst, lalu pastikan scoreboard mencatat 0 error.",
-          "title": "Orkestrasi Virtual Sequence Config + Data Transfer"
+          "instructions": "Create a `uvm_virtual_sequencer` linking the register-bus and DMA data-bus sequencers. Write 1 virtual sequence that configures the DMA through RAL while triggering burst transfers, and verify the scoreboard reports 0 errors.",
+          "title": "Coordinate Register Setup & Data Bursts"
         },
         {
           "duration_minutes": 45,
           "id": "M07-D4",
-          "instructions": "Jalankan regresi 20 seed acak, ekspor laporan functional dan code coverage, lalu identifikasi minimal 2 coverage hole. Tambahkan 1 directed sequence untuk menutup celah tersebut hingga coverage mencapai 100%.",
-          "title": "Analisis Coverage Hole & Directed Corner-Case"
+          "instructions": "Run a 20-seed random regression, export both functional and code coverage reports, and spot at least 2 coverage holes. Add 1 directed sequence to close those gaps until coverage hits 100%.",
+          "title": "Plug Coverage Holes with Directed Corner Cases"
         }
       ],
       "id": "M07",
       "is_capstone": true,
       "mastery_gates": [
         {
-          "criterion": "Built-in RAL self-test (`hw_reset` dan `bit_bash`) pada seluruh register DMA lulus dengan 0 error.",
+          "criterion": "Built-in RAL self-tests (`hw_reset` and `bit_bash`) pass with 0 errors across all DMA registers.",
           "id": "M07-G1"
         },
         {
-          "criterion": "Regresi multi-agent virtual sequences (minimal 50 transaksi acak + corner-case) selesai dengan 0 mismatch di TLM scoreboard.",
+          "criterion": "Multi-agent virtual sequence regressions (at least 50 random + corner-case transactions) finish with 0 mismatches in the TLM scoreboard.",
           "id": "M07-G2"
         },
         {
-          "criterion": "Mencapai 100% functional coverage dan 100% code coverage (line/toggle pada modul DMA & register block) di laporan coverage.",
+          "criterion": "Coverage reports confirm 100% functional coverage and 100% code coverage (line and toggle) across the DMA and register block modules.",
           "id": "M07-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Wajib mencakup RAL self-test, multi-agent virtual sequences, dan TLM scoreboard.",
-          "Sertakan catatan pemetaan komponen `pyuvm` ke SV-UVM komersial."
+          "Must include RAL self-tests, multi-agent virtual sequences, and a TLM scoreboard.",
+          "Include a short mapping note showing how each `pyuvm` component maps to commercial SystemVerilog UVM."
         ],
-        "description": "Integrasikan seluruh komponen UVM untuk memverifikasi SoC DMA dengan Register Block: RAL (adapter/predictor), multi-agent (register + data bus), virtual sequences, dan TLM scoreboard. Jalankan regresi hingga mencapai 100% functional dan code coverage closure.",
+        "description": "Integrate every UVM piece to verify an SoC DMA with its Register Block: RAL (adapter and predictor), multiple agents (register + data buses), virtual sequences, and a TLM scoreboard. Run full regressions until you hit 100% functional and code coverage.",
         "title": "Full UVM Verification Suite: SoC DMA + Register Block"
       },
       "pedagogy": {
         "cognitive_load": "berat",
         "estimated_hours": 4,
         "new_concepts_count": 3,
-        "scaffolding_note": "Pecah pengerjaan capstone menjadi 4 sesi fokus @60 menit pada WSL2 (16 GB RAM): Sesi 1 fokus pada RAL & self-test, Sesi 2 pada integrasi multi-agent & TLM scoreboard, Sesi 3 pada virtual sequences, dan Sesi 4 pada coverage closure & regresi penuh.",
+        "scaffolding_note": "Break your capstone into four focused 60-minute sessions on WSL2 (16 GB RAM): Session 1 for RAL & self-tests, Session 2 for multi-agent wiring & TLM scoreboard, Session 3 for virtual sequences, and Session 4 for coverage closure & full regression.",
         "session_minutes": 60,
         "sessions_count": 4
       },
@@ -708,7 +708,7 @@
       "resources": [
         {
           "author": "pyuvm Contributors",
-          "note": "Dokumentasi resmi pyuvm untuk membangun komponen UVM (agent, sequencer, TLM, RAL) di atas Cocotb.",
+          "note": "Official pyuvm documentation for building UVM components (agents, sequencers, TLM, RAL) on Cocotb.",
           "title": "pyuvm Official Documentation",
           "type": "docs",
           "url": "https://pyuvm.readthedocs.io/",
@@ -716,7 +716,7 @@
         },
         {
           "author": "cocotb Contributors",
-          "note": "Referensi coroutine, trigger, dan integrasi simulator Verilator pada lingkungan WSL2.",
+          "note": "Reference for coroutines, triggers, and Verilator simulator integration on WSL2.",
           "title": "cocotb Official Documentation",
           "type": "docs",
           "url": "https://docs.cocotb.org/",
@@ -724,24 +724,24 @@
         },
         {
           "author": "Siemens EDA / Verification Academy",
-          "note": "Panduan arsitektur Register Abstraction Layer (RAL), adapter, predictor, dan built-in sequences untuk pemetaan ke SV-UVM komersial.",
+          "note": "Guide to Register Abstraction Layer (RAL) architecture, adapters, predictors, and built-in sequences for mapping to commercial SystemVerilog UVM.",
           "title": "Verification Methodology Cookbooks",
           "type": "docs",
           "url": "https://verificationacademy.com/cookbook",
           "verified": true
         }
       ],
-      "summary": "Full UVM Verification Suite untuk SoC DMA + Register Block mencapai 100% functional & code coverage closure.",
+      "summary": "Combine RAL, multi-agent virtual sequences, a TLM scoreboard, and coverage closure into a complete UVM verification suite for a real SoC DMA and Register Block.",
       "theory": {
         "core_concepts": [
-          "Integrasi RAL (`uvm_reg_block`, adapter, predictor) menyinkronkan mirror value dengan transaksi bus aktual secara otomatis.",
-          "Virtual Sequencer mengorkestrasi agent register bus dan data bus DMA agar skenario concurrent berjalan deterministik.",
-          "Kombinasi constrained-random, directed corner-case, dan RAL self-test menutup lubang functional serta code coverage hingga 100%."
+          "Synced Register Modeling: Connecting RAL (`uvm_reg_block`, adapter, predictor) keeps mirrored register values automatically synced with live bus traffic.",
+          "Multi-Bus Orchestration: A Virtual Sequencer coordinates the register-bus agent and DMA data-bus agent so overlapping scenarios stay deterministic.",
+          "Complete Closure Strategy: Blending constrained-random traffic, directed corner-case tests, and RAL self-tests closes both functional and code coverage to 100%."
         ],
-        "key_takeaway": "Verifikasi SoC DMA tingkat produksi menuntut integrasi RAL tersinkronisasi, koordinasi multi-agent lewat virtual sequence, dan 100% coverage closure."
+        "key_takeaway": "Production-grade SoC DMA verification brings together a synced RAL model, multi-agent virtual sequences, and verified 100% coverage closure."
       },
       "tier_id": "T3",
-      "title": "Level 8B Capstone: Full UVM Suite for SoC DMA + RAL"
+      "title": "Level 8B Capstone: Complete UVM Suite for SoC DMA + RAL"
     }
   ]
 }
