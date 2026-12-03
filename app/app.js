@@ -4292,5 +4292,46 @@ function renderAuthBar() {
   }
 }
 
+function initWelcomeSplash() {
+  const splash = document.getElementById("welcome-splash");
+  if (!splash) return;
+  const WELCOME_KEY = "skillbyte_welcomed_v1";
+  if (sessionStorage.getItem(WELCOME_KEY) === "1") return;
+
+  splash.classList.remove("hidden");
+  const btnMusic = document.getElementById("btn-splash-enter-music");
+  const btnSilent = document.getElementById("btn-splash-enter-silent");
+
+  const dismiss = (startMusic) => {
+    sessionStorage.setItem(WELCOME_KEY, "1");
+    if (startMusic) {
+      MusicEngine.start();
+      SoundEngine.play("powerUp");
+    } else {
+      SoundEngine.play("tick");
+    }
+    splash.classList.add("is-exiting");
+    setTimeout(() => {
+      splash.classList.add("hidden");
+      splash.classList.remove("is-exiting");
+    }, 280);
+  };
+
+  if (btnMusic) {
+    btnMusic.addEventListener("click", () => dismiss(true));
+    requestAnimationFrame(() => btnMusic.focus());
+  }
+  if (btnSilent) {
+    btnSilent.addEventListener("click", () => dismiss(false));
+  }
+  document.addEventListener("keydown", function onSplashEsc(e) {
+    if (e.key === "Escape" && !splash.classList.contains("hidden")) {
+      document.removeEventListener("keydown", onSplashEsc);
+      dismiss(false);
+    }
+  });
+}
+
 GlossaryTooltip.init();
+initWelcomeSplash();
 boot();
