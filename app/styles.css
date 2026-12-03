@@ -3846,3 +3846,11 @@ summary:focus-visible,
   border-color: var(--cyan);
   color: var(--cyan);
 }
+
+.login-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}

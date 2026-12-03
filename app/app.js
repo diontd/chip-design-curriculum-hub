@@ -3665,13 +3665,14 @@ async function persistProgress() {
 function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
   if (state.auth && state.auth.auth_enabled && !state.auth.user) {
     if (anchorEl && anchorEl.type === "checkbox") anchorEl.checked = !checked;
-    showBanner("Mode Preview: silakan Login dengan Google terlebih dahulu untuk menyimpan progres.");
-    if ((state.auth.providers || []).includes("firebase-google") && window.HubFirebase) {
-      window.HubFirebase.signInGoogle().catch(() => {});
-    } else if ((state.auth.providers || []).length) {
-      window.location.href = `/auth/login?provider=${encodeURIComponent(state.auth.providers[0])}`;
-    }
     renderWorkspace();
+    const loginDialog = document.getElementById("login-prompt-dialog");
+    if (loginDialog && typeof loginDialog.showModal === "function") {
+      SoundEngine.play("modalOpen");
+      if (!loginDialog.open) loginDialog.showModal();
+    } else {
+      showBanner("Mode Preview: silakan Login dengan Google terlebih dahulu untuk menyimpan progres.");
+    }
     return;
   }
   const prevStatusMap = computeStatuses(state.curriculum, state.progress);
@@ -4112,7 +4113,7 @@ document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
   });
 });
 
-[els.specDialog, els.backupDialog, els.trophyUnlockDialog].forEach((dlg) => {
+[els.specDialog, els.backupDialog, els.trophyUnlockDialog, document.getElementById("login-prompt-dialog")].filter(Boolean).forEach((dlg) => {
   dlg.addEventListener("click", (e) => {
     const rect = dlg.getBoundingClientRect();
     const inside =
@@ -4127,6 +4128,21 @@ document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
     }
   });
 });
+
+const btnDialogGoogleSignIn = document.getElementById("btn-dialog-google-signin");
+if (btnDialogGoogleSignIn) {
+  btnDialogGoogleSignIn.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    document.getElementById("login-prompt-dialog")?.close();
+    if ((state.auth?.providers || []).includes("firebase-google") && window.HubFirebase) {
+      window.HubFirebase.signInGoogle().catch((err) => {
+        showBanner("Google Sign-In gagal: " + (err?.message || "popup diblokir"));
+      });
+    } else if ((state.auth?.providers || []).length) {
+      window.location.href = `/auth/login?provider=${encodeURIComponent(state.auth.providers[0])}`;
+    }
+  });
+}
 
 document.getElementById("btn-export-progress").addEventListener("click", () => {
   if (!state.curriculum) {

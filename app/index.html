@@ -698,6 +698,26 @@
     </div>
   </dialog>
 
+  <!-- Sign-In Prompt Modal (Preview Mode Guard) -->
+  <dialog id="login-prompt-dialog" class="hub-dialog" aria-labelledby="login-prompt-title">
+    <div class="dialog-head">
+      <h2 id="login-prompt-title">Sign In to Save Progress</h2>
+      <button type="button" class="btn-close" data-close-dialog="login-prompt-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p class="dialog-note">You're currently browsing in <strong>Preview Mode</strong>. Sign in with your Google account to check off drills, clear mastery gates, earn XP, and sync your progress across devices.</p>
+      <div class="login-prompt-actions">
+        <button id="btn-dialog-google-signin" type="button" class="btn-lime-cta">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.48-1.74 4.34-5.27 4.34-3.17 0-5.76-2.63-5.76-5.87s2.59-5.87 5.76-5.87c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 4.16 14.69 3.2 12.17 3.2 7.21 3.2 3.2 7.21 3.2 12.17s4.01 8.97 8.97 8.97c5.18 0 8.61-3.64 8.61-8.77 0-.59-.06-1.04-.14-1.27z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <button type="button" class="btn-subtle" data-close-dialog="login-prompt-dialog">Stay in Preview</button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Singleton Viewport-Clamped Technical Glossary Tooltip -->
   <div id="tech-tooltip" class="tech-tooltip" role="tooltip" aria-hidden="true">
     <div class="tech-tooltip-head">
