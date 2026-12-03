@@ -3,7 +3,6 @@
     "rules": "firestore.rules"
   },
   "hosting": {
-    "site": "skillbyte",
     "public": ".",
     "ignore": [
       "firebase.json",

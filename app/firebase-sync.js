@@ -3,12 +3,12 @@ import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signO
 import { doc, getDoc, getFirestore, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDKhxGT3MfdFbspNllXNUfxuMmLiyO7kk0",
-  authDomain: "chip-design-hub-diontd.firebaseapp.com",
-  projectId: "chip-design-hub-diontd",
-  storageBucket: "chip-design-hub-diontd.firebasestorage.app",
-  messagingSenderId: "599736962276",
-  appId: "1:599736962276:web:bd40b484b9b5120c2ab0f1",
+  apiKey: "AIzaSyBhVbv6Ykv_l96bCBZEwqGq0nUdUG5SK-4",
+  authDomain: "skillbyte-app.firebaseapp.com",
+  projectId: "skillbyte-app",
+  storageBucket: "skillbyte-app.firebasestorage.app",
+  messagingSenderId: "837685957238",
+  appId: "1:837685957238:web:5a71ca95f82fd887a20557",
 };
 
 const app = initializeApp(firebaseConfig);
