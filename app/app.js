@@ -64,6 +64,8 @@ const state = {
   mobileWorkspacePane: "roadmap",
   onboarding: { completed: false, bonusXp: 0, checkedSkills: [] },
   weeklyGoalTarget: 3,
+  justMasteredNodeId: null,
+  justUnlockedNodeIds: new Set(),
   auth: { auth_enabled: false, providers: [], user: null },
   prevMetrics: {
     heroXp: 0,
@@ -3195,8 +3197,10 @@ function renderTiersRoadmap(curriculum, statusMap) {
             state.progress?.notes?.[node.id]?.text?.trim() || state.progress?.notes?.[node.id]?.link?.trim()
           );
 
+          const isJustUnlocked = state.justUnlockedNodeIds && state.justUnlockedNodeIds.has(node.id);
+
           return `
-            <button type="button" class="node-card status-${st.status} ${selected} ${isNextTarget ? "is-next-target" : ""}" data-node-id="${escapeHtml(node.id)}">
+            <button type="button" class="node-card status-${st.status} ${selected} ${isNextTarget ? "is-next-target" : ""} ${isJustUnlocked ? "is-just-unlocked" : ""}" data-node-id="${escapeHtml(node.id)}">
               <div class="node-card-top">
                 <div class="node-card-meta-inline">
                   ${getNodeStatusIconSvg(st.status, isNextTarget)}
@@ -3367,10 +3371,11 @@ function renderDagRoadmap(curriculum, statusMap) {
       const dPath = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
       const activeEdge = matchMap.get(pid) && matchMap.get(node.id);
       const isMasteredLink = statusMap.get(pid).status === "mastered";
-      const stroke = isMasteredLink ? "#00E599" : "rgba(255,255,255,0.22)";
+      const isNewlyLit = isMasteredLink && state.justMasteredNodeId === pid;
+      const stroke = isMasteredLink ? "#34d399" : "rgba(255,255,255,0.22)";
 
       edges.push(
-        `<path class="dag-edge-base" data-from="${escapeHtml(pid)}" data-to="${escapeHtml(node.id)}" d="${dPath}" fill="none" stroke="${stroke}" stroke-width="2" opacity="${activeEdge ? 1 : 0.2}" />`
+        `<path class="dag-edge-base ${isNewlyLit ? "is-newly-lit" : ""}" pathLength="1" data-from="${escapeHtml(pid)}" data-to="${escapeHtml(node.id)}" d="${dPath}" fill="none" stroke="${stroke}" stroke-width="2" opacity="${activeEdge ? 1 : 0.2}" />`
       );
       if (isMasteredLink) {
         edges.push(
@@ -3662,24 +3667,71 @@ function renderInspector(curriculum, statusMap) {
   applyLessonStepUI();
 }
 
-function applyLessonStepUI() {
+function applyInspectorStagger() {
+  const groups = [
+    document.querySelectorAll("#ins-concepts > li"),
+    document.querySelectorAll("#ins-drills > .check-item"),
+    document.querySelectorAll("#ins-gates > .check-item"),
+    document.querySelectorAll("#ins-resources > .resource-item"),
+  ];
+  groups.forEach((nodeList) => {
+    nodeList.forEach((el, idx) => {
+      el.classList.add("stagger-item");
+      el.style.setProperty("--stagger-i", String(Math.min(idx, 6)));
+    });
+  });
+}
+
+function triggerHaptic(pattern = 8) {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch (_) {}
+}
+
+function centerActiveDagNode() {
+  if (!state.selectedNodeId || !els.dagContainer || els.dagContainer.classList.contains("hidden")) return;
+  const activeEl = els.dagContainer.querySelector(`.dag-node-rect[data-node-id="${CSS.escape(state.selectedNodeId)}"]`);
+  if (activeEl && typeof activeEl.scrollIntoView === "function") {
+    requestAnimationFrame(() => {
+      activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+  }
+}
+
+function applyLessonStepUI(direction = null) {
   const step = state.lessonStep || "understand";
   document.querySelectorAll("[data-lesson-step]").forEach((btn) => {
     const active = btn.dataset.lessonStep === step;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-selected", String(active));
   });
-  const paneUnderstand = document.getElementById("lesson-pane-understand");
-  const panePractice = document.getElementById("lesson-pane-practice");
-  const paneVerify = document.getElementById("lesson-pane-verify");
-  if (paneUnderstand) paneUnderstand.classList.toggle("hidden", step !== "understand");
-  if (panePractice) panePractice.classList.toggle("hidden", step !== "practice");
-  if (paneVerify) paneVerify.classList.toggle("hidden", step !== "verify");
+  const panes = {
+    understand: document.getElementById("lesson-pane-understand"),
+    practice: document.getElementById("lesson-pane-practice"),
+    verify: document.getElementById("lesson-pane-verify"),
+  };
+  Object.entries(panes).forEach(([key, pane]) => {
+    if (!pane) return;
+    const isCurrent = key === step;
+    pane.classList.toggle("hidden", !isCurrent);
+    pane.classList.remove("step-enter-forward", "step-enter-back");
+    if (isCurrent && direction) {
+      void pane.offsetWidth;
+      pane.classList.add(direction === "back" ? "step-enter-back" : "step-enter-forward");
+    }
+  });
+  applyInspectorStagger();
 }
 
 function setLessonStep(step) {
+  const order = { understand: 0, practice: 1, verify: 2 };
+  const prevIdx = order[state.lessonStep || "understand"] ?? 0;
+  const nextIdx = order[step] ?? 0;
+  const direction = nextIdx < prevIdx ? "back" : "forward";
   state.lessonStep = step;
-  applyLessonStepUI();
+  applyLessonStepUI(direction);
   if (window.innerWidth <= 900) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
@@ -3689,11 +3741,20 @@ function setLessonStep(step) {
 }
 
 function setMobileWorkspacePane(pane) {
+  const prevPane = state.mobileWorkspacePane;
   state.mobileWorkspacePane = pane;
   if (els.workspaceView) {
     els.workspaceView.classList.toggle("is-mobile-lesson-open", pane === "lesson");
   }
-  if (window.innerWidth <= 900) {
+  if (window.innerWidth <= 900 && prevPane !== pane) {
+    const targetEl = pane === "lesson"
+      ? document.getElementById("section-inspector")
+      : document.getElementById("section-roadmap");
+    if (targetEl) {
+      targetEl.classList.remove("mobile-pane-enter-lesson", "mobile-pane-enter-list");
+      void targetEl.offsetWidth;
+      targetEl.classList.add(pane === "lesson" ? "mobile-pane-enter-lesson" : "mobile-pane-enter-list");
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 }
@@ -3877,7 +3938,21 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
   const prevSum = state.summaries[state.curriculum.slug];
   const prevLevelEnergized = prevSum && prevSum.total_gates > 0 && prevSum.done_gates >= prevSum.total_gates;
 
+  const previewNextMap = computeStatuses(state.curriculum, state.progress);
+  const willMasterNow = !prevModuleMastered && previewNextMap.get(nodeId)?.status === "mastered";
+  state.justMasteredNodeId = willMasterNow ? nodeId : null;
+  state.justUnlockedNodeIds = new Set(
+    willMasterNow
+      ? (state.curriculum.nodes || [])
+          .filter((n) => prevStatusMap.get(n.id)?.status === "locked" && previewNextMap.get(n.id)?.status !== "locked")
+          .map((n) => n.id)
+      : []
+  );
+
   renderWorkspace();
+  state.justMasteredNodeId = null;
+  state.justUnlockedNodeIds = new Set();
+
   const nextStatusMap = computeStatuses(state.curriculum, state.progress);
   const nextModuleMastered = nextStatusMap.get(nodeId)?.status === "mastered";
   const nextSum = state.summaries[state.curriculum.slug];
@@ -3886,19 +3961,23 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
 
   if (checked) {
     if (!prevLevelEnergized && nextLevelEnergized) {
+      triggerHaptic([14, 30, 22]);
       SoundEngine.play("powerUp");
       triggerConfettiBurst();
       showXpToast("+500 XP", `${getLevelBadge(state.curriculum.slug)} Complete! Awesome work!`);
       openVictoryRecapModal(nodeId, prevStatusMap, nextStatusMap);
     } else if (!prevModuleMastered && nextModuleMastered) {
+      triggerHaptic([12, 32, 18]);
       SoundEngine.play("celebrate");
       triggerConfettiBurst();
       showXpToast("+150 XP", `Lesson ${nodeId} Complete!`);
       openVictoryRecapModal(nodeId, prevStatusMap, nextStatusMap);
     } else if (field === "completed_gates") {
+      triggerHaptic(10);
       SoundEngine.play("gate");
       showXpToast("+100 XP", `Milestone ${id} reached!`);
     } else {
+      triggerHaptic(8);
       SoundEngine.play("drill");
       showXpToast("+25 XP", "Hands-on practice done!");
     }
@@ -4286,6 +4365,7 @@ els.viewDag.addEventListener("click", () => {
   els.dagContainer.classList.remove("hidden");
   els.tiersContainer.classList.add("hidden");
   syncAllSegmentedSliders();
+  centerActiveDagNode();
 });
 
 const btnImportProgress = document.getElementById("btn-import-progress");
