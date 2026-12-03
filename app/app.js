@@ -4300,7 +4300,6 @@ function initWelcomeSplash() {
 
   splash.classList.remove("hidden");
   const btnMusic = document.getElementById("btn-splash-enter-music");
-  const btnSilent = document.getElementById("btn-splash-enter-silent");
 
   const dismiss = (startMusic) => {
     sessionStorage.setItem(WELCOME_KEY, "1");
@@ -4321,13 +4320,10 @@ function initWelcomeSplash() {
     btnMusic.addEventListener("click", () => dismiss(true));
     requestAnimationFrame(() => btnMusic.focus());
   }
-  if (btnSilent) {
-    btnSilent.addEventListener("click", () => dismiss(false));
-  }
   document.addEventListener("keydown", function onSplashEsc(e) {
     if (e.key === "Escape" && !splash.classList.contains("hidden")) {
       document.removeEventListener("keydown", onSplashEsc);
-      dismiss(false);
+      dismiss(true);
     }
   });
 }
