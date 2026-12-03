@@ -2632,10 +2632,7 @@ function updateNavIndicators() {
     btn.classList.toggle("is-active", btn.dataset.nav === state.activeView);
   });
   document.querySelectorAll("[data-island-nav]").forEach((btn) => {
-    const target = btn.dataset.islandNav;
-    const isActive =
-      target === state.activeView ||
-      (target === "overview" && state.activeView === "trophies");
+    const isActive = btn.dataset.islandNav === state.activeView;
     btn.classList.toggle("is-active", isActive);
     btn.setAttribute("aria-current", isActive ? "page" : "false");
   });
@@ -2759,8 +2756,8 @@ function renderOverview() {
     els.headerContinueLabel.textContent = hasStarted ? `Continue ${badge}` : `Start ${badge}`;
 
     const jumpHandler = () => {
-      SoundEngine.play("tick");
-      loadCurriculum(rec.slug, sum?.next_node_id || null);
+      SoundEngine.play("select");
+      loadCurriculum(rec.slug, sum?.next_node_id || null, { autoOpenDeck: true });
     };
     els.btnHeroContinue.onclick = jumpHandler;
     els.btnHeaderContinue.onclick = jumpHandler;
@@ -4080,7 +4077,7 @@ function startModuleSession(nodeId) {
   openDeck();
 }
 
-async function loadCurriculum(slug, focusNodeId = null) {
+async function loadCurriculum(slug, focusNodeId = null, options = {}) {
   hideBanner();
   els.loading.classList.remove("hidden");
   els.overviewView.classList.add("hidden");
@@ -4135,7 +4132,7 @@ async function loadCurriculum(slug, focusNodeId = null) {
     document.body.classList.add("is-in-workspace");
     els.loading.classList.add("hidden");
     els.workspaceView.classList.remove("hidden");
-    setMobileWorkspacePane("roadmap");
+    setMobileWorkspacePane(options.autoOpenDeck ? "lesson" : "roadmap");
     const activeBadge = getLevelBadge(slug);
     const activeStarted = (progress.completed_drills?.length || 0) > 0 || (progress.completed_gates?.length || 0) > 0;
     if (els.headerContinueLabel) {
@@ -4212,20 +4209,15 @@ async function boot() {
     const initialStats = computeGlobalStats();
     syncTrophyUnlocks(initialStats, false);
 
-    // Layer 2 Default Landing: Land directly on Active Level Metro Track (< 3s Time-to-Start)
-    const rec = pickRecommendedLevel();
-    if (rec) {
-      await loadCurriculum(rec.slug);
-    } else {
-      state.activeView = "overview";
-      document.body.classList.remove("is-in-workspace");
-      els.loading.classList.add("hidden");
-      els.overviewView.classList.remove("hidden");
-      updateNavIndicators();
-      renderOverview();
-      triggerViewEnterAnimation(els.overviewView);
-      syncAllSegmentedSliders();
-    }
+    // Default Landing: Home (Progress Hook + 1-Click Continue straight into Learning Deck)
+    state.activeView = "overview";
+    document.body.classList.remove("is-in-workspace");
+    els.loading.classList.add("hidden");
+    els.overviewView.classList.remove("hidden");
+    updateNavIndicators();
+    renderOverview();
+    triggerViewEnterAnimation(els.overviewView);
+    syncAllSegmentedSliders();
     if (staticMode) {
       hydrateStaticSummariesInBackground(list);
     }
@@ -4278,7 +4270,7 @@ function openBackupDialog() {
 els.brandHome.addEventListener("click", (e) => {
   e.preventDefault();
   SoundEngine.play("tick");
-  switchView("workspace");
+  switchView("overview");
 });
 
 els.navLinks.forEach((btn) => {
@@ -5182,16 +5174,17 @@ function focusActiveMetroStation() {
 }
 
 function initHybridArchitectureControls() {
-  // 1. Floating Island Navigation
+  // 1. Floating Island Navigation (3 Ultra-Clear Tabs: Home · Learn · Trophies)
   document.querySelectorAll("[data-island-nav]").forEach((btn) => {
     btn.addEventListener("click", () => {
       SoundEngine.play("tick");
-      const targetView = btn.dataset.islandNav;
-      if (targetView === "overview") {
-        setProfileTab("bento");
-      }
-      switchView(targetView);
+      switchView(btn.dataset.islandNav);
     });
+  });
+
+  document.getElementById("btn-trophies-backup")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    openBackupDialog();
   });
 
   document.getElementById("btn-island-focus")?.addEventListener("click", () => {
