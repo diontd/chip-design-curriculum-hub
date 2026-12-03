@@ -1,5 +1,12 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
 import { doc, getDoc, getFirestore, setDoc } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -30,7 +37,20 @@ window.HubFirebase = {
     listeners.add(cb);
     cb(currentUser);
   },
-  signInGoogle: () => signInWithPopup(auth, provider),
+  signInGoogle: async () => {
+    try {
+      return await signInWithPopup(auth, provider);
+    } catch (err) {
+      if (
+        err &&
+        (err.code === "auth/popup-blocked" ||
+          err.code === "auth/operation-not-supported-in-this-environment")
+      ) {
+        return signInWithRedirect(auth, provider);
+      }
+      throw err;
+    }
+  },
   signOutUser: () => signOut(auth),
   loadProgress: async (slug) => {
     if (!currentUser) return null;
@@ -39,13 +59,17 @@ window.HubFirebase = {
   },
   saveProgress: async (slug, payload) => {
     if (!currentUser) return;
-    await setDoc(doc(db, "users", currentUser.uid, "progress", slug), {
+    const docData = {
       slug,
       completed_drills: payload.completed_drills || [],
       completed_gates: payload.completed_gates || [],
       active_node_id: payload.active_node_id || null,
       updated_at: new Date().toISOString(),
-    });
+    };
+    if (payload.notes && typeof payload.notes === "object" && !Array.isArray(payload.notes)) {
+      docData.notes = payload.notes;
+    }
+    await setDoc(doc(db, "users", currentUser.uid, "progress", slug), docData);
   },
 };
 
