@@ -48,3 +48,5 @@ window.HubFirebase = {
     });
   },
 };
+
+window.dispatchEvent(new CustomEvent("hub-firebase-ready"));

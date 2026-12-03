@@ -495,7 +495,7 @@ function classifyBacktickToken(token) {
 function renderTokenHtml(displayText, cat, glossaryKey) {
   const safeText = escapeHtml(displayText);
   if (glossaryKey) {
-    return `<code class="tech-tok ${cat} has-glossary" data-glossary-key="${escapeHtml(glossaryKey)}" tabindex="0">${safeText}</code>`;
+    return `<code class="tech-tok ${cat} has-glossary" data-glossary-key="${escapeHtml(glossaryKey)}" role="button" tabindex="0">${safeText}</code>`;
   }
   return `<code class="tech-tok ${cat}">${safeText}</code>`;
 }
@@ -1232,7 +1232,7 @@ function syncSegmentedBar(bar) {
   if (btnRect.width <= 0) return;
 
   bar.classList.add("has-slider");
-  const offsetX = btnRect.left - barRect.left;
+  const offsetX = btnRect.left - barRect.left + bar.scrollLeft;
   slider.style.width = `${btnRect.width}px`;
   slider.style.transform = `translate3d(${offsetX}px, 0, 0)`;
   slider.style.opacity = "1";
@@ -2098,16 +2098,18 @@ function buildArchLevelsData() {
 }
 
 function resolveActiveFrontier(archData) {
-  const lastSlug = localStorage.getItem(LAST_SLUG_KEY);
+  const lastSlug = state.curriculum?.slug || localStorage.getItem(LAST_SLUG_KEY);
   const chargingLevels = archData.all.filter((l) => l.stateKey === "charging");
   if (chargingLevels.length > 0) {
     const recent = chargingLevels.find((l) => l.slug === lastSlug);
     return recent || chargingLevels[chargingLevels.length - 1];
   }
+  if (lastSlug) {
+    const recentVisited = archData.all.find((l) => l.slug === lastSlug);
+    if (recentVisited) return recentVisited;
+  }
   const nextCore = archData.core.find((l) => l.stateKey !== "energized");
   if (nextCore) return nextCore;
-  const recentOpen = archData.all.find((l) => l.slug === lastSlug && l.stateKey !== "energized");
-  if (recentOpen) return recentOpen;
   const nextSpec = [...archData.trackA, ...archData.trackB, ...archData.trackC].find((l) => l.stateKey !== "energized");
   return nextSpec || archData.trackB[archData.trackB.length - 1];
 }
@@ -2343,21 +2345,21 @@ function renderSiliconPyramid() {
 
   const isDimmed = (trackGroup) => focus !== "all" && focus !== trackGroup;
 
-  // Geometry coordinates for all 18 3D Silicon Wafers
+  // Geometry coordinates for all 18 3D Silicon Wafers (generous vertical pitch to prevent polygon occlusion)
   const coreGeoms = archData.core.map((lvl, idx) => ({
     lvl,
     cx: 380,
-    cy: 454 - idx * 34,
+    cy: 516 - idx * 44,
     rx: 138 - idx * 6.5,
-    ry: 41 - idx * 1.8,
-    h: 15,
+    ry: 33 - idx * 1.4,
+    h: 14,
     pinCount: 5,
   }));
 
   const spireSpecs = [
-    { list: archData.trackA, cx: 156, baseCy: 204, busClass: "bus-a", color: "#835CFF", label: "TRACK A · RTL", group: "a" },
-    { list: archData.trackB, cx: 380, baseCy: 194, busClass: "bus-b", color: "#C8FF2E", label: "TRACK B · DV", group: "b" },
-    { list: archData.trackC, cx: 604, baseCy: 204, busClass: "bus-c", color: "#FF4D6A", label: "TRACK C · PD", group: "c" },
+    { list: archData.trackA, cx: 156, baseCy: 222, busClass: "bus-a", color: "#835CFF", label: "TRACK A · RTL", group: "a" },
+    { list: archData.trackB, cx: 380, baseCy: 212, busClass: "bus-b", color: "#C8FF2E", label: "TRACK B · DV", group: "b" },
+    { list: archData.trackC, cx: 604, baseCy: 222, busClass: "bus-c", color: "#FF4D6A", label: "TRACK C · PD", group: "c" },
   ];
 
   const spireGeoms = [];
@@ -2366,10 +2368,10 @@ function renderSiliconPyramid() {
       spireGeoms.push({
         lvl,
         cx: sp.cx,
-        cy: sp.baseCy - idx * 37,
+        cy: sp.baseCy - idx * 44,
         rx: 76 - idx * 3.5,
-        ry: 24 - idx * 1,
-        h: 13,
+        ry: 20 - idx * 0.8,
+        h: 12,
         pinCount: 3,
       });
     });
@@ -2381,13 +2383,13 @@ function renderSiliconPyramid() {
   // Base PCB substrate plinth underneath L1
   const plinthSvg = `
     <g aria-hidden="true">
-      <polygon points="380,440 554,492 380,536 206,492" fill="rgba(0, 229, 153, 0.05)" stroke="rgba(0, 229, 153, 0.22)" stroke-width="1.2" />
-      <polygon points="206,492 380,536 380,546 206,502" fill="#0B0F17" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
-      <polygon points="380,536 554,492 554,502 380,546" fill="#070A10" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
-      <path d="M 164 492 L 206 492 M 554 492 L 596 492 M 266 516 L 236 528 M 494 516 L 524 528" stroke="rgba(0, 229, 153, 0.28)" stroke-width="1.4" stroke-linecap="round" />
-      <circle cx="160" cy="492" r="3" fill="#00E599" opacity="0.55" />
-      <circle cx="600" cy="492" r="3" fill="#00E599" opacity="0.55" />
-      <text x="380" y="529" text-anchor="middle" fill="#6F7D96" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" letter-spacing="1.4">SILICON SUBSTRATE · 18-LEVEL ASIC STACK</text>
+      <polygon points="380,502 554,554 380,598 206,554" fill="rgba(0, 229, 153, 0.05)" stroke="rgba(0, 229, 153, 0.22)" stroke-width="1.2" />
+      <polygon points="206,554 380,598 380,608 206,564" fill="#0B0F17" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+      <polygon points="380,598 554,554 554,564 380,608" fill="#070A10" stroke="rgba(255,255,255,0.07)" stroke-width="1" />
+      <path d="M 164 554 L 206 554 M 554 554 L 596 554 M 266 578 L 236 590 M 494 578 L 524 590" stroke="rgba(0, 229, 153, 0.28)" stroke-width="1.4" stroke-linecap="round" />
+      <circle cx="160" cy="554" r="3" fill="#00E599" opacity="0.55" />
+      <circle cx="600" cy="554" r="3" fill="#00E599" opacity="0.55" />
+      <text x="380" y="591" text-anchor="middle" fill="#8C9AB3" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" letter-spacing="1.4">SILICON SUBSTRATE · 18-LEVEL ASIC STACK</text>
     </g>`;
 
   // Interposer power/signal bus traces connecting L6 up to Track A, B, C spires
@@ -2395,21 +2397,21 @@ function renderSiliconPyramid() {
   const l6Ready = archData.core[5]?.stateKey !== "standby";
   const busPaths = [
     {
-      d: "M 326 274 C 280 250, 210 248, 156 226 L 156 96",
+      d: "M 326 286 C 280 264, 210 260, 156 240 L 156 90",
       cls: "bus-a",
       color: "#835CFF",
       lit: l6Ready || archData.trackA.some((l) => l.stateKey !== "standby"),
       dim: isDimmed("a"),
     },
     {
-      d: "M 380 264 L 380 86",
+      d: "M 380 278 L 380 80",
       cls: "bus-b",
       color: "#C8FF2E",
       lit: l6Ready || archData.trackB.some((l) => l.stateKey !== "standby"),
       dim: isDimmed("b"),
     },
     {
-      d: "M 434 274 C 480 250, 550 248, 604 226 L 604 96",
+      d: "M 434 286 C 480 264, 550 260, 604 240 L 604 90",
       cls: "bus-c",
       color: "#FF4D6A",
       lit: l6Ready || archData.trackC.some((l) => l.stateKey !== "standby"),
@@ -2420,8 +2422,8 @@ function renderSiliconPyramid() {
   const busesSvg = `
     <g aria-hidden="true">
       <!-- Core central TSV power spine -->
-      <path class="iso-bus-track" d="M 380 486 L 380 264" />
-      ${coreProgressAny ? `<path class="iso-energy-pulse bus-core is-fast" d="M 380 486 L 380 264" />` : `<path class="iso-energy-pulse bus-core" d="M 380 486 L 380 264" opacity="0.45" />`}
+      <path class="iso-bus-track" d="M 380 546 L 380 278" />
+      ${coreProgressAny ? `<path class="iso-energy-pulse bus-core is-fast" d="M 380 546 L 380 278" />` : `<path class="iso-energy-pulse bus-core" d="M 380 546 L 380 278" opacity="0.45" />`}
       ${busPaths
         .map(
           (b) => `
@@ -2434,7 +2436,7 @@ function renderSiliconPyramid() {
         .join("")}
     </g>`;
 
-  // Core side legend labels (left margin) so each foundation layer's domain is immediately scannable
+  // Core side legend labels (left margin) — also clickable hit targets so every layer is easily selectable
   const coreMarginLabelsSvg = coreGeoms
     .map((g, idx) => {
       const num = idx + 1;
@@ -2442,9 +2444,10 @@ function renderSiliconPyramid() {
       const xEnd = g.cx - g.rx - 14;
       const xText = xEnd - 8;
       return `
-        <g aria-hidden="true" opacity="${isDimmed("base") ? 0.2 : 1}">
-          <line x1="${xEnd - 2}" y1="${g.cy}" x2="${g.cx - g.rx - 4}" y2="${g.cy}" stroke="${lit ? "rgba(0,229,153,0.65)" : "rgba(255,255,255,0.14)"}" stroke-width="1" />
-          <text x="${xText}" y="${g.cy + 3.5}" text-anchor="end" fill="${lit ? "#D6FFF0" : "#7E8BA3"}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(CORE_SHORT_LABELS[num])}</text>
+        <g class="iso-margin-label" data-arch-slug="${escapeHtml(g.lvl.slug)}" tabindex="0" role="button" aria-label="Open ${escapeHtml(g.lvl.label)} ${escapeHtml(g.lvl.title)}" opacity="${isDimmed("base") ? 0.2 : 1}">
+          <rect x="${Math.max(4, xText - 140)}" y="${g.cy - 14}" width="150" height="28" fill="transparent" />
+          <line x1="${xEnd - 2}" y1="${g.cy}" x2="${g.cx - g.rx - 4}" y2="${g.cy}" stroke="${lit ? "rgba(0,229,153,0.65)" : "rgba(255,255,255,0.18)"}" stroke-width="1" />
+          <text x="${xText}" y="${g.cy + 3.5}" text-anchor="end" fill="${lit ? "#D6FFF0" : "#939DB3"}" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">${escapeHtml(CORE_SHORT_LABELS[num])}</text>
         </g>`;
     })
     .join("");
@@ -2455,11 +2458,11 @@ function renderSiliconPyramid() {
       const doneGates = sp.list.reduce((a, l) => a + l.doneGates, 0);
       const totalGates = sp.list.reduce((a, l) => a + l.totalGates, 0);
       const trackPct = totalGates ? Math.round((doneGates / totalGates) * 100) : 0;
-      const topY = sp.baseCy - 3 * 37 - 42;
+      const topY = sp.baseCy - 3 * 44 - 40;
       return `
         <g aria-hidden="true" opacity="${isDimmed(sp.group) ? 0.22 : 1}">
           <text x="${sp.cx}" y="${topY}" text-anchor="middle" fill="${sp.color}" font-size="10.5" font-weight="800" font-family="JetBrains Mono, monospace" letter-spacing="0.6">${sp.label}</text>
-          <text x="${sp.cx}" y="${topY + 13}" text-anchor="middle" fill="#8C9AB3" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${trackPct}% Track Charge</text>
+          <text x="${sp.cx}" y="${topY + 13}" text-anchor="middle" fill="#939DB3" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${trackPct}% Track Charge</text>
         </g>`;
     })
     .join("");
@@ -2513,7 +2516,7 @@ function renderSiliconPyramid() {
   }
 
   els.pyramidStage.innerHTML = `
-    <svg class="iso-tower-svg" viewBox="0 0 760 554" role="img" aria-label="Interactive 3D Isometric 18-Level Chip Design Silicon Architecture Tower">
+    <svg class="iso-tower-svg" viewBox="0 0 760 616" role="img" aria-label="Interactive 3D Isometric 18-Level Chip Design Silicon Architecture Tower">
       ${plinthSvg}
       ${busesSvg}
       ${coreMarginLabelsSvg}
@@ -2525,7 +2528,7 @@ function renderSiliconPyramid() {
 
   updateArchTelemetry(archData, frontier, selectedLvl);
 
-  els.pyramidStage.querySelectorAll(".iso-chip").forEach((chip) => {
+  els.pyramidStage.querySelectorAll(".iso-chip, .iso-margin-label").forEach((chip) => {
     const slug = chip.dataset.archSlug;
     const lvl = bySlug.get(slug);
     if (!lvl) return;
@@ -3217,14 +3220,14 @@ function computeDependencyLineage(nodes, targetId) {
 function renderDagRoadmap(curriculum, statusMap) {
   const tiers = [...(curriculum.tiers || [])].sort((a, b) => a.order - b.order);
   const nodes = curriculum.nodes || [];
-  const colWidth = 198;
+  const colWidth = 214;
   const rowHeight = 114;
   const padX = 16;
   const padY = 46;
 
   const byTier = tiers.map((t) => nodes.filter((n) => n.tier_id === t.id));
   const maxRows = Math.max(1, ...byTier.map((arr) => arr.length));
-  const width = Math.max(560, tiers.length * colWidth + padX * 2 - 24);
+  const width = Math.max(560, tiers.length * colWidth + padX * 2);
   const height = maxRows * rowHeight + padY + 18;
 
   const coords = new Map();
@@ -3233,7 +3236,7 @@ function renderDagRoadmap(curriculum, statusMap) {
       coords.set(node.id, {
         x: padX + colIdx * colWidth,
         y: padY + rowIdx * rowHeight,
-        w: 168,
+        w: 176,
         h: 88,
       });
     });
@@ -3247,10 +3250,11 @@ function renderDagRoadmap(curriculum, statusMap) {
   };
 
   const tierHeaders = tiers
-    .map(
-      (t, i) =>
-        `<text x="${padX + i * colWidth}" y="24" fill="#A9B1C2" font-size="11.5" font-weight="700">${escapeHtml(t.id + " · " + t.name)}</text>`
-    )
+    .map((t, i) => {
+      const fullLabel = `${t.id} · ${t.name}`;
+      const shortLabel = fullLabel.length > 25 ? `${fullLabel.slice(0, 24).trimEnd()}…` : fullLabel;
+      return `<text x="${padX + i * colWidth}" y="24" fill="#A9B1C2" font-size="11.5" font-weight="700"><title>${escapeHtml(fullLabel)}</title>${escapeHtml(shortLabel)}</text>`;
+    })
     .join("");
 
   const matchMap = new Map(nodes.map((n) => [n.id, matchesSearchAndFilter(n)]));
@@ -3382,8 +3386,14 @@ function renderInspector(curriculum, statusMap) {
   els.insSummary.innerHTML = formatCurriculumText(node.summary);
 
   if ((node.dimensions || []).length > 0) {
+    const dimLabels = {
+      mental_model: "Mental Model",
+      mechanics: "Mechanics",
+      judgment: "Judgment",
+    };
+    const formattedDims = node.dimensions.map((d) => dimLabels[d] || d.replace(/_/g, " "));
     els.insDims.classList.remove("hidden");
-    els.insDims.textContent = `Focus areas: ${node.dimensions.join(" · ")}`;
+    els.insDims.textContent = `Focus areas: ${formattedDims.join(" · ")}`;
   } else {
     els.insDims.classList.add("hidden");
   }
@@ -3552,6 +3562,11 @@ function renderTrophyVault() {
   els.vaultCountBig.textContent = `${stats.unlockedCount} / ${stats.trophies.length}`;
   els.ladderXpSummary.textContent = `${stats.totalXp.toLocaleString()} XP Total`;
 
+  const trophyFilterBar = document.getElementById("trophy-filter-bar");
+  if (trophyFilterBar) {
+    requestAnimationFrame(() => syncSegmentedBar(trophyFilterBar));
+  }
+
   els.rankLadderGrid.innerHTML = RANK_LADDER.map((rank, idx) => {
     const isCurrent = idx === stats.currentRankIdx;
     const isReached = idx <= stats.currentRankIdx;
@@ -3648,6 +3663,17 @@ async function persistProgress() {
 }
 
 function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
+  if (state.auth && state.auth.auth_enabled && !state.auth.user) {
+    if (anchorEl && anchorEl.type === "checkbox") anchorEl.checked = !checked;
+    showBanner("Mode Preview: silakan Login dengan Google terlebih dahulu untuk menyimpan progres.");
+    if ((state.auth.providers || []).includes("firebase-google") && window.HubFirebase) {
+      window.HubFirebase.signInGoogle().catch(() => {});
+    } else if ((state.auth.providers || []).length) {
+      window.location.href = `/auth/login?provider=${encodeURIComponent(state.auth.providers[0])}`;
+    }
+    renderWorkspace();
+    return;
+  }
   const prevStatusMap = computeStatuses(state.curriculum, state.progress);
   const prevModuleMastered = prevStatusMap.get(nodeId)?.status === "mastered";
   const prevRankName = computeGlobalStats().currentRank.name;
@@ -3703,6 +3729,13 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
     syncTrophyUnlocks(nextStats, true);
   } else {
     SoundEngine.play("uncheck");
+    if (nextStats.doneGates === 0 && nextStats.doneDrills === 0) {
+      const today = getTodayDateKey();
+      if (state.streakDays.includes(today)) {
+        state.streakDays = state.streakDays.filter((d) => d !== today);
+        saveLocalJson(STREAK_DAYS_KEY, state.streakDays);
+      }
+    }
   }
 
   persistProgress();
@@ -3777,6 +3810,17 @@ async function loadCurriculum(slug, focusNodeId = null) {
     state.activeView = "workspace";
     els.loading.classList.add("hidden");
     els.workspaceView.classList.remove("hidden");
+    const activeBadge = getLevelBadge(slug);
+    const activeStarted = (progress.completed_drills?.length || 0) > 0 || (progress.completed_gates?.length || 0) > 0;
+    if (els.headerContinueLabel) {
+      els.headerContinueLabel.textContent = activeStarted ? `Resume ${activeBadge}` : `Start ${activeBadge}`;
+    }
+    if (els.btnHeaderContinue) {
+      els.btnHeaderContinue.onclick = () => {
+        SoundEngine.play("tick");
+        switchView("workspace");
+      };
+    }
     updateNavIndicators();
     renderWorkspace();
     triggerViewEnterAnimation(els.workspaceView);
@@ -3810,17 +3854,22 @@ async function boot() {
         ]);
 
     state.auth = authData;
-    if (staticMode && window.HubFirebase) {
+    const bindFirebaseAuth = () => {
+      if (!staticMode || !window.HubFirebase) return;
       window.HubFirebase.onAuthChange((fbUser) => {
         state.auth = {
           auth_enabled: true,
           providers: ["firebase-google"],
           user: fbUser ? { username: fbUser.displayName || fbUser.email || "User" } : null,
         };
+        if (fbUser) hideBanner();
         renderAuthBar();
       });
-    } else {
-      renderAuthBar();
+    };
+    renderAuthBar();
+    if (staticMode) {
+      if (window.HubFirebase) bindFirebaseAuth();
+      else window.addEventListener("hub-firebase-ready", bindFirebaseAuth, { once: true });
     }
 
     const list = manifestData.curricula || [];
@@ -3866,6 +3915,19 @@ function disarmResetButton() {
 }
 
 function openBackupDialog() {
+  const backupNote = document.getElementById("backup-dialog-note");
+  if (backupNote) {
+    if (state.serverOnline && window.HubFirebase && window.HubFirebase.getUser()) {
+      backupNote.innerHTML =
+        "Your progress syncs to your signed-in cloud account and mirrors locally in your browser. Export anytime for portable JSON backup.";
+    } else if (state.serverOnline) {
+      backupNote.innerHTML =
+        "Your progress automatically saves to the local hub server (<code>curricula/&lt;slug&gt;/progress.json</code>) and mirrors in your browser. Export anytime for portable backup.";
+    } else {
+      backupNote.innerHTML =
+        "Your progress is saved locally in this browser (static/offline mode). Sign in with Google for cloud sync or export anytime for portable JSON backup.";
+    }
+  }
   els.backupFeedback.textContent = state.curriculum
     ? `Active level: ${getLevelBadge(state.curriculum.slug)} (${state.curriculum.slug})`
     : "Open any level to export, import, or reset its progress.";
@@ -3967,9 +4029,13 @@ els.trackFilterBar.querySelectorAll("[data-hub-filter]").forEach((btn) => {
 document.querySelectorAll("[data-trophy-filter]").forEach((btn) => {
   btn.addEventListener("click", () => {
     SoundEngine.play("tick");
-    document.querySelectorAll("[data-trophy-filter]").forEach((b) => b.classList.remove("is-active"));
-    btn.classList.add("is-active");
+    document.querySelectorAll("[data-trophy-filter]").forEach((b) => {
+      const isCurrent = b === btn;
+      b.classList.toggle("is-active", isCurrent);
+      b.setAttribute("aria-pressed", String(isCurrent));
+    });
     state.trophyFilter = btn.dataset.trophyFilter || "all";
+    syncSegmentedBar(document.getElementById("trophy-filter-bar"));
     renderTrophyVault();
   });
 });
@@ -3990,9 +4056,13 @@ els.chkOverrideLock.addEventListener("change", () => {
 document.querySelectorAll(".filter-pill").forEach((btn) => {
   btn.addEventListener("click", () => {
     SoundEngine.play("tick");
-    document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("is-active"));
-    btn.classList.add("is-active");
+    document.querySelectorAll(".filter-pill").forEach((b) => {
+      const isCurrent = b === btn;
+      b.classList.toggle("is-active", isCurrent);
+      b.setAttribute("aria-pressed", String(isCurrent));
+    });
     state.energyFilter = btn.dataset.load || "all";
+    syncSegmentedBar(document.getElementById("energy-filter-bar"));
     renderWorkspace();
   });
 });
@@ -4001,7 +4071,9 @@ els.viewTiers.addEventListener("click", () => {
   SoundEngine.play("tick");
   state.viewMode = "tiers";
   els.viewTiers.classList.add("is-active");
+  els.viewTiers.setAttribute("aria-pressed", "true");
   els.viewDag.classList.remove("is-active");
+  els.viewDag.setAttribute("aria-pressed", "false");
   els.tiersContainer.classList.remove("hidden");
   els.dagContainer.classList.add("hidden");
   syncAllSegmentedSliders();
@@ -4011,11 +4083,21 @@ els.viewDag.addEventListener("click", () => {
   SoundEngine.play("tick");
   state.viewMode = "dag";
   els.viewDag.classList.add("is-active");
+  els.viewDag.setAttribute("aria-pressed", "true");
   els.viewTiers.classList.remove("is-active");
+  els.viewTiers.setAttribute("aria-pressed", "false");
   els.dagContainer.classList.remove("hidden");
   els.tiersContainer.classList.add("hidden");
   syncAllSegmentedSliders();
 });
+
+const btnImportProgress = document.getElementById("btn-import-progress");
+if (btnImportProgress) {
+  btnImportProgress.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    document.getElementById("import-progress-input")?.click();
+  });
+}
 
 els.btnOpenSpec.addEventListener("click", () => {
   SoundEngine.play("modalOpen");
@@ -4173,12 +4255,16 @@ function renderAuthBar() {
     }
   } else {
     const isFb = (state.auth.providers || []).includes("firebase-google");
-    if (isFb && window.HubFirebase) {
+    if (isFb) {
       bar.innerHTML = `<button type="button" id="btn-fb-signin" class="auth-action-btn">Sign in with Google</button>`;
       const btn = document.getElementById("btn-fb-signin");
       if (btn) {
         btn.addEventListener("click", () => {
-          window.HubFirebase.signInGoogle().catch(() => {});
+          if (window.HubFirebase) {
+            window.HubFirebase.signInGoogle().catch((err) => {
+              showBanner(`Login Google gagal: ${err?.message || "Pastikan Google Sign-In sudah aktif di Firebase Console."}`);
+            });
+          }
         });
       }
       return;
