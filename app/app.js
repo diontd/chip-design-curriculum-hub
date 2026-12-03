@@ -58,6 +58,8 @@ const state = {
   musicVolume: 0.4,
   archTrackFocus: "all",
   archSelectedSlug: null,
+  lessonStep: "understand",
+  mobileWorkspacePane: "roadmap",
   auth: { auth_enabled: false, providers: [], user: null },
   prevMetrics: {
     heroXp: 0,
@@ -1149,6 +1151,10 @@ function syncAudioStudioUI() {
   els.musicVolumeSliders.forEach((slider) => {
     if (slider.value !== volPct) slider.value = volPct;
   });
+  const triggerBtn = document.getElementById("btn-audio-popover");
+  const triggerLabel = document.getElementById("audio-trigger-label");
+  if (triggerBtn) triggerBtn.classList.toggle("is-playing", state.musicPlaying);
+  if (triggerLabel) triggerLabel.textContent = state.musicPlaying ? `${moodShort} On` : "Audio";
 }
 
 // Global delegated click SFX: ensures every button, tab, accordion, card & control gives tactile feedback
@@ -2606,6 +2612,7 @@ function switchView(viewName) {
     }
   }
   state.activeView = viewName;
+  document.body.classList.toggle("is-in-workspace", viewName === "workspace");
   els.loading.classList.add("hidden");
   els.empty.classList.add("hidden");
   els.overviewView.classList.toggle("hidden", viewName !== "overview");
@@ -2820,14 +2827,22 @@ function renderOverviewLevels() {
         })
         .join("");
 
+      const isGroupOpen =
+        state.hubFilter !== "all" ||
+        group.key === "base" ||
+        group.items.some((i) => i.slug === activeSlug);
+
       return `
-        <div class="track-group">
-          <div class="track-section-head">
+        <details class="track-group track-accordion" ${isGroupOpen ? "open" : ""}>
+          <summary class="track-section-head">
             <span class="track-section-title">${escapeHtml(group.title)}</span>
             <span class="track-section-meta">${groupGatesDone}/${groupGatesTotal} milestones · ~${groupHours}h</span>
-          </div>
+            <svg class="track-accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
           <div class="level-cards-grid">${cardsHtml}</div>
-        </div>`;
+        </details>`;
     })
     .join("");
 
@@ -3517,6 +3532,74 @@ function renderInspector(curriculum, statusMap) {
         </div>`;
     })
     .join("");
+
+  // Sync 3-Step Guided Stepper & Mobile Sticky Bar
+  const contextDetails = document.getElementById("ins-context-details");
+  if (contextDetails) {
+    const hasContext = Boolean(node.pedagogy.concept_bridge || node.pedagogy.scaffolding_note);
+    contextDetails.classList.toggle("hidden", !hasContext);
+  }
+  const stepDrillBadge = document.getElementById("step-drill-badge");
+  const stepGateBadge = document.getElementById("step-gate-badge");
+  if (stepDrillBadge) stepDrillBadge.textContent = `${st.doneDrills}/${st.totalDrills}`;
+  if (stepGateBadge) stepGateBadge.textContent = `${st.doneGates}/${st.totalGates}`;
+
+  const allNodes = curriculum.nodes || [];
+  const curIdx = allNodes.findIndex((n) => n.id === node.id);
+  const nextMod = curIdx >= 0 && curIdx + 1 < allNodes.length ? allNodes[curIdx + 1] : null;
+  const mobileCounter = document.getElementById("mobile-lesson-counter");
+  const btnNextTop = document.getElementById("btn-next-lesson-top");
+  const btnStepNext = document.getElementById("btn-step-next-lesson");
+  const btnStepNextLabel = document.getElementById("btn-step-next-lesson-label");
+
+  if (mobileCounter) {
+    mobileCounter.textContent = `${node.id} · ${curIdx + 1}/${allNodes.length}`;
+  }
+  if (btnNextTop) {
+    btnNextTop.disabled = !nextMod;
+    btnNextTop.textContent = nextMod ? `${nextMod.id} →` : "Done";
+  }
+  if (btnStepNext && btnStepNextLabel) {
+    btnStepNextLabel.textContent = nextMod ? `Next Lesson (${nextMod.id})` : "Back to All Lessons";
+  }
+
+  applyLessonStepUI();
+}
+
+function applyLessonStepUI() {
+  const step = state.lessonStep || "understand";
+  document.querySelectorAll("[data-lesson-step]").forEach((btn) => {
+    const active = btn.dataset.lessonStep === step;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  const paneUnderstand = document.getElementById("lesson-pane-understand");
+  const panePractice = document.getElementById("lesson-pane-practice");
+  const paneVerify = document.getElementById("lesson-pane-verify");
+  if (paneUnderstand) paneUnderstand.classList.toggle("hidden", step !== "understand");
+  if (panePractice) panePractice.classList.toggle("hidden", step !== "practice");
+  if (paneVerify) paneVerify.classList.toggle("hidden", step !== "verify");
+}
+
+function setLessonStep(step) {
+  state.lessonStep = step;
+  applyLessonStepUI();
+  if (window.innerWidth <= 900) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    const insPanel = document.getElementById("section-inspector");
+    if (insPanel) insPanel.scrollTop = 0;
+  }
+}
+
+function setMobileWorkspacePane(pane) {
+  state.mobileWorkspacePane = pane;
+  if (els.workspaceView) {
+    els.workspaceView.classList.toggle("is-mobile-lesson-open", pane === "lesson");
+  }
+  if (window.innerWidth <= 900) {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 }
 
 function renderSpecModal(curriculum) {
@@ -3743,19 +3826,27 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
 }
 
 function selectNode(nodeId) {
+  const isNewNode = state.selectedNodeId !== nodeId;
   state.selectedNodeId = nodeId;
+  if (isNewNode) state.lessonStep = "understand";
   renderWorkspace();
   if (window.innerWidth <= 900) {
-    document.getElementById("section-inspector").scrollIntoView({ behavior: "smooth", block: "start" });
+    setMobileWorkspacePane("lesson");
   }
 }
 
 function startModuleSession(nodeId) {
+  const isNewNode = state.selectedNodeId !== nodeId;
   state.selectedNodeId = nodeId;
+  if (isNewNode) state.lessonStep = "understand";
   state.progress.active_node_id = nodeId;
   renderWorkspace();
   persistProgress();
-  document.getElementById("section-inspector").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (window.innerWidth <= 900) {
+    setMobileWorkspacePane("lesson");
+  } else {
+    document.getElementById("section-inspector").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 async function loadCurriculum(slug, focusNodeId = null) {
@@ -3807,10 +3898,13 @@ async function loadCurriculum(slug, focusNodeId = null) {
       (chooseSpotlightNode(curriculum, statusMap) || curriculum.nodes[0] || {}).id ||
       null;
     state.selectedNodeId = defaultNode;
+    state.lessonStep = "understand";
 
     state.activeView = "workspace";
+    document.body.classList.add("is-in-workspace");
     els.loading.classList.add("hidden");
     els.workspaceView.classList.remove("hidden");
+    setMobileWorkspacePane("roadmap");
     const activeBadge = getLevelBadge(slug);
     const activeStarted = (progress.completed_drills?.length || 0) > 0 || (progress.completed_gates?.length || 0) > 0;
     if (els.headerContinueLabel) {
@@ -3888,12 +3982,16 @@ async function boot() {
     syncTrophyUnlocks(initialStats, false);
 
     state.activeView = "overview";
+    document.body.classList.remove("is-in-workspace");
     els.loading.classList.add("hidden");
     els.overviewView.classList.remove("hidden");
     updateNavIndicators();
     renderOverview();
     triggerViewEnterAnimation(els.overviewView);
     syncAllSegmentedSliders();
+    if (staticMode) {
+      hydrateStaticSummariesInBackground(list);
+    }
   } catch (err) {
     els.loading.classList.add("hidden");
     els.empty.classList.remove("hidden");
@@ -4328,6 +4426,149 @@ function initWelcomeSplash() {
   });
 }
 
+async function hydrateStaticSummariesInBackground(list) {
+  if (!Array.isArray(list) || list.length === 0) return;
+  const results = await Promise.allSettled(
+    list.map(async (item) => {
+      const cur = await fetchJson(`/curricula/${encodeURIComponent(item.slug)}/curriculum.json`);
+      const prog = loadLocalProgress(item.slug);
+      const statusMap = computeStatuses(cur, prog);
+      const nodes = cur.nodes || [];
+      let totalGates = 0;
+      let doneGates = 0;
+      let totalDrills = 0;
+      let doneDrills = 0;
+      let masteredModules = 0;
+      let capstoneMastered = false;
+      for (const n of nodes) {
+        const st = statusMap.get(n.id);
+        totalGates += st.totalGates;
+        doneGates += st.doneGates;
+        totalDrills += st.totalDrills;
+        doneDrills += st.doneDrills;
+        if (st.status === "mastered") {
+          masteredModules += 1;
+          if (n.is_capstone) capstoneMastered = true;
+        }
+      }
+      const nextNode = chooseSpotlightNode(cur, statusMap);
+      return {
+        slug: item.slug,
+        summary: {
+          total_modules: nodes.length,
+          mastered_modules: masteredModules,
+          total_gates: totalGates,
+          done_gates: doneGates,
+          total_drills: totalDrills,
+          done_drills: doneDrills,
+          capstone_mastered: capstoneMastered,
+          next_node_id: nextNode?.id || "M01",
+          next_node_title: nextNode?.title || "",
+          level_overview: cur.mastery_spec?.target_mastery_output || "",
+        },
+      };
+    })
+  );
+  let updated = false;
+  for (const r of results) {
+    if (r.status === "fulfilled" && r.value && !state.summaries[r.value.slug]) {
+      state.summaries[r.value.slug] = r.value.summary;
+      updated = true;
+    }
+  }
+  if (updated && state.activeView === "overview") {
+    renderOverview();
+  }
+}
+
+function initUxOverhaulControls() {
+  // 1. Unified Compact Audio Popover
+  const audioTrigger = document.getElementById("btn-audio-popover");
+  const audioPopover = document.getElementById("audio-studio-popover");
+  if (audioTrigger && audioPopover) {
+    const closeAudioPopover = () => {
+      audioPopover.classList.add("hidden");
+      audioTrigger.setAttribute("aria-expanded", "false");
+    };
+    audioTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = audioPopover.classList.contains("hidden");
+      audioPopover.classList.toggle("hidden", !willOpen);
+      audioTrigger.setAttribute("aria-expanded", String(willOpen));
+    });
+    audioPopover.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", () => {
+      if (!audioPopover.classList.contains("hidden")) closeAudioPopover();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !audioPopover.classList.contains("hidden")) closeAudioPopover();
+    });
+  }
+
+  // 2. Mobile Workspace Progress & Filter Deck Toggle
+  const btnToggleFilters = document.getElementById("btn-toggle-ws-filters");
+  const wsDeck = document.getElementById("ws-progress-deck");
+  if (btnToggleFilters && wsDeck) {
+    btnToggleFilters.addEventListener("click", () => {
+      const expanded = wsDeck.classList.toggle("is-expanded");
+      btnToggleFilters.setAttribute("aria-expanded", String(expanded));
+      if (expanded) syncAllSegmentedSliders();
+    });
+  }
+
+  // 3. Mobile 2-Pane Navigation (Back to All Lessons / Next Lesson)
+  const btnBackRoadmap = document.getElementById("btn-back-to-roadmap");
+  if (btnBackRoadmap) {
+    btnBackRoadmap.addEventListener("click", () => {
+      SoundEngine.play("tick");
+      setMobileWorkspacePane("roadmap");
+    });
+  }
+
+  const goToNextLesson = () => {
+    if (!state.curriculum) return;
+    const nodes = state.curriculum.nodes || [];
+    const curIdx = nodes.findIndex((n) => n.id === state.selectedNodeId);
+    if (curIdx >= 0 && curIdx + 1 < nodes.length) {
+      SoundEngine.play("select");
+      selectNode(nodes[curIdx + 1].id);
+    } else if (window.innerWidth <= 900) {
+      SoundEngine.play("tick");
+      setMobileWorkspacePane("roadmap");
+    }
+  };
+
+  const btnNextTop = document.getElementById("btn-next-lesson-top");
+  if (btnNextTop) btnNextTop.addEventListener("click", goToNextLesson);
+
+  // 4. 3-Step Guided Lesson Stepper
+  document.querySelectorAll("[data-lesson-step]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SoundEngine.play("tick");
+      setLessonStep(btn.dataset.lessonStep || "understand");
+    });
+  });
+
+  document.getElementById("btn-step-to-practice")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    setLessonStep("practice");
+  });
+  document.getElementById("btn-step-back-understand")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    setLessonStep("understand");
+  });
+  document.getElementById("btn-step-to-verify")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    setLessonStep("verify");
+  });
+  document.getElementById("btn-step-back-practice")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    setLessonStep("practice");
+  });
+  document.getElementById("btn-step-next-lesson")?.addEventListener("click", goToNextLesson);
+}
+
 GlossaryTooltip.init();
+initUxOverhaulControls();
 initWelcomeSplash();
 boot();

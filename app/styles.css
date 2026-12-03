@@ -3626,90 +3626,80 @@ summary:focus-visible,
   font-weight: 500;
 }
 
-/* Inline 6-Category Semantic Technical Tokens */
+/* Inline Semantic Technical Terms (Clean Editorial Style — Zero Pill Clutter) */
 .tech-tok {
   display: inline;
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.9em;
   font-weight: 600;
   letter-spacing: -0.01em;
-  padding: 0.1em 0.38em;
-  border-radius: 5px;
-  border: 1px solid transparent;
+  padding: 0 0.08em;
+  border-radius: 3px;
+  border: 0;
+  background: transparent;
   vertical-align: baseline;
   white-space: break-spaces;
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 
-/* 1. Logic & Boolean (Mint Emerald) */
+/* 1. Logic & Boolean */
 .tech-tok.tok-logic {
-  color: #4fffb8;
-  background: rgba(0, 229, 153, 0.1);
-  border-color: rgba(0, 229, 153, 0.24);
+  color: #79f7c4;
 }
 
-/* 2. HDL / RTL Syntax (Acid Lime) */
+/* 2. HDL / RTL Syntax */
 .tech-tok.tok-hdl {
-  color: #d9ff66;
-  background: rgba(200, 255, 46, 0.1);
-  border-color: rgba(200, 255, 46, 0.24);
+  color: #dcff7a;
 }
 
-/* 3. Signals, Bus & Architecture (Soft Violet) */
+/* 3. Signals, Bus & Architecture */
 .tech-tok.tok-arch {
-  color: #c8b6ff;
-  background: rgba(131, 92, 255, 0.14);
-  border-color: rgba(131, 92, 255, 0.28);
+  color: #d2c4ff;
 }
 
-/* 4. Timing, Metrics & Operators (Warm Amber) */
+/* 4. Timing, Metrics & Operators */
 .tech-tok.tok-metric {
-  color: #ffc66b;
-  background: rgba(255, 184, 77, 0.11);
-  border-color: rgba(255, 184, 77, 0.26);
+  color: #ffd089;
 }
 
-/* 5. EDA Tools & CLI (Ice Cyan) */
+/* 5. EDA Tools & CLI */
 .tech-tok.tok-tool {
-  color: #7ee5ff;
-  background: rgba(56, 189, 248, 0.11);
-  border-color: rgba(56, 189, 248, 0.26);
+  color: #96e9ff;
 }
 
-/* 6. Files & Identifiers (Crisp Silver) */
+/* 6. Files & Identifiers */
 .tech-tok.tok-file {
   color: #e8eef7;
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
 }
 
 /* Glossary Affordance */
 .tech-tok.has-glossary {
-  cursor: help;
+  cursor: pointer;
   text-decoration-line: underline;
   text-decoration-style: dotted;
   text-underline-offset: 3px;
-  text-decoration-thickness: 1.2px;
+  text-decoration-thickness: 1.3px;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
 }
 
 .tech-tok.has-glossary:hover,
 .tech-tok.has-glossary:focus-visible {
   outline: none;
-  filter: brightness(1.14);
-  border-color: currentColor;
+  background: rgba(200, 255, 46, 0.14);
+  text-decoration-color: var(--lime);
 }
 
 /* High-Contrast Token Adaptation Inside Light/Vibrant Color-Blocked Mission Cards */
 .mission-block-card .tech-tok {
   color: #07080a;
-  background: rgba(7, 8, 10, 0.12);
-  border-color: rgba(7, 8, 10, 0.22);
+  background: transparent;
+  text-decoration-color: rgba(7, 8, 10, 0.45);
 }
 
 .mission-block-card.track-a .tech-tok {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: transparent;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
 }
 
 /* Inline Clickable Prerequisite Module Jump Chip inside Bridge/Scaffold */
@@ -4075,5 +4065,432 @@ summary:focus-visible,
   .welcome-splash-card,
   .splash-eq i {
     animation: none !important;
+  }
+}
+
+/* ============================================================
+   MOBILE-FIRST & DESKTOP UX OVERHAUL
+   ============================================================ */
+
+/* Strict Zero-Overflow Grid Discipline */
+.app-shell {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.overview-view,
+.workspace-view,
+.trophies-view,
+.welcome-bento > *,
+.arch-stage-grid > *,
+.workspace-hero-grid > *,
+.workspace-grid > *,
+.section-row-head > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Hide redundant global "Start L1" CTA while already inside Workspace */
+body.is-in-workspace #btn-header-continue {
+  display: none;
+}
+
+/* Unified Compact Audio Popover */
+.audio-popover-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-audio-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.btn-audio-trigger:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-audio-trigger.is-playing {
+  color: var(--lime);
+  border-color: rgba(200, 255, 46, 0.36);
+  background: rgba(200, 255, 46, 0.08);
+}
+
+.btn-audio-trigger.is-playing .music-eq i {
+  background: var(--lime);
+  animation: eq-bounce 0.65s ease-in-out infinite alternate;
+}
+
+.audio-popover-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 160;
+  width: min(290px, calc(100vw - 32px));
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: rgba(16, 18, 24, 0.98);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.audio-popover-panel.hidden {
+  display: none;
+}
+
+.audio-popover-head,
+.audio-popover-row,
+.audio-popover-vol {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.audio-popover-vol .audio-vol-slider {
+  flex: 1;
+  width: auto;
+}
+
+/* Collapsible Specialization Track Accordions on Overview */
+.track-accordion {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-hairline);
+  background: rgba(16, 18, 24, 0.55);
+  padding: 14px 16px;
+}
+
+.track-accordion > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+
+.track-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.track-accordion-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  transition: transform 200ms var(--ease-out);
+  flex-shrink: 0;
+}
+
+.track-accordion[open] .track-accordion-chevron {
+  transform: rotate(180deg);
+  color: var(--lime);
+}
+
+.track-accordion .level-cards-grid {
+  margin-top: 14px;
+}
+
+/* Slim Desktop Workspace Control Strip */
+.ws-filter-toggle-btn {
+  display: none;
+}
+
+.workspace-slim-hero {
+  min-height: 0;
+  padding: 16px 20px;
+}
+
+.workspace-slim-hero .mission-block-inner {
+  gap: 8px;
+}
+
+.workspace-slim-hero .mission-title {
+  font-size: clamp(1.12rem, 1.45vw, 1.38rem);
+}
+
+.workspace-slim-hero .mission-desc {
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+}
+
+.progress-deck-card {
+  padding: 14px 18px;
+  gap: 10px;
+}
+
+.progress-deck-card .deck-score-row {
+  gap: 12px;
+}
+
+.progress-deck-card .compact-ring {
+  width: 64px;
+  height: 64px;
+}
+
+.progress-deck-card .radial-ring-num {
+  font-size: 15.5px;
+}
+
+.progress-deck-card .deck-counters {
+  gap: 3px;
+}
+
+/* Sticky Mobile Lesson Navigation Bar (Hidden on Desktop) */
+.mobile-lesson-bar {
+  display: none;
+}
+
+/* 3-Step Guided Learning Stepper inside Inspector */
+.lesson-stepper {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.step-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  min-width: 0;
+}
+
+.step-tab:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.step-tab.is-active {
+  background: var(--lime);
+  color: var(--ink-dark);
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.step-tab.is-active .step-num {
+  background: rgba(7, 8, 10, 0.16);
+  color: var(--ink-dark);
+}
+
+.step-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-count {
+  font-size: 10.5px;
+  opacity: 0.78;
+}
+
+.glossary-micro-hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.lesson-step-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lesson-step-pane.hidden {
+  display: none;
+}
+
+.ins-context-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.step-verify-intro {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.step-footer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.step-next-cta {
+  margin-left: auto;
+  min-height: 44px;
+}
+
+/* Mobile & Tablet Responsive Ergonomics (<= 900px) */
+@media (max-width: 900px) {
+  /* Action-First Overview: Put "Start Level 1" card ABOVE the fold before Rank/Telemetry */
+  .welcome-bento > .mission-block-card {
+    order: -1;
+  }
+
+  /* Compact Overview Rank Card so it doesn't eat 600px */
+  .rank-ring-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .rank-ring-row .radial-ring-box {
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+  }
+
+  .rank-ring-row .radial-ring-num {
+    font-size: 19px;
+  }
+
+  /* Collapsible Progress & Filter Deck on Mobile Workspace */
+  .ws-filter-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #ws-progress-deck:not(.is-expanded) {
+    display: none;
+  }
+
+  /* 2-Pane Focused Mobile Workspace (List <-> Lesson Focus) */
+  #workspace-view:not(.is-mobile-lesson-open) #section-inspector {
+    display: none;
+  }
+
+  #workspace-view.is-mobile-lesson-open .workspace-bar,
+  #workspace-view.is-mobile-lesson-open #section-spotlight,
+  #workspace-view.is-mobile-lesson-open #section-roadmap {
+    display: none;
+  }
+
+  #workspace-view.is-mobile-lesson-open #section-inspector {
+    display: block;
+    padding: 16px;
+  }
+
+  .mobile-lesson-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: -16px -16px 16px;
+    padding: 10px 16px;
+    background: rgba(16, 18, 24, 0.96);
+    border-bottom: 1px solid var(--border-hairline);
+    backdrop-filter: blur(12px);
+  }
+
+  .step-tab {
+    min-height: 44px;
+    padding: 6px 4px;
+    font-size: 12px;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .step-count {
+    display: none;
+  }
+
+  .btn-audio-trigger {
+    min-height: 44px;
+    padding: 6px 10px;
+  }
+
+  .audio-trigger-label {
+    display: none;
+  }
+
+  .audio-popover-panel {
+    position: fixed;
+    top: 68px;
+    left: 16px;
+    right: 16px;
+    width: auto;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Overview already shows the full green Start L1 card above the fold on Mobile */
+  #btn-header-continue {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .skill-page-header {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+  }
+
+  .skill-main-title {
+    font-size: 2.15rem;
+  }
+
+  .step-footer-nav .step-next-cta {
+    width: 100%;
   }
 }

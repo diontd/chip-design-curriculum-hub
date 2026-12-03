@@ -69,6 +69,37 @@
       </nav>
 
       <div class="topbar-cta">
+        <div class="audio-popover-wrap">
+          <button id="btn-audio-popover" type="button" class="btn-audio-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="audio-studio-popover" aria-label="Focus audio controls">
+            <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span id="audio-trigger-label" class="audio-trigger-label">Audio</span>
+          </button>
+          <div id="audio-studio-popover" class="audio-popover-panel hidden" role="dialog" aria-label="Focus Music and Sound Controls">
+            <div class="audio-popover-head">
+              <span class="meta-line">Focus Audio</span>
+              <button type="button" class="btn-sound-toggle" data-sound-toggle aria-pressed="true" aria-label="Toggle tactile sound effects">
+                <span class="sound-icon" aria-hidden="true"></span>
+                <span class="sound-label">SFX On</span>
+              </button>
+            </div>
+            <div class="audio-popover-row">
+              <button type="button" class="btn-music-toggle" data-music-toggle aria-pressed="false" aria-label="Play or pause focus music">
+                <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="music-label">Lo-Fi Off</span>
+              </button>
+              <label class="sr-only" for="global-music-mood">Focus music mood</label>
+              <select id="global-music-mood" class="audio-mood-select" data-music-mood aria-label="Select focus music mood">
+                <option value="lofi">Obsidian Lo-Fi</option>
+                <option value="ambient">Silicon Ambient</option>
+                <option value="pulse">Focus Pulse</option>
+              </select>
+            </div>
+            <div class="audio-popover-vol">
+              <label class="meta-line" for="global-music-vol">Volume</label>
+              <input id="global-music-vol" class="audio-vol-slider" data-music-volume type="range" min="0" max="100" value="40" aria-label="Music volume" title="Music volume" />
+            </div>
+          </div>
+        </div>
         <div id="auth-bar" class="auth-bar hidden" aria-label="Account"></div>
         <button id="btn-header-continue" type="button" class="btn-lime-cta">
           <span id="header-continue-label">Start Level 1</span>
@@ -130,27 +161,8 @@
           <!-- Bento Tile 1 (Span 5): Engineer Rank, Radial Mastery Ring, Rolling XP & KPIs -->
           <article class="hero-rank-card spotlight-surface">
             <div class="hero-rank-top">
-              <span id="hero-greeting" class="meta-line">Chip Design Mastery · 18 Levels</span>
+              <span id="hero-greeting" class="meta-line">Silicon Engineering · 18 Levels</span>
               <div class="hero-top-controls">
-                <div class="audio-studio-inline" role="group" aria-label="Focus Music and SFX Controls">
-                  <button type="button" class="btn-music-toggle" data-music-toggle aria-pressed="false" aria-label="Play or pause focus music">
-                    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    <span class="music-label">Lo-Fi Off</span>
-                  </button>
-                  <label class="sr-only" for="hero-music-mood">Focus music mood</label>
-                  <select id="hero-music-mood" class="audio-mood-select" data-music-mood aria-label="Select focus music mood">
-                    <option value="lofi">Obsidian Lo-Fi</option>
-                    <option value="ambient">Silicon Ambient</option>
-                    <option value="pulse">Focus Pulse</option>
-                  </select>
-                  <label class="sr-only" for="hero-music-vol">Music volume</label>
-                  <input id="hero-music-vol" class="audio-vol-slider" data-music-volume type="range" min="0" max="100" value="40" aria-label="Music volume" title="Music volume" />
-                  <button type="button" class="btn-sound-toggle" data-sound-toggle aria-pressed="true" aria-label="Toggle tactile sound effects">
-                    <span class="sound-icon" aria-hidden="true"></span>
-                    <span class="sound-label">SFX On</span>
-                  </button>
-                </div>
-                <span class="meta-dot" aria-hidden="true">·</span>
                 <span id="hero-sync-text" class="sync-text" aria-live="polite">Synced</span>
               </div>
             </div>
@@ -395,48 +407,21 @@
           </div>
 
           <div class="workspace-utilities">
-            <div class="audio-studio-inline" role="group" aria-label="Focus Music and SFX Controls">
-              <button type="button" class="btn-music-toggle" data-music-toggle aria-pressed="false" aria-label="Play or pause focus music">
-                <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                <span class="music-label">Lo-Fi Off</span>
-              </button>
-              <label class="sr-only" for="ws-music-mood">Focus music mood</label>
-              <select id="ws-music-mood" class="audio-mood-select" data-music-mood aria-label="Select focus music mood">
-                <option value="lofi">Obsidian Lo-Fi</option>
-                <option value="ambient">Silicon Ambient</option>
-                <option value="pulse">Focus Pulse</option>
-              </select>
-              <label class="sr-only" for="ws-music-vol">Music volume</label>
-              <input id="ws-music-vol" class="audio-vol-slider" data-music-volume type="range" min="0" max="100" value="40" aria-label="Music volume" title="Music volume" />
-              <button type="button" class="btn-sound-toggle" data-sound-toggle aria-pressed="true" aria-label="Toggle tactile sound effects">
-                <span class="sound-icon" aria-hidden="true"></span>
-                <span class="sound-label">SFX On</span>
-              </button>
-            </div>
-            <span class="meta-dot" aria-hidden="true">·</span>
             <span id="sync-badge" class="sync-text" aria-live="polite">Synced</span>
+            <button id="btn-toggle-ws-filters" type="button" class="btn-subtle ws-filter-toggle-btn" aria-expanded="false" aria-controls="ws-progress-deck">
+              Progress &amp; Filter
+            </button>
             <button id="btn-open-spec" type="button" class="btn-subtle">Level Guide</button>
           </div>
         </div>
 
-        <!-- Hero Color-Block + Radial Mastery Filter Deck -->
+        <!-- Compact Next-Step Strip + Collapsible Progress & Filter Deck -->
         <section id="section-spotlight" class="workspace-hero-grid" aria-label="Next Mission and Level Progress">
           <!-- Vibrant Color-Blocked Next Actionable Step -->
-          <article class="mission-block-card track-core" id="spotlight-card">
-            <svg class="block-art" viewBox="0 0 360 220" fill="none" aria-hidden="true">
-              <g class="geo-float-a">
-                <circle cx="305" cy="48" r="54" fill="rgba(7, 8, 10, 0.12)" />
-              </g>
-              <g class="geo-float-b">
-                <rect x="215" y="112" width="52" height="52" rx="14" transform="rotate(16 215 112)" fill="rgba(255, 255, 255, 0.22)" />
-              </g>
-              <g class="geo-float-c">
-                <circle cx="298" cy="176" r="24" fill="rgba(7, 8, 10, 0.10)" />
-              </g>
-            </svg>
+          <article class="mission-block-card track-core workspace-slim-hero" id="spotlight-card">
             <div class="mission-block-inner">
               <div class="mission-top-meta">
-                <span id="spotlight-eyebrow" class="mission-kicker">Next Drill</span>
+                <span id="spotlight-eyebrow" class="mission-kicker">Recommended Next</span>
                 <span id="spotlight-load-chip" class="mission-level-code">M01 · Light</span>
               </div>
               <div class="mission-copy">
@@ -456,8 +441,8 @@
             </div>
           </article>
 
-          <!-- Obsidian Mastery Ring, Search & Energy Load Deck -->
-          <article class="progress-deck-card spotlight-surface">
+          <!-- Obsidian Mastery Ring, Search & Energy Load Deck (Collapsible on Mobile) -->
+          <article id="ws-progress-deck" class="progress-deck-card spotlight-surface">
             <div class="deck-meta-row">
               <span id="curriculum-domain-chip" class="meta-line">Chip Design / Digital ASIC</span>
               <span id="daily-budget-chip" class="meta-line mono-stat">60m / day</span>
@@ -540,10 +525,22 @@
             <div id="roadmap-dag-container" class="dag-container hidden" aria-label="Prerequisite Dependency DAG Diagram"></div>
           </section>
 
-          <!-- Right: Module Inspector -->
-          <aside id="section-inspector" class="inspector-panel" aria-label="Selected Module Details">
+          <!-- Right: Module Inspector (Full Focus View on Mobile) -->
+          <aside id="section-inspector" class="inspector-panel" aria-label="Selected Lesson Details">
+            <!-- Sticky Mobile Navigation Back to Lesson List -->
+            <div id="mobile-lesson-bar" class="mobile-lesson-bar">
+              <button id="btn-back-to-roadmap" type="button" class="btn-ghost-back">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+                <span>All Lessons</span>
+              </button>
+              <span id="mobile-lesson-counter" class="mono-stat">M01 · 1/7</span>
+              <button id="btn-next-lesson-top" type="button" class="btn-subtle">Next →</button>
+            </div>
+
             <div id="inspector-empty" class="inspector-empty">
-              <p>Pick a lesson on the left to dive into the key ideas, hands-on practice, and milestone checks.</p>
+              <p>Pick a lesson to start learning step-by-step: understand the idea, practice hands-on, then pass your milestone checks.</p>
             </div>
 
             <div id="inspector-body" class="inspector-body hidden">
@@ -575,72 +572,125 @@
                 <p id="ins-locked-text" class="locked-guard-text"></p>
               </div>
 
-              <!-- Semantic Syntax Legend -->
-              <div class="tok-legend-strip" aria-label="Technical term color guide">
-                <span class="tok-legend-item"><code class="tech-tok tok-logic">Logic</code></span>
-                <span class="tok-legend-item"><code class="tech-tok tok-hdl">HDL</code></span>
-                <span class="tok-legend-item"><code class="tech-tok tok-arch">Arch</code></span>
-                <span class="tok-legend-item"><code class="tech-tok tok-metric">Timing</code></span>
-                <span class="tok-legend-item"><code class="tech-tok tok-tool">Tool</code></span>
-                <span class="tok-legend-item"><code class="tech-tok tok-file">File</code></span>
-                <span class="tok-legend-hint">Hover dotted words for plain definitions</span>
+              <!-- 3-Step Guided Learning Stepper -->
+              <div id="lesson-stepper" class="lesson-stepper" role="tablist" aria-label="Lesson learning steps">
+                <button type="button" class="step-tab is-active" data-lesson-step="understand" role="tab" aria-selected="true">
+                  <span class="step-num">1</span>
+                  <span class="step-label">Understand</span>
+                </button>
+                <button type="button" class="step-tab" data-lesson-step="practice" role="tab" aria-selected="false">
+                  <span class="step-num">2</span>
+                  <span class="step-label">Practice</span>
+                  <span id="step-drill-badge" class="step-count mono-stat">0/0</span>
+                </button>
+                <button type="button" class="step-tab" data-lesson-step="verify" role="tab" aria-selected="false">
+                  <span class="step-num">3</span>
+                  <span class="step-label">Pass Check</span>
+                  <span id="step-gate-badge" class="step-count mono-stat">0/0</span>
+                </button>
               </div>
 
-              <!-- Concept Bridge (Continuity from Previous Module/Level) -->
-              <div id="ins-bridge" class="bridge-box hidden">
-                <span class="bridge-label">How This Connects</span>
-                <p id="ins-bridge-text"></p>
-              </div>
+              <p class="glossary-micro-hint">Tip: Tap dotted words for plain-English definitions.</p>
 
-              <div id="ins-scaffold" class="scaffold-box hidden">
-                <span class="scaffold-label">Coach's Tip</span>
-                <p id="ins-scaffold-text"></p>
-              </div>
+              <!-- STEP 1: UNDERSTAND -->
+              <div id="lesson-pane-understand" class="lesson-step-pane" role="tabpanel">
+                <section class="ins-section">
+                  <h3 class="ins-heading">Key Ideas</h3>
+                  <p id="ins-takeaway" class="takeaway-box"></p>
+                  <ul id="ins-concepts" class="concept-list"></ul>
+                </section>
 
-              <!-- Core Takeaways -->
-              <section class="ins-section">
-                <h3 class="ins-heading">Key Ideas</h3>
-                <p id="ins-takeaway" class="takeaway-box"></p>
-                <ul id="ins-concepts" class="concept-list"></ul>
-              </section>
+                <details id="ins-context-details" class="ins-section ins-accordion">
+                  <summary class="ins-accordion-summary">
+                    <span>How This Connects &amp; Coach's Tip</span>
+                  </summary>
+                  <div class="ins-context-stack">
+                    <div id="ins-bridge" class="bridge-box hidden">
+                      <span class="bridge-label">How This Connects</span>
+                      <p id="ins-bridge-text"></p>
+                    </div>
+                    <div id="ins-scaffold" class="scaffold-box hidden">
+                      <span class="scaffold-label">Coach's Tip</span>
+                      <p id="ins-scaffold-text"></p>
+                    </div>
+                  </div>
+                </details>
 
-              <!-- Mastery Gates (+100 XP each) -->
-              <section class="ins-section">
-                <div class="section-head-row">
-                  <h3 class="ins-heading">Milestone Checks</h3>
-                  <span class="xp-hint">+100 XP each · <strong id="ins-gate-count" class="mono-stat">0/0</strong></span>
+                <div class="step-footer-nav">
+                  <button id="btn-step-to-practice" type="button" class="btn-lime-cta step-next-cta">
+                    <span>Continue to Practice (Step 2)</span>
+                    <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m13 5 7 7-7 7" />
+                    </svg>
+                  </button>
                 </div>
-                <div id="ins-gates" class="check-list"></div>
-              </section>
+              </div>
 
-              <!-- Practice Drills (+25 XP each) -->
-              <details class="ins-section ins-accordion" open>
-                <summary class="ins-accordion-summary">
-                  <span>Hands-On Practice</span>
-                  <span class="xp-hint">+25 XP each · <strong id="ins-drill-count" class="mono-stat">0/0</strong></span>
-                </summary>
-                <div id="ins-drills" class="check-list"></div>
-              </details>
+              <!-- STEP 2: PRACTICE -->
+              <div id="lesson-pane-practice" class="lesson-step-pane hidden" role="tabpanel">
+                <section class="ins-section">
+                  <div class="section-head-row">
+                    <h3 class="ins-heading">Hands-On Practice</h3>
+                    <span class="xp-hint">+25 XP each · <strong id="ins-drill-count" class="mono-stat">0/0</strong></span>
+                  </div>
+                  <div id="ins-drills" class="check-list"></div>
+                </section>
 
-              <!-- Mini Project -->
-              <details class="ins-section ins-accordion">
-                <summary class="ins-accordion-summary">
-                  <span>Mini Project</span>
-                </summary>
-                <div class="project-card">
-                  <div id="ins-project-title" class="project-title"></div>
-                  <p id="ins-project-desc" class="project-desc"></p>
-                  <ul id="ins-project-constraints" class="constraint-list"></ul>
+                <!-- Mini Project -->
+                <details class="ins-section ins-accordion">
+                  <summary class="ins-accordion-summary">
+                    <span>Mini Project</span>
+                  </summary>
+                  <div class="project-card">
+                    <div id="ins-project-title" class="project-title"></div>
+                    <p id="ins-project-desc" class="project-desc"></p>
+                    <ul id="ins-project-constraints" class="constraint-list"></ul>
+                  </div>
+                </details>
+
+                <!-- References -->
+                <details class="ins-section ins-accordion">
+                  <summary class="ins-accordion-summary">
+                    <span>Helpful Resources</span>
+                  </summary>
+                  <div id="ins-resources" class="resource-list"></div>
+                </details>
+
+                <div class="step-footer-nav">
+                  <button id="btn-step-back-understand" type="button" class="btn-subtle">← Understand</button>
+                  <button id="btn-step-to-verify" type="button" class="btn-lime-cta step-next-cta">
+                    <span>Continue to Pass Check (Step 3)</span>
+                    <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m13 5 7 7-7 7" />
+                    </svg>
+                  </button>
                 </div>
-              </details>
+              </div>
 
-              <!-- References -->
-              <details class="ins-section ins-accordion">
-                <summary class="ins-accordion-summary">
-                  <span>Helpful Resources</span>
-                </summary>
-                <div id="ins-resources" class="resource-list"></div>
-              </details>
+              <!-- STEP 3: PASS CHECK (MILESTONE CHECKS) -->
+              <div id="lesson-pane-verify" class="lesson-step-pane hidden" role="tabpanel">
+                <section class="ins-section">
+                  <div class="section-head-row">
+                    <h3 class="ins-heading">Milestone Checks</h3>
+                    <span class="xp-hint">+100 XP each · <strong id="ins-gate-count" class="mono-stat">0/0</strong></span>
+                  </div>
+                  <p class="step-verify-intro">Check each box once you can demonstrate it yourself. Clearing all items completes this lesson and unlocks the next one.</p>
+                  <div id="ins-gates" class="check-list"></div>
+                </section>
+
+                <div class="step-footer-nav">
+                  <button id="btn-step-back-practice" type="button" class="btn-subtle">← Practice</button>
+                  <button id="btn-step-next-lesson" type="button" class="btn-lime-cta step-next-cta">
+                    <span id="btn-step-next-lesson-label">Next Lesson</span>
+                    <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14" />
+                      <path d="m13 5 7 7-7 7" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </aside>
         </div>
