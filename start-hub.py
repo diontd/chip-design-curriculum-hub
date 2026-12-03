@@ -14,6 +14,8 @@ import json
 import mimetypes
 import os
 import re
+import sys
+import tempfile
 import threading
 import webbrowser
 from datetime import datetime, timezone
@@ -30,6 +32,26 @@ ID_RE = re.compile(r"^M[0-9]{2,3}[A-Z]?$")
 DRILL_ID_RE = re.compile(r"^M[0-9]{2,3}[A-Z]?-D[0-9]+$")
 GATE_ID_RE = re.compile(r"^M[0-9]{2,3}[A-Z]?-G[0-9]+$")
 
+CSP_POLICY = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'"
+)
+
+_PROGRESS_LOCKS: dict[str, threading.Lock] = {}
+_LOCKS_GUARD = threading.Lock()
+
+
+def get_slug_lock(slug: str) -> threading.Lock:
+    with _LOCKS_GUARD:
+        return _PROGRESS_LOCKS.setdefault(slug, threading.Lock())
+
 
 def read_json(path: Path) -> object:
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -37,9 +59,16 @@ def read_json(path: Path) -> object:
 
 def atomic_write_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    os.replace(tmp, path)
+    data = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(data)
+        os.replace(tmp_path, path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def normalize_progress(slug: str, raw: dict) -> dict:
@@ -69,6 +98,21 @@ def safe_resolve(base: Path, rel_parts: list[str]) -> Path | None:
 
 
 class HubHandler(BaseHTTPRequestHandler):
+    def setup(self) -> None:
+        super().setup()
+        self.request.settimeout(10.0)
+
+    def _is_allowed_origin(self) -> bool:
+        origin = self.headers.get("Origin")
+        if origin:
+            p = urlparse(origin)
+            return p.scheme == "http" and p.hostname in ("127.0.0.1", "localhost")
+        referer = self.headers.get("Referer")
+        if referer:
+            p = urlparse(referer)
+            return p.scheme == "http" and p.hostname in ("127.0.0.1", "localhost")
+        return True
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
@@ -85,7 +129,8 @@ class HubHandler(BaseHTTPRequestHandler):
             try:
                 self._send_json(HTTPStatus.OK, read_json(manifest_path))
             except (OSError, json.JSONDecodeError) as exc:
-                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                print(f"[manifest] {exc}", file=sys.stderr)
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Failed to read manifest"})
             return
 
         if path == "/api/curriculum":
@@ -100,7 +145,8 @@ class HubHandler(BaseHTTPRequestHandler):
             try:
                 self._send_json(HTTPStatus.OK, read_json(cpath))
             except (OSError, json.JSONDecodeError) as exc:
-                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                print(f"[curriculum:{slug}] {exc}", file=sys.stderr)
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Failed to read curriculum data"})
             return
 
         if path == "/api/progress":
@@ -116,9 +162,12 @@ class HubHandler(BaseHTTPRequestHandler):
                 )
                 return
             try:
-                self._send_json(HTTPStatus.OK, read_json(ppath))
+                with get_slug_lock(slug):
+                    data = read_json(ppath)
+                self._send_json(HTTPStatus.OK, data)
             except (OSError, json.JSONDecodeError) as exc:
-                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                print(f"[progress:read:{slug}] {exc}", file=sys.stderr)
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Failed to read progress data"})
             return
 
         if path == "/" or path == "/index.html":
@@ -142,6 +191,15 @@ class HubHandler(BaseHTTPRequestHandler):
             self.send_error(HTTPStatus.NOT_FOUND, "Not Found")
             return
 
+        if not self._is_allowed_origin():
+            self._send_json(HTTPStatus.FORBIDDEN, {"error": "Forbidden origin"})
+            return
+
+        ctype = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            self._send_json(HTTPStatus.UNSUPPORTED_MEDIA_TYPE, {"error": "Content-Type must be application/json"})
+            return
+
         try:
             length = int(self.headers.get("Content-Length", "0"))
         except ValueError:
@@ -153,8 +211,8 @@ class HubHandler(BaseHTTPRequestHandler):
 
         try:
             raw = json.loads(self.rfile.read(length).decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid JSON: {exc}"})
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body"})
             return
 
         if not isinstance(raw, dict):
@@ -171,11 +229,19 @@ class HubHandler(BaseHTTPRequestHandler):
 
         clean = normalize_progress(slug, raw)
         try:
-            atomic_write_json(CURRICULA_DIR / slug / "progress.json", clean)
+            with get_slug_lock(slug):
+                atomic_write_json(CURRICULA_DIR / slug / "progress.json", clean)
         except OSError as exc:
-            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+            print(f"[progress:write:{slug}] {exc}", file=sys.stderr)
+            self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "Failed to save progress"})
             return
         self._send_json(HTTPStatus.OK, clean)
+
+    def _send_security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", CSP_POLICY)
 
     def _serve_file(self, file_path: Path) -> None:
         if not file_path.is_file():
@@ -187,6 +253,7 @@ class HubHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self._send_security_headers()
         self.end_headers()
         self.wfile.write(data)
 
@@ -196,6 +263,7 @@ class HubHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self._send_security_headers()
         self.end_headers()
         self.wfile.write(body)
 
