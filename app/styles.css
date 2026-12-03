@@ -20,6 +20,9 @@
   --lime: #c8ff2e;
   --lime-hover: #d7ff62;
   --emerald: #00e599;
+  --emerald-soft: #34d399;
+  --emerald-soft-bg: rgba(52, 211, 153, 0.08);
+  --emerald-soft-border: rgba(52, 211, 153, 0.26);
   --violet: #835cff;
   --coral: #ff4d6a;
   --amber: #ffb020;
@@ -4828,4 +4831,179 @@ body.is-in-workspace #btn-header-continue {
   .victory-actions .btn-lime-cta {
     width: 100%;
   }
+}
+
+/* ============================================================
+   PSYCHOLOGY OF UI & VISUAL DESIGN UPGRADE
+   (Visual Softness, Gestalt Common Region, Processing Fluency,
+    Von Restorff Spotlight, 65ch Reading Measure, Figure-Ground)
+   ============================================================ */
+
+/* 1. Visual Softness: Calm Soft Emerald for Completed / Mastered States */
+.status-text.mastered {
+  color: var(--emerald-soft);
+}
+
+.node-card.status-mastered {
+  border-color: var(--emerald-soft-border);
+  background: linear-gradient(180deg, var(--emerald-soft-bg), rgba(16, 18, 24, 0.92));
+}
+
+.check-item.is-done,
+.check-item.gate-item.is-done {
+  border-color: var(--emerald-soft-border);
+  background: var(--emerald-soft-bg);
+}
+
+.check-item.is-done .custom-check,
+.check-item.gate-item.is-done .custom-check {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-soft);
+}
+
+.level-card.is-completed {
+  border-color: var(--emerald-soft-border);
+}
+
+/* 2. Gestalt Common Region: Soft Phase Zones in Step List */
+.tier-group {
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: rgba(255, 255, 255, 0.018);
+  border: 1px solid rgba(255, 255, 255, 0.068);
+  gap: 12px;
+}
+
+.tier-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tier-progress-pill {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.tier-progress-pill.is-done {
+  color: var(--emerald-soft);
+  background: var(--emerald-soft-bg);
+  border-color: var(--emerald-soft-border);
+}
+
+/* 3. Processing Fluency: Universal 1-Second Status & Resource Icons */
+.node-status-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.node-status-icon.is-mastered {
+  background: var(--emerald-soft-bg);
+  color: var(--emerald-soft);
+}
+
+.node-status-icon.is-active {
+  background: rgba(200, 255, 46, 0.16);
+  color: var(--lime);
+}
+
+.node-status-icon.is-ready {
+  background: rgba(158, 197, 255, 0.14);
+  color: #9ec5ff;
+}
+
+.node-status-icon.is-locked {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+}
+
+.resource-title-wrap {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.resource-type-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* 4. Von Restorff Effect: Single "Next Step" Spotlight */
+.node-card.is-next-target {
+  border-color: rgba(200, 255, 46, 0.56);
+  background: linear-gradient(160deg, rgba(200, 255, 46, 0.075), rgba(16, 18, 24, 0.96));
+  box-shadow:
+    0 0 0 1px rgba(200, 255, 46, 0.18),
+    0 12px 30px rgba(200, 255, 46, 0.08);
+}
+
+.next-step-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--lime);
+  color: var(--ink-dark);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* 5. Reading Ergonomics (50-75ch Measure & 1.58 Line-Height) */
+.inspector-summary,
+.takeaway-box,
+.concept-list li,
+.check-desc,
+.project-desc,
+.step-verify-intro {
+  max-width: 65ch;
+  line-height: 1.58;
+}
+
+/* 6. Desktop Figure-Ground Focus Mode (Auto-dim Roadmap when Reading Inspector) */
+@media (min-width: 901px) {
+  .workspace-grid #section-roadmap {
+    transition: opacity 220ms var(--ease-out);
+  }
+
+  .workspace-grid:has(#section-inspector:hover, #section-inspector:focus-within) #section-roadmap {
+    opacity: 0.72;
+  }
+}
+
+@media (max-width: 720px) {
+  .tier-group {
+    padding: 12px;
+  }
+}
+
+.node-card-top > .mono-stat {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

@@ -3136,10 +3136,37 @@ function matchesSearchAndFilter(node) {
   return haystack.includes(q);
 }
 
+function getNodeStatusIconSvg(status, isNextTarget) {
+  if (status === "mastered") {
+    return `<span class="node-status-icon is-mastered" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span>`;
+  }
+  if (status === "in_progress" || isNextTarget) {
+    return `<span class="node-status-icon is-active" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></span>`;
+  }
+  if (status === "locked") {
+    return `<span class="node-status-icon is-locked" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>`;
+  }
+  return `<span class="node-status-icon is-ready" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="7"/></svg></span>`;
+}
+
+function getResourceTypeIconSvg(type) {
+  const t = String(type || "").toLowerCase();
+  if (/video|lecture|youtube|course/.test(t)) {
+    return `<span class="resource-type-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg></span>`;
+  }
+  if (/tool|lab|interactive|sim|repo|github|practice/.test(t)) {
+    return `<span class="resource-type-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>`;
+  }
+  return `<span class="resource-type-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>`;
+}
+
 function renderTiersRoadmap(curriculum, statusMap) {
   const tiers = [...(curriculum.tiers || [])].sort((a, b) => a.order - b.order);
   const nodes = curriculum.nodes || [];
   const filteredNodes = nodes.filter(matchesSearchAndFilter);
+  const spotlightTarget = chooseSpotlightNode(curriculum, statusMap);
+  const spotlightTargetId =
+    spotlightTarget && statusMap.get(spotlightTarget.id)?.status !== "mastered" ? spotlightTarget.id : null;
 
   if (filteredNodes.length === 0) {
     els.tiersContainer.innerHTML = `<div class="inspector-empty"><p>Nothing matches that filter yet—try clearing your search or switching Energy back to "All".</p></div>`;
@@ -3150,10 +3177,15 @@ function renderTiersRoadmap(curriculum, statusMap) {
     .map((tier) => {
       const tierNodes = filteredNodes.filter((n) => n.tier_id === tier.id);
       if (tierNodes.length === 0) return "";
+      const allTierNodes = nodes.filter((n) => n.tier_id === tier.id);
+      const tierDoneCount = allTierNodes.filter((n) => statusMap.get(n.id)?.status === "mastered").length;
+      const tierAllDone = allTierNodes.length > 0 && tierDoneCount === allTierNodes.length;
+
       const cardsHtml = tierNodes
         .map((node) => {
           const st = statusMap.get(node.id);
           const selected = node.id === state.selectedNodeId ? "is-selected" : "";
+          const isNextTarget = node.id === spotlightTargetId;
           const pct = st.totalGates ? Math.round((st.doneGates / st.totalGates) * 100) : 0;
           const prereqText = (node.prerequisites || []).length
             ? `Try ${node.prerequisites.join(", ")} first`
@@ -3164,12 +3196,12 @@ function renderTiersRoadmap(curriculum, statusMap) {
           );
 
           return `
-            <button type="button" class="node-card status-${st.status} ${selected}" data-node-id="${escapeHtml(node.id)}">
+            <button type="button" class="node-card status-${st.status} ${selected} ${isNextTarget ? "is-next-target" : ""}" data-node-id="${escapeHtml(node.id)}">
               <div class="node-card-top">
                 <div class="node-card-meta-inline">
+                  ${getNodeStatusIconSvg(st.status, isNextTarget)}
                   <span class="mono-code">${escapeHtml(node.id)}</span>
-                  <span class="meta-dot" aria-hidden="true">·</span>
-                  <span class="status-text ${st.status}">${statusLabel(st.status)}</span>
+                  ${isNextTarget ? '<span class="next-step-pill">Next Step</span>' : `<span class="meta-dot" aria-hidden="true">·</span><span class="status-text ${st.status}">${statusLabel(st.status)}</span>`}
                   <span class="meta-dot" aria-hidden="true">·</span>
                   <span class="meta-text">${loadLabel(node.pedagogy.cognitive_load)}</span>
                   ${node.is_capstone ? '<span class="meta-dot" aria-hidden="true">·</span><span class="capstone-label">Final Project</span>' : ""}
@@ -3191,7 +3223,10 @@ function renderTiersRoadmap(curriculum, statusMap) {
       return `
         <div class="tier-group">
           <div class="tier-head">
-            <span class="tier-name">${escapeHtml(tier.id)} · ${escapeHtml(tier.name)}</span>
+            <div class="tier-head-top">
+              <span class="tier-name">${escapeHtml(tier.id)} · ${escapeHtml(tier.name)}</span>
+              <span class="tier-progress-pill ${tierAllDone ? "is-done" : ""}">${tierDoneCount}/${allTierNodes.length} done</span>
+            </div>
             <span class="tier-desc">${formatCurriculumText(tier.description)}</span>
           </div>
           <div class="node-list">${cardsHtml}</div>
@@ -3302,7 +3337,7 @@ function renderDagRoadmap(curriculum, statusMap) {
   });
 
   const colors = {
-    mastered: { fill: "#0e221b", stroke: "#00E599", text: "#00E599" },
+    mastered: { fill: "#10241e", stroke: "#34d399", text: "#34d399" },
     in_progress: { fill: "#1b220d", stroke: "#C8FF2E", text: "#C8FF2E" },
     ready: { fill: "#141926", stroke: "#7C9EFF", text: "#A8C3FF" },
     locked: { fill: "#0f1117", stroke: "#2b303f", text: "#7e879b" },
@@ -3563,13 +3598,16 @@ function renderInspector(curriculum, statusMap) {
   els.insResources.innerHTML = (node.resources || [])
     .map((r) => {
       const titleEl = r.url
-        ? `<a class="resource-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)} ↗</a>`
+        ? `<a class="resource-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}&nbsp;↗</a>`
         : `<span class="resource-title-plain">${escapeHtml(r.title)}${r.author ? " — " + escapeHtml(r.author) : ""}</span>`;
       const verText = r.verified ? "Verified" : "Unverified";
       return `
         <div class="resource-item">
           <div class="resource-top">
-            ${titleEl}
+            <span class="resource-title-wrap">
+              ${getResourceTypeIconSvg(r.type)}
+              ${titleEl}
+            </span>
             <span class="resource-meta">${escapeHtml(r.type)} · ${verText}</span>
           </div>
           ${r.note ? `<span class="resource-note">${formatCurriculumText(r.note)}</span>` : ""}
