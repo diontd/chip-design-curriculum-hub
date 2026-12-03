@@ -215,6 +215,20 @@
                 <strong id="hero-trophies-val" class="kpi-val">0 / 10</strong>
               </div>
             </div>
+
+            <!-- Healthy Loss Aversion: Weekly Goal alongside Daily Streak -->
+            <div class="weekly-goal-bar" aria-label="Weekly study goal">
+              <div class="weekly-goal-info">
+                <span class="kpi-label">Weekly Goal</span>
+                <strong id="weekly-goal-text" class="weekly-goal-val mono-stat">0 / 3 days this week</strong>
+                <div id="weekly-goal-dots" class="weekly-goal-dots" aria-hidden="true"></div>
+              </div>
+              <div class="weekly-goal-targets" role="group" aria-label="Choose weekly study target">
+                <button type="button" class="wg-target-btn" data-weekly-target="2" aria-pressed="false">2d</button>
+                <button type="button" class="wg-target-btn is-active" data-weekly-target="3" aria-pressed="true">3d</button>
+                <button type="button" class="wg-target-btn" data-weekly-target="5" aria-pressed="false">5d</button>
+              </div>
+            </div>
           </article>
 
           <!-- Bento Tile 2 (Span 4): Kinetic Color-Blocked Continue Mission Card -->
@@ -680,6 +694,21 @@
                   <div id="ins-gates" class="check-list"></div>
                 </section>
 
+                <!-- Second Brain & Proof-of-Work (Optional Auto-Save Notes) -->
+                <section class="ins-section second-brain-card" aria-label="Personal Notes and Project Link">
+                  <div class="section-head-row">
+                    <h3 class="ins-heading">My Notes &amp; Project Link</h3>
+                    <span id="ins-note-status" class="note-save-status mono-stat">Optional · Auto-saves</span>
+                  </div>
+                  <label class="sr-only" for="ins-note-text">Personal takeaway notes for this lesson</label>
+                  <textarea id="ins-note-text" class="second-brain-textarea" rows="3" maxlength="2000" placeholder="Jot 1–2 sentences in your own words to lock in what you learned (optional)..."></textarea>
+                  <div class="second-brain-link-row">
+                    <label class="sr-only" for="ins-note-link">Project or repository URL</label>
+                    <input id="ins-note-link" class="second-brain-input" type="url" maxlength="300" placeholder="Paste a GitHub repo, simulation, or doc link (optional)" autocomplete="off" />
+                    <a id="btn-open-note-link" class="btn-subtle note-open-link hidden" href="#" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                  </div>
+                </section>
+
                 <div class="step-footer-nav">
                   <button id="btn-step-back-practice" type="button" class="btn-subtle">← Practice</button>
                   <button id="btn-step-next-lesson" type="button" class="btn-lime-cta step-next-cta">
@@ -815,6 +844,97 @@
           <span>Continue with Google</span>
         </button>
         <button type="button" class="btn-subtle" data-close-dialog="login-prompt-dialog">Stay in Preview</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Endowed Progress Onboarding Modal (10-Second Head Start) -->
+  <dialog id="onboarding-dialog" class="hub-dialog onboarding-dialog" aria-labelledby="onboarding-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow-text">Quick Start · 10 Seconds</p>
+        <h2 id="onboarding-title">Claim Your Head Start</h2>
+      </div>
+      <button type="button" class="btn-close" id="btn-onboarding-close" aria-label="Skip head start">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p class="dialog-note">Nobody starts from zero. Check anything you already know—plus you get <strong>+50 XP</strong> just for stepping into the lab.</p>
+      <div id="onboarding-skill-list" class="onboarding-skill-list" role="group" aria-label="Skills you already have">
+        <label class="onboarding-chip">
+          <input type="checkbox" value="binary" />
+          <span class="onboarding-chip-text">Binary &amp; Basic Logic (0s, 1s, AND/OR)</span>
+          <span class="mono-stat onboarding-chip-xp">+25 XP</span>
+        </label>
+        <label class="onboarding-chip">
+          <input type="checkbox" value="coding" />
+          <span class="onboarding-chip-text">Coded Before (Python, C, JS, or Verilog)</span>
+          <span class="mono-stat onboarding-chip-xp">+25 XP</span>
+        </label>
+        <label class="onboarding-chip">
+          <input type="checkbox" value="cli" />
+          <span class="onboarding-chip-text">Used a Terminal / Command Line</span>
+          <span class="mono-stat onboarding-chip-xp">+25 XP</span>
+        </label>
+        <label class="onboarding-chip">
+          <input type="checkbox" value="curious" />
+          <span class="onboarding-chip-text">Curious How CPUs &amp; Microchips Work</span>
+          <span class="mono-stat onboarding-chip-xp">+25 XP</span>
+        </label>
+      </div>
+      <div class="onboarding-reward-bar">
+        <span class="meta-line">Your Starter Boost</span>
+        <strong id="onboarding-xp-preview" class="mono-stat accent-lime-text">+50 XP</strong>
+      </div>
+      <div class="onboarding-actions">
+        <button id="btn-onboarding-claim" type="button" class="btn-lime-cta">
+          <span id="btn-onboarding-claim-label">Claim +50 XP &amp; Start</span>
+          <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 5 7 7-7 7" />
+          </svg>
+        </button>
+        <button id="btn-onboarding-skip" type="button" class="btn-subtle">Skip for now</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Peak-End Rule: Lesson Mastered Victory Recap Modal -->
+  <dialog id="victory-recap-dialog" class="hub-dialog victory-recap-dialog" aria-labelledby="victory-recap-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow-text accent-lime-text">Lesson Mastered · +150 XP</p>
+        <h2 id="victory-recap-title">Milestone Complete!</h2>
+      </div>
+      <button type="button" class="btn-close" data-close-dialog="victory-recap-dialog" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="victory-summary-box">
+        <span class="victory-kicker">What You Just Conquered</span>
+        <p id="victory-takeaway" class="victory-takeaway"></p>
+      </div>
+      <div id="victory-unlocked-box" class="victory-unlocked-box hidden">
+        <span class="victory-kicker">Newly Unlocked</span>
+        <div id="victory-unlocked-list" class="victory-unlocked-list"></div>
+      </div>
+      <div class="victory-progress-strip">
+        <div class="xp-meter-head">
+          <span id="victory-level-progress-label" class="meta-line">Level Progress</span>
+          <strong id="victory-level-progress-pct" class="mono-stat accent-lime-text">0%</strong>
+        </div>
+        <div class="xp-track" aria-hidden="true">
+          <div id="victory-level-progress-fill" class="xp-fill" style="width: 0%"></div>
+        </div>
+        <p id="victory-zeigarnik-nudge" class="victory-nudge"></p>
+      </div>
+      <div class="victory-actions">
+        <button id="btn-victory-continue" type="button" class="btn-lime-cta">
+          <span id="btn-victory-continue-label">Continue to Next Lesson</span>
+          <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 5 7 7-7 7" />
+          </svg>
+        </button>
+        <button id="btn-victory-wrapup" type="button" class="btn-subtle">Wrap Up for Today</button>
       </div>
     </div>
   </dialog>

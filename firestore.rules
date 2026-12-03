@@ -1,5 +1,24 @@
 rules_version = '2';
 
+// =========================================================================
+// Assumed Data Model
+// =========================================================================
+//
+// Collection: users/{uid}/progress
+// Document ID: {slug} (lowercase kebab-case curriculum slug, 3-80 chars)
+// Fields:
+//   - slug: string (required, immutable - must match document ID {slug}, ^[a-z0-9-]{3,}$, 3-80 chars)
+//   - completed_drills: list (required, max 100 entries) - completed drill IDs
+//   - completed_gates: list (required, max 100 entries) - completed mastery gate IDs
+//   - active_node_id: string | null (required, if string: 1-120 chars) - currently focused module ID
+//   - notes: map (optional, max 40 module keys; e.g. M01 -> { text, link, updated_at })
+//   - updated_at: string (optional, max 64 chars) - ISO 8601 timestamp string
+//
+// Access Model:
+//   - Strict per-user ownership (isOwner(uid)) on all CRUD operations.
+//   - Default deny on all other paths.
+// =========================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -28,13 +47,17 @@ service cloud.firestore {
       return val == null || (val is string && val.size() > 0 && val.size() <= maxLen);
     }
 
+    function isValidNotesMap(notes) {
+      return notes is map && notes.size() <= 40;
+    }
+
     // =========================================================================
     // Domain Validators
     // =========================================================================
 
     function isValidProgressDoc(slug) {
       let data = request.resource.data;
-      let allowedKeys = ['slug', 'completed_drills', 'completed_gates', 'active_node_id', 'updated_at'];
+      let allowedKeys = ['slug', 'completed_drills', 'completed_gates', 'active_node_id', 'notes', 'updated_at'];
       let requiredKeys = ['slug', 'completed_drills', 'completed_gates', 'active_node_id'];
 
       return data.keys().hasAll(requiredKeys)
@@ -45,6 +68,7 @@ service cloud.firestore {
         && data.completed_gates is list
         && data.completed_gates.size() <= 100
         && isValidStringOrNull(data.active_node_id, 120)
+        && (!('notes' in data) || isValidNotesMap(data.notes))
         && (!('updated_at' in data) || (data.updated_at is string && data.updated_at.size() <= 64));
     }
 

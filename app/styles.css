@@ -4494,3 +4494,338 @@ body.is-in-workspace #btn-header-continue {
     width: 100%;
   }
 }
+
+/* ============================================================
+   4-PILLAR UX PSYCHOLOGY: WEEKLY GOAL, SECOND BRAIN,
+   ENDOWED ONBOARDING, PEAK-END VICTORY & FOG OF WAR
+   ============================================================ */
+
+/* Pilar 2: Weekly Goal Strip alongside Daily Streak */
+.weekly-goal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border-hairline);
+}
+
+.weekly-goal-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.weekly-goal-val {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.weekly-goal-val.is-hit {
+  color: var(--lime);
+}
+
+.weekly-goal-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wg-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-strong);
+  transition: background-color 200ms var(--ease-out), transform 200ms var(--ease-spring), box-shadow 200ms var(--ease-out);
+}
+
+.wg-dot.is-filled {
+  background: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 0 10px rgba(200, 255, 46, 0.45);
+  transform: scale(1.08);
+}
+
+.weekly-goal-targets {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+}
+
+.wg-target-btn {
+  min-width: 34px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.wg-target-btn:hover {
+  color: var(--text-primary);
+}
+
+.wg-target-btn.is-active {
+  background: var(--lime);
+  color: var(--ink-dark);
+}
+
+/* Pilar 3: Per-Module Second Brain (Notes & Project Link) */
+.second-brain-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.024);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.note-save-status {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.note-save-status.is-saved {
+  color: var(--emerald);
+}
+
+.second-brain-textarea,
+.second-brain-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: vertical;
+  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+
+.second-brain-textarea::placeholder,
+.second-brain-input::placeholder {
+  color: var(--text-muted);
+}
+
+.second-brain-textarea:focus,
+.second-brain-input:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 2px rgba(200, 255, 46, 0.16);
+}
+
+.second-brain-link-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.note-open-link {
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.note-open-link.hidden {
+  display: none;
+}
+
+.node-note-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 229, 153, 0.12);
+  border: 1px solid rgba(0, 229, 153, 0.3);
+  color: var(--emerald);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* Pilar 1: Endowed Progress Onboarding Modal */
+.onboarding-dialog .dialog-head h2,
+.victory-recap-dialog .dialog-head h2 {
+  margin: 4px 0 0;
+}
+
+.onboarding-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 16px;
+}
+
+.onboarding-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 140ms var(--ease-spring);
+}
+
+.onboarding-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.onboarding-chip:has(input:checked) {
+  border-color: rgba(200, 255, 46, 0.55);
+  background: rgba(200, 255, 46, 0.08);
+}
+
+.onboarding-chip input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--lime);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.onboarding-chip-text {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.onboarding-chip-xp {
+  font-size: 12px;
+  color: var(--lime);
+  white-space: nowrap;
+}
+
+.onboarding-reward-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(200, 255, 46, 0.07);
+  border: 1px solid rgba(200, 255, 46, 0.25);
+  margin-bottom: 16px;
+}
+
+.onboarding-actions,
+.victory-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Pilar 4: Peak-End Victory Recap Modal */
+.victory-summary-box,
+.victory-unlocked-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 14px;
+}
+
+.victory-unlocked-box.hidden {
+  display: none;
+}
+
+.victory-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.victory-takeaway {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.victory-unlocked-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.victory-unlocked-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 229, 153, 0.12);
+  border: 1px solid rgba(0, 229, 153, 0.34);
+  color: var(--emerald);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.victory-progress-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.victory-nudge {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Pilar 4: Subtle Fog of War on Locked Modules (reduces cognitive overwhelm) */
+.node-card.status-locked {
+  opacity: 0.56;
+  filter: saturate(0.45);
+  border-style: dashed;
+  transition: opacity 180ms var(--ease-out), filter 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.node-card.status-locked:hover,
+.node-card.status-locked:focus-visible,
+.node-card.status-locked.is-selected {
+  opacity: 0.94;
+  filter: none;
+}
+
+@media (max-width: 768px) {
+  .wg-target-btn {
+    min-height: 36px;
+    min-width: 40px;
+  }
+
+  .onboarding-actions .btn-lime-cta,
+  .victory-actions .btn-lime-cta {
+    width: 100%;
+  }
+}

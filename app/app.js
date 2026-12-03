@@ -9,6 +9,8 @@ const TROPHY_DATES_KEY = "skillbyte_trophy_dates_v1";
 const SOUND_PREF_KEY = "skillbyte_sound_enabled_v1";
 const MUSIC_MOOD_KEY = "skillbyte_music_mood_v1";
 const MUSIC_VOL_KEY = "skillbyte_music_vol_v1";
+const ONBOARDING_KEY = "skillbyte_onboarding_v1";
+const WEEKLY_GOAL_KEY = "skillbyte_weekly_goal_v1";
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 46; // 289.03 for r=46
 const MINI_RING_CIRCUMFERENCE = 2 * Math.PI * 18; // 113.10 for r=18
@@ -60,6 +62,8 @@ const state = {
   archSelectedSlug: null,
   lessonStep: "understand",
   mobileWorkspacePane: "roadmap",
+  onboarding: { completed: false, bonusXp: 0, checkedSkills: [] },
+  weeklyGoalTarget: 3,
   auth: { auth_enabled: false, providers: [], user: null },
   prevMetrics: {
     heroXp: 0,
@@ -1331,12 +1335,17 @@ function saveLocalJson(key, value) {
 }
 
 function loadLocalProgress(slug) {
-  return loadLocalJson(STORAGE_PREFIX + slug, {
+  const prog = loadLocalJson(STORAGE_PREFIX + slug, {
     slug,
     completed_drills: [],
     completed_gates: [],
     active_node_id: null,
+    notes: {},
   });
+  if (!prog.notes || typeof prog.notes !== "object" || Array.isArray(prog.notes)) {
+    prog.notes = {};
+  }
+  return prog;
 }
 
 function saveLocalProgress(progress) {
@@ -1353,7 +1362,33 @@ function hydrateGamificationStorage() {
   state.musicMood = ["lofi", "ambient", "pulse"].includes(savedMood) ? savedMood : "lofi";
   const savedVol = loadLocalJson(MUSIC_VOL_KEY, 0.4);
   state.musicVolume = typeof savedVol === "number" ? Math.max(0, Math.min(1, savedVol)) : 0.4;
+  const savedOnboarding = loadLocalJson(ONBOARDING_KEY, null);
+  if (savedOnboarding && typeof savedOnboarding === "object") {
+    state.onboarding = {
+      completed: Boolean(savedOnboarding.completed),
+      bonusXp: Number(savedOnboarding.bonusXp) || 0,
+      checkedSkills: Array.isArray(savedOnboarding.checkedSkills) ? savedOnboarding.checkedSkills : [],
+    };
+  }
+  const savedGoal = Number(loadLocalJson(WEEKLY_GOAL_KEY, 3));
+  state.weeklyGoalTarget = [2, 3, 5].includes(savedGoal) ? savedGoal : 3;
   syncAudioStudioUI();
+}
+
+function computeWeeklyDays(days) {
+  if (!Array.isArray(days) || days.length === 0) return 0;
+  const now = new Date();
+  const dayOfWeek = now.getDay(); // 0=Sun..6=Sat
+  const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+  const weekKeys = new Set();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    weekKeys.add(
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    );
+  }
+  return new Set(days.filter((k) => weekKeys.has(k))).size;
 }
 
 function recordStudyActivity() {
@@ -1612,7 +1647,9 @@ function computeGlobalStats() {
   }
 
   const overallPct = totalGates ? Math.round((doneGates / totalGates) * 100) : 0;
+  const onboardingBonus = Number(state.onboarding?.bonusXp) || 0;
   const totalXp =
+    onboardingBonus +
     doneDrills * XP_VALUES.drill +
     doneGates * XP_VALUES.gate +
     masteredModules * XP_VALUES.module +
@@ -2671,6 +2708,8 @@ function renderOverview() {
   animateNumber(els.heroDrillsVal, state.prevMetrics.heroDrills, stats.doneDrills, (v) => `${v} / ${stats.totalDrills}`);
   animateNumber(els.heroTrophiesVal, state.prevMetrics.heroTrophies, stats.unlockedCount, (v) => `${v} / ${stats.trophies.length}`);
 
+  renderWeeklyGoalUI();
+
   state.prevMetrics.heroPct = stats.overallPct;
   state.prevMetrics.heroXp = stats.totalXp;
   state.prevMetrics.heroStreak = stats.streak;
@@ -3120,6 +3159,10 @@ function renderTiersRoadmap(curriculum, statusMap) {
             ? `Try ${node.prerequisites.join(", ")} first`
             : "Great place to start";
 
+          const hasNote = Boolean(
+            state.progress?.notes?.[node.id]?.text?.trim() || state.progress?.notes?.[node.id]?.link?.trim()
+          );
+
           return `
             <button type="button" class="node-card status-${st.status} ${selected}" data-node-id="${escapeHtml(node.id)}">
               <div class="node-card-top">
@@ -3130,6 +3173,7 @@ function renderTiersRoadmap(curriculum, statusMap) {
                   <span class="meta-dot" aria-hidden="true">·</span>
                   <span class="meta-text">${loadLabel(node.pedagogy.cognitive_load)}</span>
                   ${node.is_capstone ? '<span class="meta-dot" aria-hidden="true">·</span><span class="capstone-label">Final Project</span>' : ""}
+                  ${hasNote ? '<span class="node-note-badge">Note</span>' : ""}
                 </div>
                 <span class="mono-stat meta-text">${node.pedagogy.session_minutes}m × ${node.pedagogy.sessions_count}</span>
               </div>
@@ -3563,6 +3607,20 @@ function renderInspector(curriculum, statusMap) {
     btnStepNextLabel.textContent = nextMod ? `Next Lesson (${nextMod.id})` : "Back to All Lessons";
   }
 
+  // Hydrate Per-Module Second Brain Notes & Link
+  const noteObj = (state.progress?.notes && state.progress.notes[node.id]) || { text: "", link: "" };
+  const noteTextEl = document.getElementById("ins-note-text");
+  const noteLinkEl = document.getElementById("ins-note-link");
+  const noteStatusEl = document.getElementById("ins-note-status");
+  if (noteTextEl && document.activeElement !== noteTextEl) noteTextEl.value = noteObj.text || "";
+  if (noteLinkEl && document.activeElement !== noteLinkEl) noteLinkEl.value = noteObj.link || "";
+  syncNoteLinkButton(noteObj.link || "");
+  if (noteStatusEl) {
+    const hasSaved = Boolean((noteObj.text || "").trim() || (noteObj.link || "").trim());
+    noteStatusEl.textContent = hasSaved ? "Saved ✓" : "Optional · Auto-saves";
+    noteStatusEl.classList.toggle("is-saved", hasSaved);
+  }
+
   applyLessonStepUI();
 }
 
@@ -3793,10 +3851,12 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
       SoundEngine.play("powerUp");
       triggerConfettiBurst();
       showXpToast("+500 XP", `${getLevelBadge(state.curriculum.slug)} Complete! Awesome work!`);
+      openVictoryRecapModal(nodeId, prevStatusMap, nextStatusMap);
     } else if (!prevModuleMastered && nextModuleMastered) {
       SoundEngine.play("celebrate");
       triggerConfettiBurst();
       showXpToast("+150 XP", `Lesson ${nodeId} Complete!`);
+      openVictoryRecapModal(nodeId, prevStatusMap, nextStatusMap);
     } else if (field === "completed_gates") {
       SoundEngine.play("gate");
       showXpToast("+100 XP", `Milestone ${id} reached!`);
@@ -4411,6 +4471,7 @@ function initWelcomeSplash() {
     setTimeout(() => {
       splash.classList.add("hidden");
       splash.classList.remove("is-exiting");
+      maybeOpenOnboardingDialog();
     }, 280);
   };
 
@@ -4568,7 +4629,253 @@ function initUxOverhaulControls() {
   document.getElementById("btn-step-next-lesson")?.addEventListener("click", goToNextLesson);
 }
 
+function renderWeeklyGoalUI() {
+  const target = state.weeklyGoalTarget || 3;
+  const activeDays = computeWeeklyDays(state.streakDays);
+  const hit = activeDays >= target;
+
+  const textEl = document.getElementById("weekly-goal-text");
+  const dotsEl = document.getElementById("weekly-goal-dots");
+  if (textEl) {
+    textEl.textContent = hit
+      ? `${activeDays} / ${target} days · Goal Hit ✓`
+      : `${activeDays} / ${target} days this week`;
+    textEl.classList.toggle("is-hit", hit);
+  }
+  if (dotsEl) {
+    dotsEl.innerHTML = Array.from({ length: target }, (_, i) => {
+      const filled = i < activeDays ? "is-filled" : "";
+      return `<span class="wg-dot ${filled}"></span>`;
+    }).join("");
+  }
+  document.querySelectorAll("[data-weekly-target]").forEach((btn) => {
+    const active = Number(btn.dataset.weeklyTarget) === target;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+}
+
+function syncNoteLinkButton(rawUrl) {
+  const openBtn = document.getElementById("btn-open-note-link");
+  if (!openBtn) return;
+  const trimmed = String(rawUrl || "").trim();
+  const isValid = /^https?:\/\/[^\s]+$/i.test(trimmed);
+  openBtn.classList.toggle("hidden", !isValid);
+  if (isValid) openBtn.href = trimmed;
+}
+
+function maybeOpenOnboardingDialog() {
+  if (state.onboarding?.completed) return;
+  const stats = computeGlobalStats();
+  if (stats.doneDrills > 0 || stats.doneGates > 0) {
+    state.onboarding = { completed: true, bonusXp: 0, checkedSkills: [] };
+    saveLocalJson(ONBOARDING_KEY, state.onboarding);
+    return;
+  }
+  const dlg = document.getElementById("onboarding-dialog");
+  if (dlg && typeof dlg.showModal === "function" && !dlg.open) {
+    SoundEngine.play("modalOpen");
+    dlg.showModal();
+  }
+}
+
+let victoryNextNodeId = null;
+
+function openVictoryRecapModal(nodeId, prevStatusMap, nextStatusMap) {
+  const dlg = document.getElementById("victory-recap-dialog");
+  if (!dlg || !state.curriculum || typeof dlg.showModal !== "function") return;
+  const nodes = state.curriculum.nodes || [];
+  const node = nodes.find((n) => n.id === nodeId);
+  if (!node) return;
+
+  const titleEl = document.getElementById("victory-recap-title");
+  const takeawayEl = document.getElementById("victory-takeaway");
+  const unlockedBox = document.getElementById("victory-unlocked-box");
+  const unlockedList = document.getElementById("victory-unlocked-list");
+  const progLabel = document.getElementById("victory-level-progress-label");
+  const progPct = document.getElementById("victory-level-progress-pct");
+  const progFill = document.getElementById("victory-level-progress-fill");
+  const nudgeEl = document.getElementById("victory-zeigarnik-nudge");
+  const btnContLabel = document.getElementById("btn-victory-continue-label");
+
+  if (titleEl) titleEl.textContent = `${node.id} · ${node.title}`;
+  if (takeawayEl) takeawayEl.innerHTML = formatCurriculumText(node.theory?.key_takeaway || node.summary || "");
+
+  const newlyUnlocked = nodes.filter((n) => {
+    const wasLocked = prevStatusMap?.get(n.id)?.status === "locked";
+    const nowReady = nextStatusMap?.get(n.id)?.status !== "locked";
+    return wasLocked && nowReady;
+  });
+
+  const curIdx = nodes.findIndex((n) => n.id === nodeId);
+  const fallbackNext = curIdx >= 0 && curIdx + 1 < nodes.length ? nodes[curIdx + 1] : null;
+  const nextTarget = newlyUnlocked[0] || fallbackNext;
+  victoryNextNodeId = nextTarget ? nextTarget.id : null;
+
+  if (unlockedBox && unlockedList) {
+    if (newlyUnlocked.length > 0) {
+      unlockedBox.classList.remove("hidden");
+      unlockedList.innerHTML = newlyUnlocked
+        .map((n) => `<span class="victory-unlocked-chip">${escapeHtml(n.id)} · ${escapeHtml(n.title)}</span>`)
+        .join("");
+    } else {
+      unlockedBox.classList.add("hidden");
+    }
+  }
+
+  const masteredCount = nodes.filter((n) => nextStatusMap?.get(n.id)?.status === "mastered").length;
+  const pct = nodes.length ? Math.round((masteredCount / nodes.length) * 100) : 0;
+  const remaining = Math.max(0, nodes.length - masteredCount);
+
+  if (progLabel) progLabel.textContent = `${getLevelBadge(state.curriculum.slug)} Progress · ${masteredCount}/${nodes.length} lessons`;
+  if (progPct) progPct.textContent = `${pct}%`;
+  if (progFill) progFill.style.width = `${pct}%`;
+  if (nudgeEl) {
+    nudgeEl.textContent =
+      remaining === 0
+        ? "You conquered every lesson in this level! Ready for the next tier on the roadmap."
+        : remaining === 1
+          ? "Only 1 lesson left to finish this entire level—you're right at the finish line!"
+          : `${remaining} lessons remaining in this level. Great momentum!`;
+  }
+  if (btnContLabel) {
+    btnContLabel.textContent = nextTarget ? `Continue to ${nextTarget.id}` : "Back to All Levels";
+  }
+
+  if (!dlg.open) dlg.showModal();
+}
+
+function initUxPsychologyFeatures() {
+  // 1. Endowed Progress Onboarding Modal
+  const onboardingDlg = document.getElementById("onboarding-dialog");
+  const skillList = document.getElementById("onboarding-skill-list");
+  const xpPreview = document.getElementById("onboarding-xp-preview");
+  const claimLabel = document.getElementById("btn-onboarding-claim-label");
+
+  const calcOnboardingBoost = () => {
+    const checked = skillList ? Array.from(skillList.querySelectorAll("input:checked")).map((i) => i.value) : [];
+    const bonusXp = 50 + checked.length * 25;
+    if (xpPreview) xpPreview.textContent = `+${bonusXp} XP`;
+    if (claimLabel) claimLabel.textContent = `Claim +${bonusXp} XP & Start`;
+    return { checked, bonusXp };
+  };
+
+  if (skillList) {
+    skillList.addEventListener("change", () => {
+      SoundEngine.play("tick");
+      calcOnboardingBoost();
+    });
+  }
+
+  const finishOnboarding = (claimBonus) => {
+    const { checked, bonusXp } = calcOnboardingBoost();
+    state.onboarding = {
+      completed: true,
+      bonusXp: claimBonus ? bonusXp : 0,
+      checkedSkills: claimBonus ? checked : [],
+    };
+    saveLocalJson(ONBOARDING_KEY, state.onboarding);
+    if (onboardingDlg?.open) onboardingDlg.close();
+    if (claimBonus) {
+      SoundEngine.play("celebrate");
+      triggerConfettiBurst();
+      showXpToast(`+${bonusXp} XP`, "Head Start unlocked! Your silicon journey is underway.");
+      if (state.activeView === "overview") renderOverview();
+    } else {
+      SoundEngine.play("modalClose");
+    }
+  };
+
+  document.getElementById("btn-onboarding-claim")?.addEventListener("click", () => finishOnboarding(true));
+  document.getElementById("btn-onboarding-skip")?.addEventListener("click", () => finishOnboarding(false));
+  document.getElementById("btn-onboarding-close")?.addEventListener("click", () => finishOnboarding(false));
+
+  // 2. Weekly Goal Target Picker (2d / 3d / 5d)
+  document.querySelectorAll("[data-weekly-target]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextTarget = Number(btn.dataset.weeklyTarget);
+      if (![2, 3, 5].includes(nextTarget)) return;
+      SoundEngine.play("tick");
+      state.weeklyGoalTarget = nextTarget;
+      saveLocalJson(WEEKLY_GOAL_KEY, nextTarget);
+      renderWeeklyGoalUI();
+    });
+  });
+
+  // 3. Per-Module Second Brain Auto-Save (Debounced 500ms)
+  const noteTextEl = document.getElementById("ins-note-text");
+  const noteLinkEl = document.getElementById("ins-note-link");
+  const noteStatusEl = document.getElementById("ins-note-status");
+  let noteSaveTimer = null;
+
+  const scheduleNoteSave = () => {
+    if (!state.curriculum || !state.selectedNodeId) return;
+    const nodeId = state.selectedNodeId;
+    const text = (noteTextEl?.value || "").slice(0, 2000);
+    const link = (noteLinkEl?.value || "").trim().slice(0, 300);
+    syncNoteLinkButton(link);
+
+    if (noteStatusEl) {
+      noteStatusEl.textContent = "Saving...";
+      noteStatusEl.classList.remove("is-saved");
+    }
+
+    if (noteSaveTimer) clearTimeout(noteSaveTimer);
+    noteSaveTimer = setTimeout(() => {
+      if (!state.progress.notes || typeof state.progress.notes !== "object") {
+        state.progress.notes = {};
+      }
+      if (!text.trim() && !link) {
+        delete state.progress.notes[nodeId];
+      } else {
+        state.progress.notes[nodeId] = {
+          text,
+          link,
+          updated_at: new Date().toISOString(),
+        };
+      }
+      saveLocalProgress(state.progress);
+      const isSignedInCloud = Boolean(!state.serverOnline && window.HubFirebase && window.HubFirebase.getUser());
+      if (isSignedInCloud || state.serverOnline) {
+        persistProgress();
+      }
+      if (noteStatusEl) {
+        const hasAny = Boolean(text.trim() || link);
+        noteStatusEl.textContent = hasAny
+          ? isSignedInCloud
+            ? "Cloud synced ✓"
+            : "Saved in browser ✓"
+          : "Optional · Auto-saves";
+        noteStatusEl.classList.toggle("is-saved", hasAny);
+      }
+      const statusMap = computeStatuses(state.curriculum, state.progress);
+      renderTiersRoadmap(state.curriculum, statusMap);
+    }, 500);
+  };
+
+  noteTextEl?.addEventListener("input", scheduleNoteSave);
+  noteLinkEl?.addEventListener("input", scheduleNoteSave);
+
+  // 4. Peak-End Victory Recap Modal Actions
+  const victoryDlg = document.getElementById("victory-recap-dialog");
+  document.getElementById("btn-victory-continue")?.addEventListener("click", () => {
+    SoundEngine.play("select");
+    if (victoryDlg?.open) victoryDlg.close();
+    if (victoryNextNodeId) {
+      selectNode(victoryNextNodeId);
+    } else {
+      switchView("overview");
+    }
+  });
+  document.getElementById("btn-victory-wrapup")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    if (victoryDlg?.open) victoryDlg.close();
+    showXpToast("Session Saved", "Awesome work today! Come back anytime to keep your momentum.");
+  });
+}
+
 GlossaryTooltip.init();
 initUxOverhaulControls();
+initUxPsychologyFeatures();
 initWelcomeSplash();
 boot();
