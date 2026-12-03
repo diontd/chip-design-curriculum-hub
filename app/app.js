@@ -62,6 +62,9 @@ const state = {
   archSelectedSlug: null,
   lessonStep: "understand",
   mobileWorkspacePane: "roadmap",
+  deckOpen: false,
+  profileTab: "bento",
+  resourcesExpanded: false,
   onboarding: { completed: false, bonusXp: 0, checkedSkills: [] },
   weeklyGoalTarget: 3,
   justMasteredNodeId: null,
@@ -2628,6 +2631,14 @@ function updateNavIndicators() {
   els.mobileNavBtns.forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.nav === state.activeView);
   });
+  document.querySelectorAll("[data-island-nav]").forEach((btn) => {
+    const target = btn.dataset.islandNav;
+    const isActive =
+      target === state.activeView ||
+      (target === "overview" && state.activeView === "trophies");
+    btn.classList.toggle("is-active", isActive);
+    btn.setAttribute("aria-current", isActive ? "page" : "false");
+  });
 }
 
 function triggerViewEnterAnimation(viewEl) {
@@ -2635,6 +2646,10 @@ function triggerViewEnterAnimation(viewEl) {
   viewEl.classList.remove("view-animate-in");
   void viewEl.offsetWidth;
   viewEl.classList.add("view-animate-in");
+  clearTimeout(viewEl._enterAnimTimer);
+  viewEl._enterAnimTimer = setTimeout(() => {
+    viewEl.classList.remove("view-animate-in");
+  }, 320);
 }
 
 function switchView(viewName) {
@@ -2650,6 +2665,7 @@ function switchView(viewName) {
       return;
     }
   }
+  closeDeck();
   state.activeView = viewName;
   document.body.classList.toggle("is-in-workspace", viewName === "workspace");
   els.loading.classList.add("hidden");
@@ -3105,6 +3121,10 @@ function renderProgressDeck(curriculum, statusMap) {
 
   els.workspaceLevelCode.textContent = getLevelBadge(curriculum.slug);
   els.workspaceLevelTitle.textContent = stripLevelPrefix(curriculum.title);
+  const metroSub = document.getElementById("metro-progress-summary");
+  if (metroSub) {
+    metroSub.textContent = `${pct}% · ${masteredModules}/${nodes.length} stations`;
+  }
   els.domainChip.textContent = curriculum.domain;
   els.budgetChip.textContent = `${curriculum.learner_profile.daily_session_minutes}m / day`;
 
@@ -3600,7 +3620,9 @@ function renderInspector(curriculum, statusMap) {
     .map((c) => `<li>${formatCurriculumText(c)}</li>`)
     .join("");
 
-  els.insResources.innerHTML = (node.resources || [])
+  const allResources = node.resources || [];
+  const visibleResources = state.resourcesExpanded ? allResources : allResources.slice(0, 3);
+  els.insResources.innerHTML = visibleResources
     .map((r) => {
       const titleEl = r.url
         ? `<a class="resource-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.title)}&nbsp;↗</a>`
@@ -3619,6 +3641,19 @@ function renderInspector(curriculum, statusMap) {
         </div>`;
     })
     .join("");
+
+  const btnMoreRes = document.getElementById("btn-toggle-more-resources");
+  if (btnMoreRes) {
+    const extraCount = allResources.length - 3;
+    if (extraCount > 0) {
+      btnMoreRes.classList.remove("hidden");
+      btnMoreRes.textContent = state.resourcesExpanded
+        ? "Show top 3 only"
+        : `Show ${extraCount} more ${extraCount === 1 ? "resource" : "resources"}`;
+    } else {
+      btnMoreRes.classList.add("hidden");
+    }
+  }
 
   // Sync 3-Step Guided Stepper & Mobile Sticky Bar
   const contextDetails = document.getElementById("ins-context-details");
@@ -3700,16 +3735,49 @@ function centerActiveDagNode() {
   }
 }
 
+const DECK_STEPS = ["understand", "practice", "notes", "verify"];
+
+function openDeck() {
+  state.deckOpen = true;
+  document.body.classList.add("is-deck-open");
+  const inspector = document.getElementById("section-inspector");
+  const backdrop = document.getElementById("deck-backdrop");
+  if (inspector) {
+    inspector.classList.add("is-deck-open");
+    inspector.scrollTop = 0;
+  }
+  if (backdrop) backdrop.classList.remove("hidden");
+}
+
+function closeDeck() {
+  state.deckOpen = false;
+  document.body.classList.remove("is-deck-open");
+  const inspector = document.getElementById("section-inspector");
+  const backdrop = document.getElementById("deck-backdrop");
+  if (inspector) inspector.classList.remove("is-deck-open");
+  if (backdrop) backdrop.classList.add("hidden");
+}
+
 function applyLessonStepUI(direction = null) {
-  const step = state.lessonStep || "understand";
+  const step = DECK_STEPS.includes(state.lessonStep) ? state.lessonStep : "understand";
+  const stepIdx = DECK_STEPS.indexOf(step);
+
   document.querySelectorAll("[data-lesson-step]").forEach((btn) => {
     const active = btn.dataset.lessonStep === step;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-selected", String(active));
   });
+
+  document.querySelectorAll("[data-deck-seg]").forEach((seg) => {
+    const idx = Number(seg.dataset.deckSeg);
+    seg.classList.toggle("is-active", idx === stepIdx);
+    seg.classList.toggle("is-passed", idx < stepIdx);
+  });
+
   const panes = {
     understand: document.getElementById("lesson-pane-understand"),
     practice: document.getElementById("lesson-pane-practice"),
+    notes: document.getElementById("lesson-pane-notes"),
     verify: document.getElementById("lesson-pane-verify"),
   };
   Object.entries(panes).forEach(([key, pane]) => {
@@ -3726,36 +3794,22 @@ function applyLessonStepUI(direction = null) {
 }
 
 function setLessonStep(step) {
-  const order = { understand: 0, practice: 1, verify: 2 };
-  const prevIdx = order[state.lessonStep || "understand"] ?? 0;
-  const nextIdx = order[step] ?? 0;
+  if (!DECK_STEPS.includes(step)) return;
+  const prevIdx = DECK_STEPS.indexOf(state.lessonStep || "understand");
+  const nextIdx = DECK_STEPS.indexOf(step);
   const direction = nextIdx < prevIdx ? "back" : "forward";
   state.lessonStep = step;
   applyLessonStepUI(direction);
-  if (window.innerWidth <= 900) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else {
-    const insPanel = document.getElementById("section-inspector");
-    if (insPanel) insPanel.scrollTop = 0;
-  }
+  const insPanel = document.getElementById("section-inspector");
+  if (insPanel) insPanel.scrollTop = 0;
 }
 
 function setMobileWorkspacePane(pane) {
-  const prevPane = state.mobileWorkspacePane;
   state.mobileWorkspacePane = pane;
-  if (els.workspaceView) {
-    els.workspaceView.classList.toggle("is-mobile-lesson-open", pane === "lesson");
-  }
-  if (window.innerWidth <= 900 && prevPane !== pane) {
-    const targetEl = pane === "lesson"
-      ? document.getElementById("section-inspector")
-      : document.getElementById("section-roadmap");
-    if (targetEl) {
-      targetEl.classList.remove("mobile-pane-enter-lesson", "mobile-pane-enter-list");
-      void targetEl.offsetWidth;
-      targetEl.classList.add(pane === "lesson" ? "mobile-pane-enter-lesson" : "mobile-pane-enter-list");
-    }
-    window.scrollTo({ top: 0, behavior: "instant" });
+  if (pane === "lesson") {
+    openDeck();
+  } else {
+    closeDeck();
   }
 }
 
@@ -4005,25 +4059,25 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
 function selectNode(nodeId) {
   const isNewNode = state.selectedNodeId !== nodeId;
   state.selectedNodeId = nodeId;
-  if (isNewNode) state.lessonStep = "understand";
-  renderWorkspace();
-  if (window.innerWidth <= 900) {
-    setMobileWorkspacePane("lesson");
+  if (isNewNode) {
+    state.lessonStep = "understand";
+    state.resourcesExpanded = false;
   }
+  renderWorkspace();
+  openDeck();
 }
 
 function startModuleSession(nodeId) {
   const isNewNode = state.selectedNodeId !== nodeId;
   state.selectedNodeId = nodeId;
-  if (isNewNode) state.lessonStep = "understand";
+  if (isNewNode) {
+    state.lessonStep = "understand";
+    state.resourcesExpanded = false;
+  }
   state.progress.active_node_id = nodeId;
   renderWorkspace();
   persistProgress();
-  if (window.innerWidth <= 900) {
-    setMobileWorkspacePane("lesson");
-  } else {
-    document.getElementById("section-inspector").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  openDeck();
 }
 
 async function loadCurriculum(slug, focusNodeId = null) {
@@ -4158,14 +4212,20 @@ async function boot() {
     const initialStats = computeGlobalStats();
     syncTrophyUnlocks(initialStats, false);
 
-    state.activeView = "overview";
-    document.body.classList.remove("is-in-workspace");
-    els.loading.classList.add("hidden");
-    els.overviewView.classList.remove("hidden");
-    updateNavIndicators();
-    renderOverview();
-    triggerViewEnterAnimation(els.overviewView);
-    syncAllSegmentedSliders();
+    // Layer 2 Default Landing: Land directly on Active Level Metro Track (< 3s Time-to-Start)
+    const rec = pickRecommendedLevel();
+    if (rec) {
+      await loadCurriculum(rec.slug);
+    } else {
+      state.activeView = "overview";
+      document.body.classList.remove("is-in-workspace");
+      els.loading.classList.add("hidden");
+      els.overviewView.classList.remove("hidden");
+      updateNavIndicators();
+      renderOverview();
+      triggerViewEnterAnimation(els.overviewView);
+      syncAllSegmentedSliders();
+    }
     if (staticMode) {
       hydrateStaticSummariesInBackground(list);
     }
@@ -4218,7 +4278,7 @@ function openBackupDialog() {
 els.brandHome.addEventListener("click", (e) => {
   e.preventDefault();
   SoundEngine.play("tick");
-  switchView("overview");
+  switchView("workspace");
 });
 
 els.navLinks.forEach((btn) => {
@@ -4285,7 +4345,7 @@ if (els.btnArchOpenLevel) {
 
 els.btnBackOverview.addEventListener("click", () => {
   SoundEngine.play("tick");
-  switchView("overview");
+  openCommandPalette();
 });
 
 els.btnOpenAllTrophies.addEventListener("click", () => {
@@ -4992,8 +5052,270 @@ function initUxPsychologyFeatures() {
   });
 }
 
+function setProfileTab(tabKey) {
+  if (tabKey === "trophies") {
+    switchView("trophies");
+    return;
+  }
+  if (tabKey === "backup") {
+    openBackupDialog();
+    return;
+  }
+  state.profileTab = tabKey === "explore" ? "explore" : "bento";
+  const paneBento = document.getElementById("profile-pane-bento");
+  const paneExplore = document.getElementById("profile-pane-explore");
+  if (paneBento) paneBento.classList.toggle("hidden", state.profileTab !== "bento");
+  if (paneExplore) paneExplore.classList.toggle("hidden", state.profileTab !== "explore");
+
+  document.querySelectorAll("[data-profile-tab]").forEach((btn) => {
+    const active = btn.dataset.profileTab === state.profileTab;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  syncAllSegmentedSliders();
+}
+
+function renderCommandPaletteResults(query = "") {
+  const container = document.getElementById("cmd-palette-results");
+  if (!container) return;
+  const q = String(query || "").trim().toLowerCase();
+  const blocks = [];
+
+  // 1. Active Level Stations
+  if (state.curriculum && Array.isArray(state.curriculum.nodes)) {
+    const badge = getLevelBadge(state.curriculum.slug);
+    const matchingNodes = state.curriculum.nodes.filter((n) => {
+      if (!q) return true;
+      return `${n.id} ${n.title} ${n.summary || ""}`.toLowerCase().includes(q);
+    });
+    if (matchingNodes.length > 0) {
+      blocks.push(`<div class="cmd-group-label">Stations in ${escapeHtml(badge)}</div>`);
+      matchingNodes.slice(0, 8).forEach((n) => {
+        blocks.push(`
+          <button type="button" class="cmd-item" data-cmd-node="${escapeHtml(n.id)}">
+            <span class="cmd-item-main">
+              <span class="mono-code">${escapeHtml(n.id)}</span>
+              <span class="cmd-item-title">${escapeHtml(n.title)}</span>
+            </span>
+            <span class="cmd-item-meta">${n.pedagogy.session_minutes}m × ${n.pedagogy.sessions_count}</span>
+          </button>`);
+      });
+    }
+  }
+
+  // 2. All 18 Levels
+  const matchingLevels = (state.manifest || []).filter((item) => {
+    if (!q) return true;
+    const badge = getLevelBadge(item.slug);
+    return `${badge} ${item.title} ${item.slug}`.toLowerCase().includes(q);
+  });
+  if (matchingLevels.length > 0) {
+    blocks.push(`<div class="cmd-group-label">All Levels (${matchingLevels.length})</div>`);
+    matchingLevels.forEach((item) => {
+      const badge = getLevelBadge(item.slug);
+      const isCurrent = state.curriculum?.slug === item.slug;
+      blocks.push(`
+        <button type="button" class="cmd-item" data-cmd-slug="${escapeHtml(item.slug)}">
+          <span class="cmd-item-main">
+            <span class="mono-code">${escapeHtml(badge)}</span>
+            <span class="cmd-item-title">${escapeHtml(stripLevelPrefix(item.title))}</span>
+          </span>
+          <span class="cmd-item-meta">${isCurrent ? "Current" : `${item.node_count} stations`}</span>
+        </button>`);
+    });
+  }
+
+  container.innerHTML = blocks.length
+    ? blocks.join("")
+    : `<div class="inspector-empty"><p>No matching level or station for "${escapeHtml(q)}".</p></div>`;
+
+  container.querySelectorAll("[data-cmd-node]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SoundEngine.play("select");
+      document.getElementById("command-palette-dialog")?.close();
+      if (state.activeView !== "workspace") switchView("workspace");
+      selectNode(btn.dataset.cmdNode);
+    });
+  });
+
+  container.querySelectorAll("[data-cmd-slug]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SoundEngine.play("select");
+      document.getElementById("command-palette-dialog")?.close();
+      loadCurriculum(btn.dataset.cmdSlug);
+    });
+  });
+}
+
+function openCommandPalette() {
+  const dlg = document.getElementById("command-palette-dialog");
+  const input = document.getElementById("cmd-palette-input");
+  if (!dlg || typeof dlg.showModal !== "function") return;
+  if (input) input.value = "";
+  renderCommandPaletteResults("");
+  SoundEngine.play("modalOpen");
+  if (!dlg.open) dlg.showModal();
+  requestAnimationFrame(() => input?.focus());
+}
+
+function focusActiveMetroStation() {
+  const scrollAndPulse = () => {
+    const target =
+      document.querySelector(".node-card.is-next-target") ||
+      document.querySelector(".node-card.status-in_progress") ||
+      document.querySelector(".node-card.status-ready") ||
+      document.querySelector(".node-card");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.classList.remove("is-just-unlocked");
+      void target.offsetWidth;
+      target.classList.add("is-just-unlocked");
+    }
+  };
+  if (state.deckOpen) closeDeck();
+  if (state.activeView !== "workspace") {
+    switchView("workspace");
+    setTimeout(scrollAndPulse, 180);
+  } else {
+    scrollAndPulse();
+  }
+}
+
+function initHybridArchitectureControls() {
+  // 1. Floating Island Navigation
+  document.querySelectorAll("[data-island-nav]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SoundEngine.play("tick");
+      const targetView = btn.dataset.islandNav;
+      if (targetView === "overview") {
+        setProfileTab("bento");
+      }
+      switchView(targetView);
+    });
+  });
+
+  document.getElementById("btn-island-focus")?.addEventListener("click", () => {
+    SoundEngine.play("select");
+    focusActiveMetroStation();
+  });
+
+  document.getElementById("btn-island-search")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    openCommandPalette();
+  });
+
+  // Cmd+K / Ctrl+K Global Command Palette Shortcut
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openCommandPalette();
+    } else if (e.key === "Escape" && state.deckOpen) {
+      const anyModalOpen = document.querySelector("dialog[open]");
+      if (!anyModalOpen) {
+        SoundEngine.play("modalClose");
+        closeDeck();
+      }
+    } else if (state.deckOpen && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      const tag = (document.activeElement?.tagName || "").toLowerCase();
+      if (tag === "textarea" || tag === "input" || tag === "select") return;
+      const curIdx = DECK_STEPS.indexOf(state.lessonStep || "understand");
+      const nextIdx = e.key === "ArrowRight" ? curIdx + 1 : curIdx - 1;
+      if (nextIdx >= 0 && nextIdx < DECK_STEPS.length) {
+        SoundEngine.play("tick");
+        setLessonStep(DECK_STEPS[nextIdx]);
+      }
+    }
+  });
+
+  const cmdInput = document.getElementById("cmd-palette-input");
+  cmdInput?.addEventListener("input", () => renderCommandPaletteResults(cmdInput.value));
+  cmdInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      SoundEngine.play("modalClose");
+      document.getElementById("command-palette-dialog")?.close();
+    }
+  });
+
+  const cmdDialog = document.getElementById("command-palette-dialog");
+  cmdDialog?.addEventListener("click", (e) => {
+    const rect = cmdDialog.getBoundingClientRect();
+    const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+    if (!inside) {
+      SoundEngine.play("modalClose");
+      cmdDialog.close();
+    }
+  });
+
+  // 2. Single-Card Deck Backdrop Close, 4-Card Navigation & Swipe Gestures
+  document.getElementById("deck-backdrop")?.addEventListener("click", () => {
+    SoundEngine.play("modalClose");
+    closeDeck();
+  });
+
+  document.getElementById("btn-step-to-notes")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    setLessonStep("notes");
+  });
+  document.getElementById("btn-step-back-notes")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    setLessonStep("notes");
+  });
+
+  document.getElementById("btn-toggle-more-resources")?.addEventListener("click", () => {
+    SoundEngine.play("tick");
+    state.resourcesExpanded = !state.resourcesExpanded;
+    renderWorkspace();
+  });
+
+  // Touch Swipe Left/Right inside Single-Card Deck
+  const deckEl = document.getElementById("section-inspector");
+  if (deckEl) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    deckEl.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!state.deckOpen || e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+    deckEl.addEventListener(
+      "touchend",
+      (e) => {
+        if (!state.deckOpen || e.changedTouches.length !== 1) return;
+        const tag = (e.target?.tagName || "").toLowerCase();
+        if (tag === "textarea" || tag === "input" || tag === "select") return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          const curIdx = DECK_STEPS.indexOf(state.lessonStep || "understand");
+          const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+          if (nextIdx >= 0 && nextIdx < DECK_STEPS.length) {
+            SoundEngine.play("tick");
+            triggerHaptic(6);
+            setLessonStep(DECK_STEPS[nextIdx]);
+          }
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  // 3. Profile Bento Sub-Tabs
+  document.querySelectorAll("[data-profile-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SoundEngine.play("tick");
+      setProfileTab(btn.dataset.profileTab || "bento");
+    });
+  });
+}
+
 GlossaryTooltip.init();
 initUxOverhaulControls();
 initUxPsychologyFeatures();
+initHybridArchitectureControls();
 initWelcomeSplash();
 boot();

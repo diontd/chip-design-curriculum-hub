@@ -215,7 +215,7 @@ summary:focus-visible,
 
 @keyframes view-enter {
   from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; transform: none; }
 }
 
 /* Pointer-Reactive Spotlight Surface */
@@ -3853,7 +3853,8 @@ summary:focus-visible,
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 14px 20px;
   margin-bottom: 22px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border-hairline);
@@ -5196,5 +5197,530 @@ body.is-in-workspace #btn-header-continue {
   .wg-target-btn:active,
   .onboarding-chip:active {
     transform: none !important;
+  }
+}
+
+/* ============================================================
+   4-LAYER HYBRID ARCHITECTURE
+   (L1: Zero-Chrome + Floating Island, L2: Metro Rail,
+    L3: Swipeable 4-Card Deck Overlay, L4: Sub-Tabbed Bento)
+   ============================================================ */
+
+/* Layer 1: Zero-Chrome Shell & Floating Island */
+.app-shell {
+  padding-bottom: 112px;
+}
+
+.topbar.zero-chrome-bar {
+  height: 58px;
+  border-bottom: 0;
+  margin-bottom: 10px;
+  background: transparent;
+  transition: opacity 200ms var(--ease-out);
+}
+
+body.is-deck-open .topbar.zero-chrome-bar {
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+body.is-deck-open {
+  overflow: hidden;
+}
+
+/* Peripheral Vision Restraint when Single-Card Deck is Open */
+body.is-deck-open .dag-edge-pulse,
+body.is-deck-open .xp-fill::after,
+body.is-deck-open .deck-progress-fill::after,
+body.is-deck-open .geo-float-a,
+body.is-deck-open .geo-float-b,
+body.is-deck-open .geo-float-c {
+  animation-play-state: paused !important;
+}
+
+.floating-island {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  max-width: calc(100vw - 24px);
+  border-radius: var(--radius-pill);
+  background: rgba(14, 17, 24, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  transition: transform 240ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+
+body.is-deck-open .floating-island {
+  transform: translate3d(-50%, 116px, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 200ms ease-in, opacity 180ms ease-in;
+}
+
+.island-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 110ms var(--ease-out);
+}
+
+.island-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.island-btn:active {
+  transform: scale(0.95);
+}
+
+.island-btn.is-active {
+  background: var(--lime);
+  color: var(--ink-dark);
+}
+
+.island-btn-focus {
+  color: var(--lime);
+}
+
+.island-btn-focus:hover {
+  color: var(--ink-dark);
+  background: var(--lime);
+}
+
+.island-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Command Palette Modal (Cmd+K / Search) */
+.command-palette-dialog {
+  width: min(560px, calc(100vw - 24px));
+}
+
+.cmd-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.cmd-search-wrap .search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.cmd-search-wrap .search-input {
+  width: 100%;
+  padding-left: 36px;
+  min-height: 44px;
+}
+
+.cmd-palette-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(52vh, 380px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.cmd-group-label {
+  margin: 8px 0 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.cmd-item:hover,
+.cmd-item:focus-visible {
+  border-color: rgba(200, 255, 46, 0.5);
+  background: rgba(200, 255, 46, 0.07);
+  outline: none;
+}
+
+.cmd-item-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.cmd-item-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmd-item-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Layer 2: Centered Linear Rail / Metro Track Canvas */
+.workspace-view {
+  max-width: 860px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.metro-top-bar {
+  padding: 6px 0 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.btn-level-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(200, 255, 46, 0.42);
+  background: rgba(200, 255, 46, 0.1);
+  color: var(--lime);
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.btn-level-switcher:hover {
+  background: rgba(200, 255, 46, 0.18);
+}
+
+.btn-level-switcher .mono-code {
+  color: var(--lime);
+  background: transparent;
+  padding: 0;
+}
+
+.metro-title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metro-progress-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* Show Progress & Filter Toggle on ALL screens; hide bulky Hero Deck by default so Metro Rail starts near y=0! */
+.ws-filter-toggle-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+#section-spotlight {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#spotlight-card {
+  display: none;
+}
+
+#ws-progress-deck:not(.is-expanded) {
+  display: none !important;
+}
+
+.workspace-grid {
+  display: block;
+}
+
+.roadmap-panel {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Vertical Metro Track Rail Spine + Station Junction Dots */
+.node-list {
+  position: relative;
+  padding-left: 28px;
+}
+
+.node-list::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 18px;
+  bottom: 18px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(200, 255, 46, 0.35), rgba(255, 255, 255, 0.12));
+}
+
+.node-list .node-card {
+  position: relative;
+}
+
+.node-list .node-card::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg-canvas);
+  border: 2px solid var(--border-strong);
+  z-index: 2;
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+
+.node-list .node-card.status-mastered::before {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-soft);
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+}
+
+.node-list .node-card.is-next-target::before,
+.node-list .node-card.status-in_progress::before {
+  background: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 0 0 4px rgba(200, 255, 46, 0.2), 0 0 14px rgba(200, 255, 46, 0.55);
+}
+
+/* Layer 3: Centered Swipeable 4-Card Single-Card Deck Overlay */
+.deck-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(6, 7, 9, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: deck-fade-in 200ms var(--ease-out) both;
+}
+
+.deck-backdrop.hidden {
+  display: none !important;
+}
+
+@keyframes deck-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes deck-card-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 18px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+.single-card-deck {
+  display: none !important;
+}
+
+.single-card-deck.is-deck-open {
+  display: block !important;
+  position: fixed !important;
+  top: 56px !important;
+  left: 50% !important;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 150;
+  width: min(680px, calc(100vw - 28px));
+  max-height: calc(100vh - 96px) !important;
+  overflow-y: auto;
+  padding: 18px 24px 24px !important;
+  border-radius: var(--radius-outer);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8);
+  animation: deck-card-rise 240ms var(--ease-out) both;
+}
+
+.deck-top-chrome {
+  position: sticky;
+  top: -18px;
+  z-index: 20;
+  margin: -18px -24px 16px;
+  padding: 14px 24px 12px;
+  background: rgba(16, 18, 24, 0.96);
+  border-bottom: 1px solid var(--border-hairline);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.deck-seg-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.deck-seg {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: background-color 220ms var(--ease-out);
+}
+
+.deck-seg.is-passed {
+  background: var(--emerald-soft);
+}
+
+.deck-seg.is-active {
+  background: var(--lime);
+}
+
+.deck-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.deck-4-tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Layer 4: Sub-Tabbed Bento Grid Profile */
+.profile-subtabs {
+  max-width: 100%;
+}
+
+.profile-subpane.hidden {
+  display: none;
+}
+
+.profile-subpane {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .skill-page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .profile-subtabs {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .island-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .island-kbd {
+    display: none;
+  }
+
+  .btn-level-switcher {
+    min-height: 44px;
+  }
+
+  .node-list {
+    padding-left: 22px;
+  }
+
+  .node-list::before {
+    left: 6px;
+  }
+
+  .node-list .node-card::before {
+    left: -21px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .single-card-deck.is-deck-open {
+    top: 10px;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-height: none;
+    transform: none;
+    padding: 14px 16px 20px !important;
+    animation: pane-slide-in-right 230ms var(--ease-out) both;
+  }
+
+  .deck-top-chrome {
+    top: -14px;
+    margin: -14px -16px 14px;
+    padding: 12px 16px 10px;
+  }
+
+  .deck-4-tabs .step-label {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .single-card-deck.is-deck-open,
+  .deck-backdrop {
+    animation: none !important;
   }
 }
