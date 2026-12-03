@@ -21,14 +21,14 @@ const XP_VALUES = {
 };
 
 const RANK_LADDER = [
-  { name: "Silicon Initiate", minXp: 0, tagline: "Master hardware thinking, CMOS switches, and combinational logic." },
-  { name: "Logic Tinkerer", minXp: 500, tagline: "Synthesize clean datapaths and analyze timing paths with confidence." },
-  { name: "RTL Builder", minXp: 1500, tagline: "Architect production-grade SystemVerilog blocks and pipelines." },
-  { name: "Pipeline Architect", minXp: 3200, tagline: "Design hazard-free RISC-V cores, caches, and SoC interconnects." },
-  { name: "Verification Sentinel", minXp: 6000, tagline: "Hunt subtle corner-case bugs with assertions, formal proofs, and UVM." },
-  { name: "Timing Closer", minXp: 10000, tagline: "Conquer multi-corner STA, floorplanning, CTS, and physical signoff." },
-  { name: "Tape-Out Lead", minXp: 14500, tagline: "Drive full RTL-to-GDSII signoff closure across complex silicon." },
-  { name: "Principal Silicon Architect", minXp: 18000, tagline: "Apex mastery across microarchitecture, verification, and physical signoff." },
+  { name: "Chip Explorer", minXp: 0, tagline: "Start with the basics: how simple on/off switches combine to make smart circuits." },
+  { name: "Logic Tinkerer", minXp: 500, tagline: "Build clean data paths and read circuit timing with growing confidence." },
+  { name: "Circuit Builder", minXp: 1500, tagline: "Write clean, real-world hardware blocks and step-by-step pipelines." },
+  { name: "Pipeline Architect", minXp: 3200, tagline: "Design smooth RISC-V processors, fast memory caches, and chip highways." },
+  { name: "Bug Hunter", minXp: 6000, tagline: "Track down tricky edge-case bugs using smart checks and formal proofs." },
+  { name: "Timing Pro", minXp: 10000, tagline: "Keep signals fast and reliable across real-world chip layouts and temperatures." },
+  { name: "Tape-Out Lead", minXp: 14500, tagline: "Take a complete chip design all the way from code to factory-ready layout." },
+  { name: "Principal Chip Architect", minXp: 18000, tagline: "Top-tier mastery across chip architecture, bug-hunting, and physical layout." },
 ];
 
 const state = {
@@ -1429,10 +1429,10 @@ function stripLevelPrefix(title) {
 }
 
 function statusLabel(status) {
-  if (status === "mastered") return "Mastered";
+  if (status === "mastered") return "Completed";
   if (status === "in_progress") return "In Progress";
   if (status === "ready") return "Ready";
-  return "Locked";
+  return "Up Next";
 }
 
 function loadLabel(load) {
@@ -1480,7 +1480,7 @@ const TROPHY_CATALOG = [
   {
     id: "first_spark",
     title: "First Spark",
-    desc: "Complete your very first practice drill or mastery gate.",
+    desc: "Finish your very first hands-on practice or milestone check.",
     evaluate: (s) => {
       const done = s.doneDrills + s.doneGates;
       return { unlocked: done >= 1, progressText: `${Math.min(done, 1)} / 1 completed` };
@@ -1488,35 +1488,35 @@ const TROPHY_CATALOG = [
   },
   {
     id: "gate_breaker",
-    title: "Gate Breaker",
-    desc: "Clear 5 Mastery Gates across any Chip Design level.",
+    title: "Milestone Maker",
+    desc: "Reach 5 milestones across any Chip Design level.",
     evaluate: (s) => ({
       unlocked: s.doneGates >= 5,
-      progressText: `${Math.min(s.doneGates, 5)} / 5 gates`,
+      progressText: `${Math.min(s.doneGates, 5)} / 5 milestones`,
     }),
   },
   {
     id: "drill_sprinter",
-    title: "Drill Sprinter",
-    desc: "Complete 10 hands-on engineering practice drills.",
+    title: "Practice Pro",
+    desc: "Complete 10 hands-on practice sessions.",
     evaluate: (s) => ({
       unlocked: s.doneDrills >= 10,
-      progressText: `${Math.min(s.doneDrills, 10)} / 10 drills`,
+      progressText: `${Math.min(s.doneDrills, 10)} / 10 practices`,
     }),
   },
   {
     id: "module_master",
-    title: "Module Master",
-    desc: "Clear every mastery gate in a complete module.",
+    title: "Lesson Finisher",
+    desc: "Complete every milestone in a full lesson.",
     evaluate: (s) => ({
       unlocked: s.masteredModules >= 1,
-      progressText: `${Math.min(s.masteredModules, 1)} / 1 module`,
+      progressText: `${Math.min(s.masteredModules, 1)} / 1 lesson`,
     }),
   },
   {
     id: "night_owl",
     title: "Night Owl",
-    desc: "Log silicon study progress between 10 PM and 4 AM.",
+    desc: "Log study progress during a late-night session (10 PM – 4 AM).",
     evaluate: (s) => ({
       unlocked: s.nightOwlEarned,
       progressText: s.nightOwlEarned ? "Earned late-night" : "Study 10 PM – 4 AM",
@@ -1524,8 +1524,8 @@ const TROPHY_CATALOG = [
   },
   {
     id: "streak_forger",
-    title: "Streak Forger",
-    desc: "Maintain a 3-day consecutive chip design streak.",
+    title: "Streak Builder",
+    desc: "Show up and learn 3 days in a row.",
     evaluate: (s) => ({
       unlocked: s.streak >= 3,
       progressText: `${Math.min(s.streak, 3)} / 3 days`,
@@ -1533,8 +1533,8 @@ const TROPHY_CATALOG = [
   },
   {
     id: "core_architect",
-    title: "Core Architect",
-    desc: "Complete all Mastery Gates in any Core Level (L1–L6).",
+    title: "Core Builder",
+    desc: "Finish all milestones in any Core Level (L1–L6).",
     evaluate: (s) => ({
       unlocked: s.completedCoreLevels >= 1,
       progressText: `${Math.min(s.completedCoreLevels, 1)} / 1 core level`,
@@ -1542,8 +1542,8 @@ const TROPHY_CATALOG = [
   },
   {
     id: "track_pioneer",
-    title: "Track Pioneer",
-    desc: "Make progress inside any Specialization Track (A, B, or C).",
+    title: "Track Explorer",
+    desc: "Start exploring any Specialization Track (A, B, or C).",
     evaluate: (s) => ({
       unlocked: s.startedTrackLevels >= 1,
       progressText: `${Math.min(s.startedTrackLevels, 1)} / 1 track started`,
@@ -1551,8 +1551,8 @@ const TROPHY_CATALOG = [
   },
   {
     id: "capstone_victor",
-    title: "Capstone Victor",
-    desc: "Master a capstone module at the end of a level.",
+    title: "Project Finisher",
+    desc: "Complete a final capstone project at the end of a level.",
     evaluate: (s) => ({
       unlocked: s.capstonesMastered >= 1,
       progressText: `${Math.min(s.capstonesMastered, 1)} / 1 capstone`,
@@ -1560,8 +1560,8 @@ const TROPHY_CATALOG = [
   },
   {
     id: "tapeout_legend",
-    title: "Tape-Out Legend",
-    desc: "Master 3 or more full Chip Design levels.",
+    title: "Chip Design Legend",
+    desc: "Complete 3 or more full Chip Design levels.",
     evaluate: (s) => ({
       unlocked: s.completedLevels >= 3,
       progressText: `${Math.min(s.completedLevels, 3)} / 3 levels`,
@@ -2235,8 +2235,8 @@ function updateArchTelemetry(archData, frontier, inspected) {
   if (els.archPowerBadge) {
     els.archPowerBadge.textContent =
       chargingCount > 0
-        ? `${energizedCount} / 18 Energized · ${chargingCount} Charging`
-        : `${energizedCount} / 18 Layers Energized`;
+        ? `${energizedCount} / 18 Completed · ${chargingCount} In Progress`
+        : `${energizedCount} / 18 Layers Lit`;
   }
 
   // Frontier Motivation Card
@@ -2248,14 +2248,14 @@ function updateArchTelemetry(archData, frontier, inspected) {
 
     const remainingGates = Math.max(0, frontier.totalGates - frontier.doneGates);
     if (energizedCount === 18) {
-      els.archFrontierNudge.textContent = "All 18 silicon layers are 100% energized. Principal Silicon Architect mastery achieved.";
+      els.archFrontierNudge.textContent = "All 18 layers are lit up! You've reached Principal Chip Architect.";
     } else if (frontier.stateKey === "charging") {
       els.archFrontierNudge.textContent =
         remainingGates > 0
-          ? `${remainingGates} mastery ${remainingGates === 1 ? "gate" : "gates"} remaining to fully energize ${frontier.label} and power the next layer.`
-          : `Finish remaining drills to complete ${frontier.label}.`;
+          ? `Just ${remainingGates} ${remainingGates === 1 ? "milestone" : "milestones"} left to finish ${frontier.label} and light up the next layer!`
+          : `Wrap up the remaining practices to complete ${frontier.label}.`;
     } else {
-      els.archFrontierNudge.textContent = `Complete 1 drill in ${frontier.label} (${frontier.nextNodeId}) to ignite this silicon wafer and start your charge.`;
+      els.archFrontierNudge.textContent = `Try 1 quick practice in ${frontier.label} (${frontier.nextNodeId}) to light up this layer!`;
     }
   }
 
@@ -2271,22 +2271,22 @@ function updateArchInspector(lvl) {
     els.archInspectState.className = `arch-state-label is-${lvl.stateKey}`;
     els.archInspectState.textContent =
       lvl.stateKey === "energized"
-        ? `ENERGIZED · 100%`
+        ? `COMPLETED · 100%`
         : lvl.stateKey === "charging"
-          ? `CHARGING · ${lvl.pct}%`
-          : `STANDBY · 0%`;
+          ? `IN PROGRESS · ${lvl.pct}%`
+          : `UP NEXT · 0%`;
   }
 
   els.pyramidReadoutTitle.textContent = `${lvl.label} · ${lvl.title}`;
   els.pyramidReadoutMeta.textContent =
     lvl.stateKey === "energized"
-      ? `Fully mastered (${lvl.hours}h curriculum). All mastery gates cleared—signal power flows upward cleanly.`
+      ? `All done (${lvl.hours}h level)! Every milestone is complete—awesome work.`
       : lvl.stateKey === "charging"
-        ? `Active focus: ${lvl.nextNodeId}${lvl.nextNodeTitle ? ` (${lvl.nextNodeTitle})` : ""}. Clear gates to energize this wafer to 100%.`
-        : `Ready to ignite (${lvl.totalModules} modules · ${lvl.hours}h). Click below to enter ${lvl.label} and start charging.`;
+        ? `Up next: ${lvl.nextNodeId}${lvl.nextNodeTitle ? ` (${lvl.nextNodeTitle})` : ""}. Check off milestones to finish this layer.`
+        : `Ready when you are (${lvl.totalModules} lessons · ~${lvl.hours}h). Click below to jump into ${lvl.label}.`;
 
   if (els.archInspectModCount) {
-    els.archInspectModCount.textContent = `${lvl.masteredModules} / ${lvl.totalModules} modules`;
+    els.archInspectModCount.textContent = `${lvl.masteredModules} / ${lvl.totalModules} lessons`;
   }
 
   if (els.archModuleLeds) {
@@ -2300,7 +2300,7 @@ function updateArchInspector(lvl) {
           : idx === doneSegs && hasActiveSeg
             ? "arch-led-seg is-active"
             : "arch-led-seg";
-      return `<span class="${cls}" title="Module M${String(idx + 1).padStart(2, "0")}"></span>`;
+      return `<span class="${cls}" title="Lesson M${String(idx + 1).padStart(2, "0")}"></span>`;
     }).join("");
   }
 
@@ -2311,10 +2311,10 @@ function updateArchInspector(lvl) {
   if (els.btnArchOpenLabel) {
     els.btnArchOpenLabel.textContent =
       lvl.stateKey === "charging"
-        ? `Continue ${lvl.label} Workspace`
+        ? `Continue ${lvl.label} Lessons`
         : lvl.stateKey === "energized"
-          ? `Review ${lvl.label} Workspace`
-          : `Enter ${lvl.label} Workspace`;
+          ? `Review ${lvl.label} Lessons`
+          : `Open ${lvl.label} Lessons`;
   }
   if (els.btnArchOpenLevel) {
     els.btnArchOpenLevel.dataset.targetSlug = lvl.slug;
@@ -2646,12 +2646,12 @@ function applyHubFilter(filterKey) {
 function renderOverview() {
   const stats = computeGlobalStats();
 
-  els.heroGreeting.textContent = `Chip Design Mastery · ${state.manifest.length} Levels`;
+  els.heroGreeting.textContent = `Chip Design Journey · ${state.manifest.length} Levels`;
   els.heroRankTitle.textContent = stats.currentRank.name;
   els.heroRankSub.textContent = stats.currentRank.tagline;
   els.heroXpNext.textContent = stats.nextRank
     ? `${stats.xpToNext.toLocaleString()} XP to ${stats.nextRank.name}`
-    : "Apex Rank Reached";
+    : "Top Rank Reached!";
   els.heroXpFill.style.width = `${stats.rankPct}%`;
   els.heroXpBarWrap.setAttribute("aria-valuenow", String(stats.rankPct));
 
@@ -2682,17 +2682,17 @@ function renderOverview() {
 
     els.continueCard.className = `mission-block-card ${trackClass}`;
     els.continueLevelCode.textContent = badge;
-    els.continueKicker.textContent = hasStarted ? "Continue Active Level" : "Start Your Silicon Journey";
+    els.continueKicker.textContent = hasStarted ? "Pick Up Where You Left Off" : "Ready for Your First Win?";
     els.continueTitle.textContent = stripLevelPrefix(rec.title);
     els.continueDesc.innerHTML = formatCurriculumText(
       (sum && sum.level_overview) ||
-        `Build practical mastery in ${stripLevelPrefix(rec.title)} through focused drills and verifiable mastery gates.`
+        `Build real skills in ${stripLevelPrefix(rec.title)} with bite-sized practices and clear milestones.`
     );
     els.continueMeta.textContent = sum
-      ? `Next: ${sum.next_node_id || "M01"} · ${pct}% mastery · ${sum.done_gates}/${sum.total_gates} gates`
-      : `${rec.node_count} modules · ${rec.estimated_hours}h`;
-    els.btnHeroContinueText.textContent = hasStarted ? `Resume ${badge}` : `Start ${badge}`;
-    els.headerContinueLabel.textContent = hasStarted ? `Resume ${badge}` : `Start ${badge}`;
+      ? `Up next: ${sum.next_node_id || "M01"} · ${pct}% complete · ${sum.done_gates}/${sum.total_gates} milestones`
+      : `${rec.node_count} lessons · ~${rec.estimated_hours}h`;
+    els.btnHeroContinueText.textContent = hasStarted ? `Continue ${badge}` : `Start ${badge}`;
+    els.headerContinueLabel.textContent = hasStarted ? `Continue ${badge}` : `Start ${badge}`;
 
     const jumpHandler = () => {
       SoundEngine.play("tick");
@@ -2713,8 +2713,8 @@ function renderOverview() {
 
   els.trophyStripSub.textContent =
     stats.unlockedCount > 0
-      ? `${stats.unlockedCount} of ${stats.trophies.length} acid-lime achievement posters unlocked. Open the vault to tilt & download PNGs.`
-      : "Complete your very first drill or mastery gate to unlock your first acid-lime achievement poster.";
+      ? `You've earned ${stats.unlockedCount} of ${stats.trophies.length} trophies! Open your shelf to tilt & download them as posters.`
+      : "Finish your very first practice or milestone to unlock your first trophy poster!";
 
   els.trophyPreviewGrid.innerHTML = sortedPreview
     .map(
@@ -2750,25 +2750,25 @@ function renderOverviewLevels() {
     {
       key: "base",
       trackClass: "track-core",
-      title: "Core Foundations & RTL-to-GDSII (L1–L6)",
+      title: "Core Foundations: From Switches to Full Chips (L1–L6)",
       items: state.manifest.filter((c) => /^chip-l[1-6]-/i.test(c.slug)),
     },
     {
       key: "a",
       trackClass: "track-a",
-      title: "Track A · Microarchitecture & RTL (L7A–L10A)",
+      title: "Track A · Chip Architecture & Hardware Code (L7A–L10A)",
       items: state.manifest.filter((c) => /^chip-l\d+a-/i.test(c.slug)),
     },
     {
       key: "b",
       trackClass: "track-b",
-      title: "Track B · Design Verification & Formal (L7B–L10B)",
+      title: "Track B · Testing, Proofs & Bug-Hunting (L7B–L10B)",
       items: state.manifest.filter((c) => /^chip-l\d+b-/i.test(c.slug)),
     },
     {
       key: "c",
       trackClass: "track-c",
-      title: "Track C · Physical Design & STA (L7C–L10C)",
+      title: "Track C · Physical Layout & Chip Speed (L7C–L10C)",
       items: state.manifest.filter((c) => /^chip-l\d+c-/i.test(c.slug)),
     },
   ].filter((g) => g.items.length > 0);
@@ -2809,8 +2809,8 @@ function renderOverviewLevels() {
               <h3 class="level-card-title">${escapeHtml(stripLevelPrefix(item.title))}</h3>
               <div class="level-card-footer">
                 <div class="level-card-meta">
-                  <span>${item.node_count} modules · ${item.estimated_hours}h</span>
-                  <span class="mono-stat">${isCompleted ? "Mastered" : `${pct}%`}</span>
+                  <span>${item.node_count} lessons · ~${item.estimated_hours}h</span>
+                  <span class="mono-stat">${isCompleted ? "Completed" : `${pct}%`}</span>
                 </div>
                 <div class="level-mini-track" aria-hidden="true">
                   <div class="level-mini-fill" style="width:${pct}%"></div>
@@ -2824,7 +2824,7 @@ function renderOverviewLevels() {
         <div class="track-group">
           <div class="track-section-head">
             <span class="track-section-title">${escapeHtml(group.title)}</span>
-            <span class="track-section-meta">${groupGatesDone}/${groupGatesTotal} gates · ~${groupHours}h</span>
+            <span class="track-section-meta">${groupGatesDone}/${groupGatesTotal} milestones · ~${groupHours}h</span>
           </div>
           <div class="level-cards-grid">${cardsHtml}</div>
         </div>`;
@@ -2991,10 +2991,10 @@ function renderSpotlight(curriculum, statusMap) {
   els.spotlightSummary.innerHTML = formatCurriculumText(levelOverview);
 
   if (allMastered) {
-    els.spotlightEyebrow.textContent = `${levelBadge} Complete · +500 XP Bonus`;
-    els.spotlightLoadChip.textContent = `${masteredCount}/${nodes.length} Modules`;
-    els.spotlightMeta.textContent = `All ${totalDrills} drills & ${totalGates} mastery gates verified`;
-    els.btnStartNextLabel.textContent = "Review Capstone";
+    els.spotlightEyebrow.textContent = `${levelBadge} Complete! · +500 XP Bonus`;
+    els.spotlightLoadChip.textContent = `${masteredCount}/${nodes.length} Lessons`;
+    els.spotlightMeta.textContent = `All ${totalDrills} practices & ${totalGates} milestones complete`;
+    els.btnStartNextLabel.textContent = "Review Final Project";
     const cap = nodes.find((n) => n.is_capstone) || nodes[nodes.length - 1];
     els.btnStartNext.onclick = () => {
       SoundEngine.play("select");
@@ -3011,11 +3011,11 @@ function renderSpotlight(curriculum, statusMap) {
   const hasProgress = doneDrills > 0 || doneGates > 0;
 
   els.spotlightEyebrow.textContent = nextDrill
-    ? `${levelBadge} Overview · Next: ${nextNode.id} (${nextDrill.duration_minutes}m drill)`
-    : `${levelBadge} Overview · Next: ${nextNode.id} Mastery Gate`;
-  els.spotlightLoadChip.textContent = `${levelBadge} · ${masteredCount}/${nodes.length} Modules`;
-  els.spotlightMeta.textContent = `${ped.session_minutes}m/session · ${doneDrills}/${totalDrills} drills · ${doneGates}/${totalGates} gates`;
-  els.btnStartNextLabel.textContent = hasProgress ? `Resume ${nextNode.id}` : `Start ${nextNode.id}`;
+    ? `${levelBadge} · Next up: ${nextNode.id} (~${nextDrill.duration_minutes}m practice)`
+    : `${levelBadge} · Next up: ${nextNode.id} Milestone Check`;
+  els.spotlightLoadChip.textContent = `${levelBadge} · ${masteredCount}/${nodes.length} Lessons`;
+  els.spotlightMeta.textContent = `${ped.session_minutes}m/session · ${doneDrills}/${totalDrills} practices · ${doneGates}/${totalGates} milestones`;
+  els.btnStartNextLabel.textContent = hasProgress ? `Continue ${nextNode.id}` : `Start ${nextNode.id}`;
   els.btnStartNext.onclick = () => {
     SoundEngine.play("select");
     startModuleSession(nextNode.id);
@@ -3088,7 +3088,7 @@ function renderTiersRoadmap(curriculum, statusMap) {
   const filteredNodes = nodes.filter(matchesSearchAndFilter);
 
   if (filteredNodes.length === 0) {
-    els.tiersContainer.innerHTML = `<div class="inspector-empty"><p>No modules match your current search or energy filter.</p></div>`;
+    els.tiersContainer.innerHTML = `<div class="inspector-empty"><p>Nothing matches that filter yet—try clearing your search or switching Energy back to "All".</p></div>`;
     return;
   }
 
@@ -3102,8 +3102,8 @@ function renderTiersRoadmap(curriculum, statusMap) {
           const selected = node.id === state.selectedNodeId ? "is-selected" : "";
           const pct = st.totalGates ? Math.round((st.doneGates / st.totalGates) * 100) : 0;
           const prereqText = (node.prerequisites || []).length
-            ? `Requires ${node.prerequisites.join(", ")}`
-            : "No prerequisites";
+            ? `Try ${node.prerequisites.join(", ")} first`
+            : "Great place to start";
 
           return `
             <button type="button" class="node-card status-${st.status} ${selected}" data-node-id="${escapeHtml(node.id)}">
@@ -3114,14 +3114,14 @@ function renderTiersRoadmap(curriculum, statusMap) {
                   <span class="status-text ${st.status}">${statusLabel(st.status)}</span>
                   <span class="meta-dot" aria-hidden="true">·</span>
                   <span class="meta-text">${loadLabel(node.pedagogy.cognitive_load)}</span>
-                  ${node.is_capstone ? '<span class="meta-dot" aria-hidden="true">·</span><span class="capstone-label">Capstone</span>' : ""}
+                  ${node.is_capstone ? '<span class="meta-dot" aria-hidden="true">·</span><span class="capstone-label">Final Project</span>' : ""}
                 </div>
                 <span class="mono-stat meta-text">${node.pedagogy.session_minutes}m × ${node.pedagogy.sessions_count}</span>
               </div>
               <h3 class="node-card-title">${escapeHtml(node.title)}</h3>
               <div class="node-card-bottom">
-                <span>${escapeHtml(prereqText)} · ${st.doneDrills}/${st.totalDrills} drills · ${st.doneGates}/${st.totalGates} gates</span>
-                <div class="mini-bar" title="${pct}% gates cleared">
+                <span>${escapeHtml(prereqText)} · ${st.doneDrills}/${st.totalDrills} practices · ${st.doneGates}/${st.totalGates} milestones</span>
+                <div class="mini-bar" title="${pct}% milestones complete">
                   <div class="mini-bar-fill" style="width:${pct}%"></div>
                 </div>
               </div>
@@ -3401,7 +3401,7 @@ function renderInspector(curriculum, statusMap) {
   if ((node.prerequisites || []).length > 0) {
     els.insPrereqBar.classList.remove("hidden");
     els.insPrereqBar.innerHTML =
-      `<span>Prerequisites:</span>` +
+      `<span>Helpful to try first:</span>` +
       node.prerequisites
         .map((pid) => `<button type="button" class="prereq-jump" data-jump-id="${escapeHtml(pid)}">${escapeHtml(pid)}</button>`)
         .join("");
@@ -3418,7 +3418,7 @@ function renderInspector(curriculum, statusMap) {
   if (!st.unlocked) {
     els.insLockedGuard.classList.remove("hidden");
     els.chkOverrideLock.checked = state.overriddenNodes.has(node.id);
-    els.insLockedText.textContent = `Clear the Mastery Gates in ${st.missingPrereqs.join(", ")} first to unlock this module normally, or toggle override to inspect & check off items now.`;
+    els.insLockedText.textContent = `Finish the milestones in ${st.missingPrereqs.join(", ")} first so this feels much smoother—or toggle "Jump in anyway" if you want to explore and check things off right now.`;
   } else {
     els.insLockedGuard.classList.add("hidden");
   }
@@ -3523,19 +3523,19 @@ function renderSpecModal(curriculum) {
   const spec = curriculum.mastery_spec;
   els.specBody.innerHTML = `
     <div class="spec-block">
-      <h3>Target Mastery Output</h3>
+      <h3>What You'll Build by the End</h3>
       <p>${formatCurriculumText(spec.target_output)}</p>
     </div>
     <div class="spec-block">
-      <h3>Real-World Constraints</h3>
+      <h3>Setup &amp; Study Rhythm</h3>
       <ul class="concept-list">${(spec.real_world_constraints || []).map((c) => `<li class="concept-item"><span class="concept-body">${formatCurriculumText(c)}</span></li>`).join("")}</ul>
     </div>
     <div class="spec-block">
-      <h3>Entry Baseline</h3>
+      <h3>Where You're Starting From</h3>
       <ul class="concept-list">${(spec.entry_baseline || []).map((b) => `<li class="concept-item"><span class="concept-body">${formatCurriculumText(b)}</span></li>`).join("")}</ul>
     </div>
     <div class="spec-block">
-      <h3>Explicit Non-Goals (Out of Scope)</h3>
+      <h3>What We're Skipping for Now (So You Can Focus)</h3>
       <ul class="concept-list">${(spec.non_goals || []).map((g) => `<li class="concept-item"><span class="concept-body">${formatCurriculumText(g)}</span></li>`).join("")}</ul>
     </div>`;
 }
@@ -3588,14 +3588,14 @@ function renderTrophyVault() {
   });
 
   if (filtered.length === 0) {
-    els.trophyVaultGrid.innerHTML = `<div class="inspector-empty" style="grid-column:1/-1"><p>No trophies in this filter yet. Clear drills and mastery gates to unlock collectible acid-lime posters.</p></div>`;
+    els.trophyVaultGrid.innerHTML = `<div class="inspector-empty" style="grid-column:1/-1"><p>Nothing here yet! Try switching back to "All" or finish a quick practice to earn your next trophy poster.</p></div>`;
     return;
   }
 
   els.trophyVaultGrid.innerHTML = filtered
     .map((t, idx) => {
       const actionHtml = t.unlocked
-        ? `<button type="button" class="trophy-action-btn" data-download-trophy="${escapeHtml(t.id)}">DOWNLOAD CARD</button>`
+        ? `<button type="button" class="trophy-action-btn" data-download-trophy="${escapeHtml(t.id)}">DOWNLOAD POSTER</button>`
         : `<div class="trophy-locked-btn">${escapeHtml(t.progressText)}</div>`;
 
       return `
@@ -3671,7 +3671,7 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
       SoundEngine.play("modalOpen");
       if (!loginDialog.open) loginDialog.showModal();
     } else {
-      showBanner("Mode Preview: silakan Login dengan Google terlebih dahulu untuk menyimpan progres.");
+      showBanner("You're in Preview Mode—sign in with Google anytime to save your progress.");
     }
     return;
   }
@@ -3709,23 +3709,23 @@ function toggleProgressItem(nodeId, field, id, checked, anchorEl) {
     if (!prevLevelEnergized && nextLevelEnergized) {
       SoundEngine.play("powerUp");
       triggerConfettiBurst();
-      showXpToast("+500 XP", `${getLevelBadge(state.curriculum.slug)} Silicon Layer Energized 100%`);
+      showXpToast("+500 XP", `${getLevelBadge(state.curriculum.slug)} Complete! Awesome work!`);
     } else if (!prevModuleMastered && nextModuleMastered) {
       SoundEngine.play("celebrate");
       triggerConfettiBurst();
-      showXpToast("+150 XP", `Module ${nodeId} Mastered`);
+      showXpToast("+150 XP", `Lesson ${nodeId} Complete!`);
     } else if (field === "completed_gates") {
       SoundEngine.play("gate");
-      showXpToast("+100 XP", `Mastery Gate ${id} cleared`);
+      showXpToast("+100 XP", `Milestone ${id} reached!`);
     } else {
       SoundEngine.play("drill");
-      showXpToast("+25 XP", "Practice drill completed");
+      showXpToast("+25 XP", "Hands-on practice done!");
     }
 
     if (nextStats.currentRank.name !== prevRankName) {
       SoundEngine.play("powerUp");
       triggerConfettiBurst();
-      showXpToast("Rank Up", `Promoted to ${nextStats.currentRank.name}`);
+      showXpToast("Rank Up!", `You're now a ${nextStats.currentRank.name}`);
     }
     syncTrophyUnlocks(nextStats, true);
   } else {
@@ -3897,8 +3897,8 @@ async function boot() {
   } catch (err) {
     els.loading.classList.add("hidden");
     els.empty.classList.remove("hidden");
-    setSyncStatus(false, "Hub offline");
-    showBanner(`Unable to reach the Curriculum Hub server (${err.message}). Retry or load a local JSON file.`);
+    setSyncStatus(false, "Offline");
+    showBanner(`Couldn't connect to the local server right now (${err.message}). Try clicking Retry, or open a local curriculum file below.`);
   }
 }
 
@@ -3911,7 +3911,7 @@ function disarmResetButton() {
     clearTimeout(state.resetTimer);
     state.resetTimer = null;
   }
-  els.btnReset.textContent = "Reset Current Level Progress";
+  els.btnReset.textContent = "Start This Level Fresh";
   els.btnReset.classList.remove("is-armed");
 }
 
@@ -3920,18 +3920,18 @@ function openBackupDialog() {
   if (backupNote) {
     if (state.serverOnline && window.HubFirebase && window.HubFirebase.getUser()) {
       backupNote.innerHTML =
-        "Your progress syncs to your signed-in cloud account and mirrors locally in your browser. Export anytime for portable JSON backup.";
+        "Your progress syncs automatically to your cloud account and stays backed up in your browser. Download a copy anytime.";
     } else if (state.serverOnline) {
       backupNote.innerHTML =
-        "Your progress automatically saves to the local hub server (<code>curricula/&lt;slug&gt;/progress.json</code>) and mirrors in your browser. Export anytime for portable backup.";
+        "Your progress saves automatically to this computer and your browser. Download a backup file anytime to keep it safe.";
     } else {
       backupNote.innerHTML =
-        "Your progress is saved locally in this browser (static/offline mode). Sign in with Google for cloud sync or export anytime for portable JSON backup.";
+        "Your progress is saved right here in your browser. Sign in with Google to sync across devices, or download a backup file anytime.";
     }
   }
   els.backupFeedback.textContent = state.curriculum
-    ? `Active level: ${getLevelBadge(state.curriculum.slug)} (${state.curriculum.slug})`
-    : "Open any level to export, import, or reset its progress.";
+    ? `Active level: ${getLevelBadge(state.curriculum.slug)}`
+    : "Open any level first to download, restore, or start fresh.";
   disarmResetButton();
   SoundEngine.play("modalOpen");
   els.backupDialog.showModal();
@@ -4136,7 +4136,7 @@ if (btnDialogGoogleSignIn) {
     document.getElementById("login-prompt-dialog")?.close();
     if ((state.auth?.providers || []).includes("firebase-google") && window.HubFirebase) {
       window.HubFirebase.signInGoogle().catch((err) => {
-        showBanner("Google Sign-In gagal: " + (err?.message || "popup diblokir"));
+        showBanner("Couldn't sign in with Google—check if pop-ups are allowed and try once more. (" + (err?.message || "pop-up blocked") + ")");
       });
     } else if ((state.auth?.providers || []).length) {
       window.location.href = `/auth/login?provider=${encodeURIComponent(state.auth.providers[0])}`;
@@ -4146,7 +4146,7 @@ if (btnDialogGoogleSignIn) {
 
 document.getElementById("btn-export-progress").addEventListener("click", () => {
   if (!state.curriculum) {
-    els.backupFeedback.textContent = "Open a curriculum level first to export its progress.json.";
+    els.backupFeedback.textContent = "Open a level first so we know which progress to back up.";
     return;
   }
   const blob = new Blob([JSON.stringify(state.progress, null, 2)], { type: "application/json" });
@@ -4156,13 +4156,13 @@ document.getElementById("btn-export-progress").addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(a.href);
   SoundEngine.play("drill");
-  els.backupFeedback.textContent = `Exported ${state.curriculum.slug}-progress.json.`;
+  els.backupFeedback.textContent = `Backup downloaded (${state.curriculum.slug}-progress.json).`;
 });
 
 document.getElementById("import-progress-input").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file || !state.curriculum) {
-    els.backupFeedback.textContent = "Open the target curriculum level before importing progress.json.";
+    els.backupFeedback.textContent = "Open the level you want to restore before choosing a backup file.";
     e.target.value = "";
     return;
   }
@@ -4178,9 +4178,9 @@ document.getElementById("import-progress-input").addEventListener("change", asyn
     syncTrophyUnlocks(computeGlobalStats(), true);
     await persistProgress();
     SoundEngine.play("gate");
-    els.backupFeedback.textContent = "Progress imported and synced.";
+    els.backupFeedback.textContent = "All set! Your progress has been restored and saved.";
   } catch (err) {
-    els.backupFeedback.textContent = `Invalid JSON file: ${err.message}`;
+    els.backupFeedback.textContent = `We couldn't read that file—make sure it's a valid progress backup (.json) and try again.`;
   } finally {
     e.target.value = "";
   }
@@ -4188,15 +4188,15 @@ document.getElementById("import-progress-input").addEventListener("change", asyn
 
 els.btnReset.addEventListener("click", async () => {
   if (!state.curriculum) {
-    els.backupFeedback.textContent = "Open a curriculum level first to reset its progress.";
+    els.backupFeedback.textContent = "Open a level first to start it fresh.";
     return;
   }
   if (!state.resetArmed) {
     SoundEngine.play("uncheck");
     state.resetArmed = true;
-    els.btnReset.textContent = "Click again to confirm reset";
+    els.btnReset.textContent = "Click once more to start fresh";
     els.btnReset.classList.add("is-armed");
-    els.backupFeedback.textContent = "Warning: click again within 4 seconds to clear all progress for this level.";
+    els.backupFeedback.textContent = "Ready to start fresh? Click once more within 4 seconds to clear your progress for this level.";
     state.resetTimer = setTimeout(disarmResetButton, 4000);
     return;
   }
@@ -4213,7 +4213,7 @@ els.btnReset.addEventListener("click", async () => {
   renderWorkspace();
   await persistProgress();
   SoundEngine.play("uncheck");
-  els.backupFeedback.textContent = "Level progress has been reset.";
+  els.backupFeedback.textContent = "Clean slate! This level is ready for a fresh start.";
 });
 
 document.getElementById("local-json-input").addEventListener("change", async (e) => {
@@ -4233,7 +4233,7 @@ document.getElementById("local-json-input").addEventListener("change", async (e)
     renderWorkspace();
     triggerViewEnterAnimation(els.workspaceView);
   } catch (err) {
-    showBanner(`Invalid curriculum JSON: ${err.message}`);
+    showBanner(`We couldn't open that file—make sure it's a valid curriculum.json file and try again.`);
   } finally {
     e.target.value = "";
   }
@@ -4278,7 +4278,7 @@ function renderAuthBar() {
         btn.addEventListener("click", () => {
           if (window.HubFirebase) {
             window.HubFirebase.signInGoogle().catch((err) => {
-              showBanner(`Login Google gagal: ${err?.message || "Pastikan Google Sign-In sudah aktif di Firebase Console."}`);
+              showBanner(`Couldn't sign in with Google—make sure Google Sign-In is enabled and pop-ups are allowed. (${err?.message || "sign-in paused"})`);
             });
           }
         });
