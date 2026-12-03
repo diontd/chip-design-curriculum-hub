@@ -3854,3 +3854,89 @@ summary:focus-visible,
   gap: 10px;
   margin-top: 18px;
 }
+
+/* Main Skill Context Header */
+.skill-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.skill-main-title {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: 0.015em;
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+
+.skill-header-sub {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+
+/* Minimal Semantic Developer Footer */
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 48px;
+  padding: 20px 0 8px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.footer-copy {
+  margin: 0;
+}
+
+.footer-dev-link {
+  color: var(--text-secondary);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 140ms var(--ease-out);
+}
+
+.footer-dev-link:hover {
+  color: var(--lime);
+}
+
+.footer-github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.footer-github-link:hover {
+  color: var(--lime);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .footer-github-link {
+    min-height: 44px;
+  }
+}
