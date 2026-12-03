@@ -3730,7 +3730,9 @@ async function loadCurriculum(slug, focusNodeId = null) {
   state.prevMetrics.wsXp = 0;
 
   try {
-    const curriculum = await fetchJson(`/api/curriculum?slug=${encodeURIComponent(slug)}`);
+    const curriculum = await fetchJson(`/api/curriculum?slug=${encodeURIComponent(slug)}`).catch(() =>
+      fetchJson(`/curricula/${encodeURIComponent(slug)}/curriculum.json`)
+    );
     let progress = loadLocalProgress(slug);
     try {
       const serverProg = await fetchJson(`/api/progress?slug=${encodeURIComponent(slug)}`);
@@ -3776,11 +3778,17 @@ async function boot() {
   els.empty.classList.add("hidden");
 
   try {
-    const [manifestData, summaryData, authData] = await Promise.all([
-      fetchJson("/api/manifest"),
-      fetchJson("/api/progress-summary").catch(() => ({ summaries: {} })),
-      fetchJson("/auth/status").catch(() => ({ auth_enabled: false, providers: [], user: null })),
-    ]);
+    let staticMode = false;
+    const manifestData = await fetchJson("/api/manifest").catch(async () => {
+      staticMode = true;
+      return fetchJson("/curricula/manifest.json");
+    });
+    const [summaryData, authData] = staticMode
+      ? [{ summaries: {} }, { auth_enabled: false, providers: [], user: null }]
+      : await Promise.all([
+          fetchJson("/api/progress-summary").catch(() => ({ summaries: {} })),
+          fetchJson("/auth/status").catch(() => ({ auth_enabled: false, providers: [], user: null })),
+        ]);
 
     state.auth = authData;
     renderAuthBar();
@@ -3788,7 +3796,7 @@ async function boot() {
     const list = manifestData.curricula || [];
     state.manifest = list;
     state.summaries = summaryData.summaries || {};
-    setSyncStatus(true, "Synced");
+    setSyncStatus(!staticMode, staticMode ? "Browser mode" : "Synced");
 
     if (list.length === 0) {
       els.loading.classList.add("hidden");

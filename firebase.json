@@ -1,0 +1,23 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "tests/**",
+      ".agents/**",
+      "start-hub.py",
+      "start-hub.bat",
+      "Dockerfile",
+      "docker-compose.yml",
+      "Caddyfile",
+      "AGENTS.md"
+    ],
+    "rewrites": [
+      { "source": "/", "destination": "/app/index.html" },
+      { "source": "/styles.css", "destination": "/app/styles.css" },
+      { "source": "/app.js", "destination": "/app/app.js" }
+    ]
+  }
+}
