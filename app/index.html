@@ -470,10 +470,10 @@
                 <span class="energy-label">Energy</span>
                 <div class="segmented-bar compact" id="energy-filter-bar">
                   <span class="seg-slider" aria-hidden="true"></span>
-                  <button type="button" class="seg-btn filter-pill is-active" data-load="all">All</button>
-                  <button type="button" class="seg-btn filter-pill" data-load="ringan">Light</button>
-                  <button type="button" class="seg-btn filter-pill" data-load="sedang">Medium</button>
-                  <button type="button" class="seg-btn filter-pill" data-load="berat">Heavy</button>
+                  <button type="button" class="seg-btn filter-pill is-active" data-load="all" aria-pressed="true">All</button>
+                  <button type="button" class="seg-btn filter-pill" data-load="ringan" aria-pressed="false">Light</button>
+                  <button type="button" class="seg-btn filter-pill" data-load="sedang" aria-pressed="false">Medium</button>
+                  <button type="button" class="seg-btn filter-pill" data-load="berat" aria-pressed="false">Heavy</button>
                 </div>
               </div>
             </div>
@@ -491,8 +491,8 @@
               </div>
               <div class="segmented-bar compact" id="roadmap-view-toggle" role="group" aria-label="Roadmap view mode">
                 <span class="seg-slider" aria-hidden="true"></span>
-                <button id="view-tiers" type="button" class="seg-btn is-active">Tier Feed</button>
-                <button id="view-dag" type="button" class="seg-btn">DAG Map</button>
+                <button id="view-tiers" type="button" class="seg-btn is-active" aria-pressed="true">Tier Feed</button>
+                <button id="view-dag" type="button" class="seg-btn" aria-pressed="false">DAG Map</button>
               </div>
             </div>
 
@@ -635,9 +635,9 @@
             <h2 class="section-heading">Collectible Achievement Posters</h2>
             <div class="segmented-bar compact" id="trophy-filter-bar" role="group" aria-label="Filter trophies">
               <span class="seg-slider" aria-hidden="true"></span>
-              <button type="button" class="seg-btn is-active" data-trophy-filter="all">All (10)</button>
-              <button type="button" class="seg-btn" data-trophy-filter="unlocked">Unlocked</button>
-              <button type="button" class="seg-btn" data-trophy-filter="locked">Locked</button>
+              <button type="button" class="seg-btn is-active" data-trophy-filter="all" aria-pressed="true">All (10)</button>
+              <button type="button" class="seg-btn" data-trophy-filter="unlocked" aria-pressed="false">Unlocked</button>
+              <button type="button" class="seg-btn" data-trophy-filter="locked" aria-pressed="false">Locked</button>
             </div>
           </div>
           <div id="trophy-vault-grid" class="trophy-vault-grid"></div>
@@ -687,13 +687,11 @@
       <button type="button" class="btn-close" data-close-dialog="backup-dialog" aria-label="Close">✕</button>
     </div>
     <div class="dialog-body">
-      <p class="dialog-note">Your progress automatically saves to the server (<code>curricula/&lt;slug&gt;/progress.json</code>) and mirrors locally in your browser. Export anytime for portable backup.</p>
+      <p id="backup-dialog-note" class="dialog-note">Your progress automatically saves to the server (<code>curricula/&lt;slug&gt;/progress.json</code>) and mirrors locally in your browser. Export anytime for portable backup.</p>
       <div class="backup-actions">
         <button id="btn-export-progress" type="button" class="btn-lime-cta">Export Active Level JSON</button>
-        <label class="btn-subtle file-label">
-          Import progress.json
-          <input id="import-progress-input" type="file" accept=".json,application/json" hidden />
-        </label>
+        <button id="btn-import-progress" type="button" class="btn-subtle">Import progress.json</button>
+        <input id="import-progress-input" type="file" accept=".json,application/json" hidden />
         <button id="btn-reset-progress" type="button" class="btn-danger">Reset Current Level Progress</button>
       </div>
       <div id="backup-feedback" class="backup-feedback" aria-live="polite"></div>
