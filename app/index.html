@@ -1,67 +1,64 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkillByte — Curriculum Hub & Progress Tracker</title>
+  <title>SkillByte — Chip Design Curriculum Hub</title>
+  <meta name="description" content="Interactive multi-level Chip Design & Digital ASIC curriculum hub and progress tracker with module DAG maps, mastery drills, and signoff gates." />
+  <meta property="og:title" content="SkillByte — Chip Design Curriculum Hub" />
+  <meta property="og:description" content="Interactive multi-level Chip Design & Digital ASIC curriculum hub and progress tracker with module DAG maps, mastery drills, and signoff gates." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <canvas id="celebration-canvas" class="celebration-canvas" aria-hidden="true"></canvas>
+  <div id="xp-burst-layer" class="xp-burst-layer" aria-hidden="true"></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
   <div class="app-shell">
-    <!-- Top Header -->
+    <!-- Strict 3-Zone Top Navigation Bar -->
     <header class="topbar" role="banner">
-      <div class="brand">
-        <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect x="4" y="4" width="15" height="15" rx="3" stroke="#FFFFFF" stroke-width="2.4" />
-          <circle cx="19.5" cy="19.5" r="8.5" stroke="#FF9F1C" stroke-width="2.4" />
+      <a href="#overview" id="brand-home-link" class="brand" aria-label="SkillByte Home">
+        <svg class="brand-mark" width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="15" height="15" rx="4" fill="#C8FF2E" />
+          <circle cx="20.5" cy="20.5" r="8.5" stroke="#F5F7FA" stroke-width="2.6" />
         </svg>
-        <div class="brand-text">
-          <span class="brand-name">SkillByte</span>
-          <span class="brand-sub">Curriculum Hub</span>
-        </div>
-      </div>
+        <span class="brand-name">SkillByte</span>
+      </a>
 
-      <!-- Byte-inspired Floating White Command / Switcher Pill -->
-      <div class="command-pill" role="search">
-        <button id="btn-level-menu" type="button" class="pill-level-btn" aria-label="Buka Menu Level Chip Design">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      <nav class="topnav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link is-active" data-nav="overview">Overview</button>
+        <button type="button" class="nav-link" data-nav="workspace">Workspace</button>
+        <button type="button" class="nav-link" data-nav="trophies">Trophies</button>
+        <button type="button" class="nav-link" data-nav="backup">Backup</button>
+      </nav>
+
+      <div class="topbar-cta">
+        <button id="btn-header-continue" type="button" class="btn-lime-cta">
+          <span id="header-continue-label">Start Level 1</span>
+          <svg class="cta-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 5 7 7-7 7" />
           </svg>
-          <span id="btn-level-menu-label">Semua Level</span>
         </button>
-        <span class="pill-divider" aria-hidden="true"></span>
-        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
-        </svg>
-        <label class="sr-only" for="node-search">Cari modul atau konsep</label>
-        <input id="node-search" class="pill-input" type="search" placeholder="Cari modul..." autocomplete="off" />
-      </div>
-
-      <div class="topbar-actions">
-        <span id="sync-badge" class="sync-badge" aria-live="polite">Menghubungkan...</span>
-        <button id="btn-open-spec" type="button" class="action-pill">Mastery Spec</button>
-        <button id="btn-open-backup" type="button" class="action-pill">Backup JSON</button>
       </div>
     </header>
 
-    <!-- Error / Status Banner -->
+    <!-- Error / Offline Recovery Banner -->
     <div id="status-banner" class="status-banner hidden" role="alert">
       <span id="status-banner-text"></span>
-      <button id="btn-retry" type="button" class="btn-retry">Coba Lagi</button>
+      <button id="btn-retry" type="button" class="btn-retry">Retry</button>
     </div>
 
-    <!-- Main Content -->
     <main id="main-content" class="main-content">
       <!-- Loading Skeleton -->
-      <section id="loading-view" class="state-card" aria-busy="true">
-        <div class="skeleton-hero">
+      <section id="loading-view" class="state-card" aria-busy="true" aria-label="Loading roadmap">
+        <div class="skeleton-bento">
+          <div class="skeleton-box"></div>
           <div class="skeleton-box"></div>
           <div class="skeleton-box"></div>
         </div>
@@ -72,183 +69,522 @@
         </div>
       </section>
 
-      <!-- Empty State -->
+      <!-- Empty State / Local JSON Fallback -->
       <section id="empty-view" class="state-card empty-state hidden">
-        <div class="empty-badge">Belum Ada Kurikulum</div>
-        <h1>Workspace siap untuk kurikulum pertamamu</h1>
-        <p>Jalankan <strong>Curriculum Copilot</strong> di chat untuk menyusun kurikulum baru ke <code>curricula/&lt;slug&gt;/curriculum.json</code>, atau muat file JSON lokal untuk pratinjau cepat.</p>
+        <p class="eyebrow-text">Curriculum Workspace</p>
+        <h1 class="display-title">Ready for your first roadmap</h1>
+        <p class="empty-copy">No curricula were returned by the local hub server. Load a local <code>curriculum.json</code> file below to preview and track your progress right away.</p>
         <div class="empty-actions">
-          <label class="btn-primary file-label">
-            Muat File curriculum.json
+          <label class="btn-lime-cta file-label">
+            Load curriculum.json
             <input id="local-json-input" type="file" accept=".json,application/json" hidden />
           </label>
         </div>
       </section>
 
-      <!-- Unified Level Menu (Pyramid Grid) -->
-      <section id="level-hub-view" class="level-hub-view hidden" aria-label="Menu Level Chip Design">
-        <div class="level-hub-header">
-          <div class="level-hub-copy">
-            <span class="eyebrow">Chip Design Mastery · 10 Level</span>
-            <h1 class="level-hub-title">Dari Nol ke Chip Designer</h1>
-            <p class="level-hub-lead">Bangun fondasi di L1–L6, lalu pilih satu jalur puncak.</p>
-          </div>
-          <svg class="pyramid-art" viewBox="0 0 220 120" role="img" aria-label="Piramida: fondasi L1 sampai L6 di dasar, tiga jalur spesialisasi di puncak">
-            <path class="py-layer py-l1" d="M10 112h200l-18-26H28z"/>
-            <path class="py-layer py-l2" d="M32 80h156l-16-24H48z"/>
-            <path class="py-layer py-l3" d="M54 50h112l-15-22H69z"/>
-            <path class="py-peak py-a" d="M73 22h26l-13-18z"/>
-            <path class="py-peak py-b" d="M103 22h26l-13-18z"/>
-            <path class="py-peak py-c" d="M133 22h26l-13-18z"/>
-          </svg>
-        </div>
-        <div id="level-hub-groups" class="level-hub-groups"></div>
-      </section>
-
-      <!-- Populated Hub -->
-      <div id="hub-view" class="hub-view hidden">
-        <!-- Hero Color-Block Row -->
-        <section id="section-spotlight" class="hero-grid" aria-label="Spotlight dan Progres">
-          <!-- Amber Spotlight Card: Next Actionable Step -->
-          <article class="block-card block-amber" id="spotlight-card">
-            <svg class="geo-pattern" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-              <polygon points="250,14 258,32 278,34 263,47 267,66 250,56 233,66 237,47 222,34 242,32" fill="rgba(255,255,255,0.22)" />
-              <rect x="195" y="95" width="32" height="32" rx="7" transform="rotate(18 195 95)" fill="rgba(9,11,14,0.10)" />
-              <circle cx="290" cy="126" r="22" fill="rgba(255,255,255,0.18)" />
-            </svg>
-            <div class="block-content">
-              <div class="block-eyebrow-row">
-                <span id="spotlight-eyebrow" class="dark-chip">SPOTLIGHT · NEXT STEP</span>
-                <span id="spotlight-load-chip" class="dark-chip"></span>
+      <!-- VIEW 1: ASYMMETRIC WELCOME BENTO & 10-LEVEL ROADMAP -->
+      <section id="overview-view" class="overview-view hidden" aria-label="Progression Overview and Roadmap">
+        <!-- 12-Column Asymmetric Hero Bento -->
+        <div class="welcome-bento">
+          <!-- Bento Tile 1 (Span 5): Engineer Rank, Radial Mastery Ring, Rolling XP & KPIs -->
+          <article class="hero-rank-card spotlight-surface">
+            <div class="hero-rank-top">
+              <span id="hero-greeting" class="meta-line">Chip Design Mastery · 18 Levels</span>
+              <div class="hero-top-controls">
+                <div class="audio-studio-inline" role="group" aria-label="Focus Music and SFX Controls">
+                  <button type="button" class="btn-music-toggle" data-music-toggle aria-pressed="false" aria-label="Play or pause focus music">
+                    <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span class="music-label">Lo-Fi Off</span>
+                  </button>
+                  <label class="sr-only" for="hero-music-mood">Focus music mood</label>
+                  <select id="hero-music-mood" class="audio-mood-select" data-music-mood aria-label="Select focus music mood">
+                    <option value="lofi">Obsidian Lo-Fi</option>
+                    <option value="ambient">Silicon Ambient</option>
+                    <option value="pulse">Focus Pulse</option>
+                  </select>
+                  <label class="sr-only" for="hero-music-vol">Music volume</label>
+                  <input id="hero-music-vol" class="audio-vol-slider" data-music-volume type="range" min="0" max="100" value="40" aria-label="Music volume" title="Music volume" />
+                  <button type="button" class="btn-sound-toggle" data-sound-toggle aria-pressed="true" aria-label="Toggle tactile sound effects">
+                    <span class="sound-icon" aria-hidden="true"></span>
+                    <span class="sound-label">SFX On</span>
+                  </button>
+                </div>
+                <span class="meta-dot" aria-hidden="true">·</span>
+                <span id="hero-sync-text" class="sync-text" aria-live="polite">Synced</span>
               </div>
-              <h1 id="spotlight-title" class="block-title">-</h1>
-              <p id="spotlight-summary" class="block-desc">-</p>
-              <div class="spotlight-footer">
-                <span id="spotlight-meta" class="block-meta">-</span>
-                <button id="btn-start-next" type="button" class="btn-dark-cta">Mulai Sesi →</button>
+            </div>
+
+            <div class="rank-ring-row">
+              <div class="rank-identity">
+                <p class="rank-kicker">Current Rank</p>
+                <h1 id="hero-rank-title" class="rank-display">Silicon Initiate</h1>
+                <p id="hero-rank-sub" class="rank-sub">Build digital ASIC mastery from CMOS intuition to tape-out signoff.</p>
+              </div>
+
+              <!-- Living SVG Radial Mastery Ring -->
+              <div class="radial-ring-box" aria-label="Overall roadmap mastery percentage">
+                <svg class="radial-ring-svg" viewBox="0 0 112 112" aria-hidden="true">
+                  <circle class="ring-track" cx="56" cy="56" r="46" />
+                  <circle id="hero-mastery-arc" class="ring-arc ring-lime" cx="56" cy="56" r="46" />
+                </svg>
+                <div class="radial-ring-center">
+                  <span id="hero-mastery-pct" class="radial-ring-num">0%</span>
+                  <span class="radial-ring-label">Overall</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="xp-meter-block">
+              <div class="xp-meter-head">
+                <span id="hero-xp-total" class="mono-stat">0 XP</span>
+                <span id="hero-xp-next" class="xp-next-label">500 XP to Logic Tinkerer</span>
+              </div>
+              <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hero-xp-bar-wrap">
+                <div id="hero-xp-fill" class="xp-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="hero-kpi-strip">
+              <div class="kpi-item">
+                <span class="kpi-label">Daily Streak</span>
+                <strong id="hero-streak-val" class="kpi-val">0 days</strong>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-label">Gates Cleared</span>
+                <strong id="hero-gates-val" class="kpi-val">0 / 0</strong>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-label">Drills Done</span>
+                <strong id="hero-drills-val" class="kpi-val">0 / 0</strong>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-label">Trophies</span>
+                <strong id="hero-trophies-val" class="kpi-val">0 / 10</strong>
               </div>
             </div>
           </article>
 
-          <!-- Cyan Progress & Daily 40m Filter Card -->
-          <article class="block-card block-cyan">
-            <svg class="geo-pattern" viewBox="0 0 320 180" fill="none" aria-hidden="true">
-              <rect x="210" y="14" width="52" height="22" rx="11" transform="rotate(-14 210 14)" fill="rgba(255,255,255,0.22)" />
-              <rect x="255" y="80" width="36" height="36" rx="8" transform="rotate(24 255 80)" fill="rgba(9,11,14,0.09)" />
-              <circle cx="195" cy="130" r="16" fill="rgba(255,255,255,0.20)" />
+          <!-- Bento Tile 2 (Span 4): Kinetic Color-Blocked Continue Mission Card -->
+          <article id="continue-mission-card" class="mission-block-card track-core">
+            <svg class="block-art" viewBox="0 0 360 280" fill="none" aria-hidden="true">
+              <g class="geo-float-a">
+                <path d="M235 -12C290 -12 375 30 375 110C375 178 312 225 245 215C184 206 168 152 195 108C214 77 185 38 205 10C214 -4 224 -12 235 -12Z" fill="rgba(7, 8, 10, 0.14)" />
+              </g>
+              <g class="geo-float-b">
+                <circle cx="305" cy="64" r="28" fill="rgba(255, 255, 255, 0.26)" />
+              </g>
+              <g class="geo-float-c">
+                <rect x="218" y="172" width="62" height="62" rx="16" transform="rotate(-14 218 172)" fill="rgba(7, 8, 10, 0.12)" />
+              </g>
             </svg>
-            <div class="block-content">
-              <div class="block-eyebrow-row">
-                <span id="curriculum-domain-chip" class="dark-chip">DOMAIN</span>
-                <span id="daily-budget-chip" class="dark-chip">40m / hari</span>
+
+            <div class="mission-block-inner">
+              <div class="mission-top-meta">
+                <span id="continue-kicker" class="mission-kicker">Next Recommended Step</span>
+                <span id="continue-level-code" class="mission-level-code">L1</span>
               </div>
-              <div class="progress-headline">
-                <span id="progress-percent" class="progress-big">0%</span>
-                <div class="progress-stats">
-                  <span id="progress-gates">0 / 0 Mastery Gates</span>
-                  <span id="progress-drills">0 / 0 Drills selesai</span>
+
+              <div class="mission-copy">
+                <h2 id="continue-title" class="mission-title">Start your silicon journey</h2>
+                <p id="continue-desc" class="mission-desc">Open Level 1 Foundations and complete your first 30-minute drill to earn +25 XP and unlock your First Spark trophy.</p>
+              </div>
+
+              <div class="mission-footer">
+                <span id="continue-meta" class="mission-meta">M01 · 0% complete</span>
+                <button id="btn-hero-continue" type="button" class="btn-obsidian-circle" aria-label="Continue active session">
+                  <span id="btn-hero-continue-text">Continue</span>
+                  <svg class="cta-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 5 7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- FULL-WIDTH CENTERPIECE: 3D ISOMETRIC SILICON ARCHITECTURE SHOWCASE -->
+        <section id="architecture-showcase-band" class="arch-showcase-band" aria-label="Interactive 3D Isometric Silicon Architecture">
+          <div class="section-row-head roadmap-head-wrap">
+            <div>
+              <p class="eyebrow-text">Live Silicon Progress Stack</p>
+              <h2 class="section-heading">Interactive 3D Silicon Architecture</h2>
+              <p class="section-sub">Every drill and mastery gate powers up your 3D silicon stack—spot your exact active level and energize all 18 layers from L1 Foundations to L10 Apex.</p>
+            </div>
+            <div id="arch-track-filter-bar" class="segmented-bar compact" role="tablist" aria-label="Focus Architecture Track">
+              <span class="seg-slider" aria-hidden="true"></span>
+              <button type="button" class="seg-btn is-active" data-arch-filter="all" role="tab" aria-selected="true">All 18</button>
+              <button type="button" class="seg-btn" data-arch-filter="base" role="tab" aria-selected="false">Core L1–L6</button>
+              <button type="button" class="seg-btn" data-arch-filter="a" role="tab" aria-selected="false">Track A</button>
+              <button type="button" class="seg-btn" data-arch-filter="b" role="tab" aria-selected="false">Track B</button>
+              <button type="button" class="seg-btn" data-arch-filter="c" role="tab" aria-selected="false">Track C</button>
+            </div>
+          </div>
+
+          <div class="arch-stage-grid">
+            <!-- Left 62%: Wide 3D Isometric Silicon Chip Tower Canvas -->
+            <div class="arch-tower-canvas spotlight-surface">
+              <div class="arch-canvas-hud">
+                <div class="arch-state-legend" aria-label="Layer energy states">
+                  <span class="arch-legend-item"><i class="arch-swatch is-energized"></i>Energized 100%</span>
+                  <span class="arch-legend-item"><i class="arch-swatch is-charging"></i>Active / Charging</span>
+                  <span class="arch-legend-item"><i class="arch-swatch is-standby"></i>Standby 0%</span>
+                </div>
+                <span id="arch-power-badge" class="mono-stat arch-power-badge">0 / 18 Layers Energized</span>
+              </div>
+
+              <div id="silicon-pyramid-stage" class="silicon-pyramid-stage"></div>
+            </div>
+
+            <!-- Right 38%: Live Frontier Telemetry & Layer Inspector -->
+            <aside class="arch-telemetry-deck" aria-label="Silicon Stack Telemetry">
+              <!-- Active Frontier Position Card -->
+              <div id="arch-frontier-card" class="arch-frontier-card">
+                <div class="arch-frontier-head">
+                  <span class="arch-frontier-kicker">Your Active Frontier</span>
+                  <span id="arch-frontier-code" class="arch-frontier-code">L1</span>
+                </div>
+                <h3 id="arch-frontier-title" class="arch-frontier-title">Hardware Thinking, Digital Logic &amp; CMOS Intuition</h3>
+                <div class="arch-charge-row">
+                  <div class="arch-charge-track" aria-hidden="true">
+                    <div id="arch-frontier-fill" class="arch-charge-fill" style="width: 0%"></div>
+                  </div>
+                  <span id="arch-frontier-pct" class="mono-stat">0%</span>
+                </div>
+                <p id="arch-frontier-nudge" class="arch-frontier-nudge">Complete your first drill to ignite L1 Foundations.</p>
+              </div>
+
+              <!-- Hovered / Selected 3D Wafer Inspector -->
+              <div class="arch-inspect-card" aria-live="polite">
+                <div class="arch-inspect-top">
+                  <span id="arch-inspect-track" class="meta-line">Core Foundations</span>
+                  <span id="arch-inspect-state" class="arch-state-label is-standby">STANDBY · 0%</span>
+                </div>
+                <h3 id="pyramid-readout-title" class="arch-inspect-title">L1 · Hardware Thinking &amp; CMOS</h3>
+                <p id="pyramid-readout-meta" class="arch-inspect-meta">Hover any 3D silicon wafer to inspect its live charge, or click to enter its workspace.</p>
+
+                <div class="arch-led-block">
+                  <div class="arch-led-head">
+                    <span class="meta-line">Module Mastery Segments</span>
+                    <span id="arch-inspect-mod-count" class="mono-stat">0 / 7 modules</span>
+                  </div>
+                  <div id="arch-module-leds" class="arch-module-leds" aria-label="Per-module mastery progress"></div>
+                </div>
+
+                <div class="arch-inspect-stats">
+                  <div class="arch-mini-stat">
+                    <span class="kpi-label">Gates</span>
+                    <strong id="arch-inspect-gates" class="mono-stat">0 / 0</strong>
+                  </div>
+                  <div class="arch-mini-stat">
+                    <span class="kpi-label">Drills</span>
+                    <strong id="arch-inspect-drills" class="mono-stat">0 / 0</strong>
+                  </div>
+                  <div class="arch-mini-stat">
+                    <span class="kpi-label">Layer XP</span>
+                    <strong id="arch-inspect-xp" class="mono-stat accent-lime-text">0 XP</strong>
+                  </div>
+                </div>
+
+                <button id="btn-arch-open-level" type="button" class="btn-lime-cta arch-open-btn">
+                  <span id="btn-arch-open-label">Enter L1 Workspace</span>
+                  <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 5 7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Compact Trophy Preview Strip -->
+        <section class="trophy-preview-band" aria-label="Featured Achievements">
+          <div class="section-row-head">
+            <div>
+              <h2 class="section-heading">Trophy Showcase</h2>
+              <p id="trophy-strip-sub" class="section-sub">Earn collectible acid-lime achievement posters as you master silicon design milestones.</p>
+            </div>
+            <button id="btn-open-all-trophies" type="button" class="text-action-link">
+              View all 10 trophies
+              <svg class="cta-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 5 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <div id="trophy-preview-grid" class="trophy-preview-grid"></div>
+        </section>
+
+        <!-- Interactive 10-Level Roadmap Map -->
+        <section id="roadmap-overview-band" class="roadmap-overview-band" aria-label="10-Level Chip Design Roadmap">
+          <div class="section-row-head roadmap-head-wrap">
+            <div>
+              <h2 class="section-heading">Silicon Mastery Roadmap</h2>
+              <p class="section-sub">Master Core Foundations (L1–L6), then specialize across Microarchitecture, Verification, or Physical Design.</p>
+            </div>
+            <div id="track-filter-bar" class="segmented-bar" role="tablist" aria-label="Filter Curriculum Tracks">
+              <span class="seg-slider" aria-hidden="true"></span>
+              <button type="button" class="seg-btn is-active" data-hub-filter="all" role="tab" aria-selected="true">All Levels</button>
+              <button type="button" class="seg-btn" data-hub-filter="base" role="tab" aria-selected="false">Core L1–L6</button>
+              <button type="button" class="seg-btn" data-hub-filter="a" role="tab" aria-selected="false">Track A · RTL</button>
+              <button type="button" class="seg-btn" data-hub-filter="b" role="tab" aria-selected="false">Track B · DV</button>
+              <button type="button" class="seg-btn" data-hub-filter="c" role="tab" aria-selected="false">Track C · PD</button>
+            </div>
+          </div>
+
+          <div id="level-hub-groups" class="level-hub-groups"></div>
+        </section>
+      </section>
+
+      <!-- VIEW 2: FOCUSED LEVEL WORKSPACE -->
+      <section id="workspace-view" class="workspace-view hidden" aria-label="Curriculum Level Workspace">
+        <!-- Workspace Context Bar -->
+        <div class="workspace-bar">
+          <div class="workspace-crumb">
+            <button id="btn-back-overview" type="button" class="btn-ghost-back">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <span>All Levels</span>
+            </button>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span id="workspace-level-code" class="mono-code">L1</span>
+            <h1 id="workspace-level-title" class="workspace-title">Loading level...</h1>
+          </div>
+
+          <div class="workspace-utilities">
+            <div class="audio-studio-inline" role="group" aria-label="Focus Music and SFX Controls">
+              <button type="button" class="btn-music-toggle" data-music-toggle aria-pressed="false" aria-label="Play or pause focus music">
+                <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="music-label">Lo-Fi Off</span>
+              </button>
+              <label class="sr-only" for="ws-music-mood">Focus music mood</label>
+              <select id="ws-music-mood" class="audio-mood-select" data-music-mood aria-label="Select focus music mood">
+                <option value="lofi">Obsidian Lo-Fi</option>
+                <option value="ambient">Silicon Ambient</option>
+                <option value="pulse">Focus Pulse</option>
+              </select>
+              <label class="sr-only" for="ws-music-vol">Music volume</label>
+              <input id="ws-music-vol" class="audio-vol-slider" data-music-volume type="range" min="0" max="100" value="40" aria-label="Music volume" title="Music volume" />
+              <button type="button" class="btn-sound-toggle" data-sound-toggle aria-pressed="true" aria-label="Toggle tactile sound effects">
+                <span class="sound-icon" aria-hidden="true"></span>
+                <span class="sound-label">SFX On</span>
+              </button>
+            </div>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span id="sync-badge" class="sync-text" aria-live="polite">Synced</span>
+            <button id="btn-open-spec" type="button" class="btn-subtle">Mastery Spec</button>
+          </div>
+        </div>
+
+        <!-- Hero Color-Block + Radial Mastery Filter Deck -->
+        <section id="section-spotlight" class="workspace-hero-grid" aria-label="Next Mission and Level Progress">
+          <!-- Vibrant Color-Blocked Next Actionable Step -->
+          <article class="mission-block-card track-core" id="spotlight-card">
+            <svg class="block-art" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+              <g class="geo-float-a">
+                <circle cx="305" cy="48" r="54" fill="rgba(7, 8, 10, 0.12)" />
+              </g>
+              <g class="geo-float-b">
+                <rect x="215" y="112" width="52" height="52" rx="14" transform="rotate(16 215 112)" fill="rgba(255, 255, 255, 0.22)" />
+              </g>
+              <g class="geo-float-c">
+                <circle cx="298" cy="176" r="24" fill="rgba(7, 8, 10, 0.10)" />
+              </g>
+            </svg>
+            <div class="mission-block-inner">
+              <div class="mission-top-meta">
+                <span id="spotlight-eyebrow" class="mission-kicker">Next Drill</span>
+                <span id="spotlight-load-chip" class="mission-level-code">M01 · Light</span>
+              </div>
+              <div class="mission-copy">
+                <h2 id="spotlight-title" class="mission-title">-</h2>
+                <p id="spotlight-summary" class="mission-desc">-</p>
+              </div>
+              <div class="mission-footer">
+                <span id="spotlight-meta" class="mission-meta">-</span>
+                <button id="btn-start-next" type="button" class="btn-obsidian-circle">
+                  <span id="btn-start-next-label">Start Session</span>
+                  <svg class="cta-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m13 5 7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Obsidian Mastery Ring, Search & Energy Load Deck -->
+          <article class="progress-deck-card spotlight-surface">
+            <div class="deck-meta-row">
+              <span id="curriculum-domain-chip" class="meta-line">Chip Design / Digital ASIC</span>
+              <span id="daily-budget-chip" class="meta-line mono-stat">60m / day</span>
+            </div>
+
+            <div class="deck-score-row">
+              <div class="deck-ring-wrap">
+                <div class="radial-ring-box compact-ring">
+                  <svg class="radial-ring-svg" viewBox="0 0 112 112" aria-hidden="true">
+                    <circle class="ring-track" cx="56" cy="56" r="46" />
+                    <circle id="workspace-ring-arc" class="ring-arc ring-emerald" cx="56" cy="56" r="46" />
+                  </svg>
+                  <div class="radial-ring-center">
+                    <span id="progress-percent" class="radial-ring-num">0%</span>
+                    <span class="radial-ring-label">Mastery</span>
+                  </div>
                 </div>
               </div>
-              <div class="progress-track" aria-hidden="true">
-                <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+              <div class="deck-counters">
+                <div class="deck-counter-line">
+                  <span id="progress-gates" class="mono-stat">0 / 0</span>
+                  <span class="counter-desc">Mastery Gates</span>
+                </div>
+                <div class="deck-counter-line">
+                  <span id="progress-drills" class="mono-stat">0 / 0</span>
+                  <span class="counter-desc">Practice Drills</span>
+                </div>
+                <div class="deck-counter-line">
+                  <span id="progress-level-xp" class="mono-stat accent-lime-text">0 XP</span>
+                  <span class="counter-desc">Earned Here</span>
+                </div>
               </div>
-              <div class="energy-filter" role="group" aria-label="Filter beban energi harian">
-                <span class="filter-label">Energi hari ini:</span>
-                <div class="filter-pills">
-                  <button type="button" class="filter-pill is-active" data-load="all">Semua</button>
-                  <button type="button" class="filter-pill" data-load="ringan">Ringan</button>
-                  <button type="button" class="filter-pill" data-load="sedang">Sedang</button>
-                  <button type="button" class="filter-pill" data-load="berat">Berat</button>
+            </div>
+
+            <div class="deck-progress-track" aria-hidden="true">
+              <div id="progress-fill" class="deck-progress-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="deck-controls">
+              <div class="search-field">
+                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+                </svg>
+                <label class="sr-only" for="node-search">Search modules or concepts</label>
+                <input id="node-search" class="search-input" type="search" placeholder="Search modules, concepts, drills..." autocomplete="off" />
+              </div>
+
+              <div class="energy-filter" role="group" aria-label="Filter by daily energy load">
+                <span class="energy-label">Energy</span>
+                <div class="segmented-bar compact" id="energy-filter-bar">
+                  <span class="seg-slider" aria-hidden="true"></span>
+                  <button type="button" class="seg-btn filter-pill is-active" data-load="all">All</button>
+                  <button type="button" class="seg-btn filter-pill" data-load="ringan">Light</button>
+                  <button type="button" class="seg-btn filter-pill" data-load="sedang">Medium</button>
+                  <button type="button" class="seg-btn filter-pill" data-load="berat">Heavy</button>
                 </div>
               </div>
             </div>
           </article>
         </section>
 
-        <!-- Master-Detail Workspace -->
+        <!-- Master-Detail Learning Workspace -->
         <div class="workspace-grid">
-          <!-- Left: Roadmap & Dependency Map -->
-          <section id="section-roadmap" class="roadmap-panel" aria-label="Peta Skill dan Prasyarat">
+          <!-- Left: Roadmap & Live Signal-Flow DAG Map -->
+          <section id="section-roadmap" class="roadmap-panel" aria-label="Skill Roadmap and Prerequisites">
             <div class="panel-header">
               <div>
                 <h2 class="panel-title">Skill Roadmap</h2>
-                <p id="roadmap-subtitle" class="panel-subtitle">Klik modul untuk lihat teori, drill 40 menit, dan mastery gate.</p>
+                <p id="roadmap-subtitle" class="panel-subtitle">Select a module to inspect theory, drills, and mastery gates—or switch to DAG Map for live signal flow.</p>
               </div>
-              <div class="view-toggle" role="group" aria-label="Mode tampilan roadmap">
-                <button id="view-tiers" type="button" class="toggle-btn is-active">Tier Feed</button>
-                <button id="view-dag" type="button" class="toggle-btn">Peta DAG</button>
+              <div class="segmented-bar compact" id="roadmap-view-toggle" role="group" aria-label="Roadmap view mode">
+                <span class="seg-slider" aria-hidden="true"></span>
+                <button id="view-tiers" type="button" class="seg-btn is-active">Tier Feed</button>
+                <button id="view-dag" type="button" class="seg-btn">DAG Map</button>
               </div>
             </div>
 
             <div id="roadmap-tiers-container" class="tiers-container"></div>
-            <div id="roadmap-dag-container" class="dag-container hidden" aria-label="Diagram Ketergantungan DAG"></div>
+            <div id="roadmap-dag-container" class="dag-container hidden" aria-label="Prerequisite Dependency DAG Diagram"></div>
           </section>
 
-          <!-- Right: Node Inspector -->
-          <aside id="section-inspector" class="inspector-panel" aria-label="Detail Modul Terpilih">
+          <!-- Right: Module Inspector -->
+          <aside id="section-inspector" class="inspector-panel" aria-label="Selected Module Details">
             <div id="inspector-empty" class="inspector-empty">
-              <p>Pilih salah satu modul di sebelah kiri untuk mulai belajar dan mencentang progres.</p>
+              <p>Select a module from the roadmap to inspect theory, drills, and mastery gates.</p>
             </div>
 
             <div id="inspector-body" class="inspector-body hidden">
               <div class="inspector-header">
-                <div class="inspector-badges">
-                  <span id="ins-id" class="mono-badge">M01</span>
-                  <span id="ins-status" class="status-pill">Ready</span>
-                  <span id="ins-load" class="load-pill">Ringan</span>
-                  <span id="ins-time" class="time-pill">60m × 2</span>
+                <div class="inspector-meta-strip">
+                  <span id="ins-id" class="mono-code">M01</span>
+                  <span class="meta-dot" aria-hidden="true">·</span>
+                  <span id="ins-status" class="status-text">Ready</span>
+                  <span class="meta-dot" aria-hidden="true">·</span>
+                  <span id="ins-load" class="meta-text">Light</span>
+                  <span class="meta-dot" aria-hidden="true">·</span>
+                  <span id="ins-time" class="meta-text mono-stat">60m × 2</span>
                 </div>
                 <h2 id="ins-title" class="inspector-title">-</h2>
                 <p id="ins-summary" class="inspector-summary">-</p>
-                <div id="ins-dims" class="dim-chips hidden"></div>
+                <div id="ins-dims" class="meta-tags-line hidden"></div>
                 <div id="ins-prereq-bar" class="prereq-bar hidden"></div>
               </div>
 
-              <!-- Locked Prerequisite Guardrail Banner -->
+              <!-- Locked Prerequisite Guardrail -->
               <div id="ins-locked-guard" class="locked-guard hidden" role="status">
                 <div class="locked-guard-top">
-                  <strong>Modul Terkunci</strong>
+                  <strong>Prerequisites Incomplete</strong>
                   <label class="override-toggle">
                     <input id="chk-override-lock" type="checkbox" />
-                    <span>Buka paksa</span>
+                    <span>Unlock anyway</span>
                   </label>
                 </div>
                 <p id="ins-locked-text" class="locked-guard-text"></p>
               </div>
 
-              <div id="ins-scaffold" class="scaffold-box hidden" aria-hidden="true">
-                <span id="ins-scaffold-text"></span>
+              <!-- Semantic Syntax Legend -->
+              <div class="tok-legend-strip" aria-label="Technical term color guide">
+                <span class="tok-legend-item"><code class="tech-tok tok-logic">Logic</code></span>
+                <span class="tok-legend-item"><code class="tech-tok tok-hdl">HDL</code></span>
+                <span class="tok-legend-item"><code class="tech-tok tok-arch">Arch</code></span>
+                <span class="tok-legend-item"><code class="tech-tok tok-metric">Timing</code></span>
+                <span class="tok-legend-item"><code class="tech-tok tok-tool">Tool</code></span>
+                <span class="tok-legend-item"><code class="tech-tok tok-file">File</code></span>
+                <span class="tok-legend-hint">Hover dotted terms for glossary</span>
               </div>
 
-              <!-- Inti Materi (Open by default) -->
+              <!-- Concept Bridge (Continuity from Previous Module/Level) -->
+              <div id="ins-bridge" class="bridge-box hidden">
+                <span class="bridge-label">Concept Bridge</span>
+                <p id="ins-bridge-text"></p>
+              </div>
+
+              <div id="ins-scaffold" class="scaffold-box hidden">
+                <span class="scaffold-label">Guided Path Note</span>
+                <p id="ins-scaffold-text"></p>
+              </div>
+
+              <!-- Core Takeaways -->
               <section class="ins-section">
-                <h3>Inti Materi</h3>
+                <h3 class="ins-heading">Core Takeaways</h3>
                 <p id="ins-takeaway" class="takeaway-box"></p>
                 <ul id="ins-concepts" class="concept-list"></ul>
               </section>
 
-              <!-- Target Lulus (Open by default) -->
+              <!-- Mastery Gates (+100 XP each) -->
               <section class="ins-section">
                 <div class="section-head-row">
-                  <h3>Target Lulus</h3>
-                  <span id="ins-gate-count" class="count-chip">0/0</span>
+                  <h3 class="ins-heading">Mastery Gates</h3>
+                  <span class="xp-hint">+100 XP each · <strong id="ins-gate-count" class="mono-stat">0/0</strong></span>
                 </div>
                 <div id="ins-gates" class="check-list"></div>
               </section>
 
-              <!-- Latihan Praktik (Collapsible) -->
-              <details class="ins-section ins-accordion">
+              <!-- Practice Drills (+25 XP each) -->
+              <details class="ins-section ins-accordion" open>
                 <summary class="ins-accordion-summary">
-                  <span>Latihan Praktik</span>
-                  <span id="ins-drill-count" class="count-chip">0/0</span>
+                  <span>Practice Drills</span>
+                  <span class="xp-hint">+25 XP each · <strong id="ins-drill-count" class="mono-stat">0/0</strong></span>
                 </summary>
                 <div id="ins-drills" class="check-list"></div>
               </details>
 
-              <!-- Proyek Mini (Collapsible) -->
+              <!-- Mini Project -->
               <details class="ins-section ins-accordion">
                 <summary class="ins-accordion-summary">
-                  <span>Proyek Mini</span>
+                  <span>Mini Project</span>
                 </summary>
                 <div class="project-card">
                   <div id="ins-project-title" class="project-title"></div>
@@ -257,49 +593,88 @@
                 </div>
               </details>
 
-              <!-- Referensi (Collapsible) -->
+              <!-- References -->
               <details class="ins-section ins-accordion">
                 <summary class="ins-accordion-summary">
-                  <span>Referensi</span>
+                  <span>References</span>
                 </summary>
                 <div id="ins-resources" class="resource-list"></div>
               </details>
             </div>
           </aside>
         </div>
-      </div>
+      </section>
+
+      <!-- VIEW 3: 3D ACID-LIME TROPHY VAULT & RANK LADDER -->
+      <section id="trophies-view" class="trophies-view hidden" aria-label="Achievements Trophy Vault">
+        <div class="trophies-hero">
+          <div>
+            <p class="eyebrow-text">Achievements &amp; Rank Ladder</p>
+            <h1 class="display-title">Silicon Trophy Vault</h1>
+            <p class="section-sub">Unlock collectible acid-lime posters as you conquer drills and mastery gates. Tilt unlocked cards to inspect their foil sheen, or download any unlocked trophy as a high-res PNG poster.</p>
+          </div>
+          <div class="trophies-summary-box">
+            <span id="vault-count-big" class="vault-big-num">0 / 10</span>
+            <span class="vault-big-label">Trophies Unlocked</span>
+          </div>
+        </div>
+
+        <!-- Silicon Engineer Rank Ladder -->
+        <section class="rank-ladder-section" aria-label="Silicon Engineer Rank Ladder">
+          <div class="section-row-head">
+            <h2 class="section-heading">Silicon Engineer Rank Ladder</h2>
+            <span id="ladder-xp-summary" class="mono-stat accent-lime-text">0 XP Total</span>
+          </div>
+          <div id="rank-ladder-grid" class="rank-ladder-grid"></div>
+        </section>
+
+        <!-- Collectible 3D Trophy Poster Grid -->
+        <section class="trophy-vault-section" aria-label="Collectible Achievement Cards">
+          <div class="section-row-head">
+            <h2 class="section-heading">Collectible Achievement Posters</h2>
+            <div class="segmented-bar compact" id="trophy-filter-bar" role="group" aria-label="Filter trophies">
+              <span class="seg-slider" aria-hidden="true"></span>
+              <button type="button" class="seg-btn is-active" data-trophy-filter="all">All (10)</button>
+              <button type="button" class="seg-btn" data-trophy-filter="unlocked">Unlocked</button>
+              <button type="button" class="seg-btn" data-trophy-filter="locked">Locked</button>
+            </div>
+          </div>
+          <div id="trophy-vault-grid" class="trophy-vault-grid"></div>
+        </section>
+      </section>
     </main>
 
-    <!-- Mobile Bottom Bar (Byte-inspired 5-icon navigation) -->
-    <nav class="mobile-nav" aria-label="Navigasi Mobile">
-      <button type="button" class="mnav-btn is-active" data-target="spotlight">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
-        <span>Next</span>
+    <!-- Compact Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Mobile Navigation">
+      <button type="button" class="mnav-btn is-active" data-nav="overview">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+        <span>Overview</span>
       </button>
-      <button type="button" class="mnav-btn" data-target="roadmap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="8.5" y="14" width="7" height="7" rx="1.5" /><path d="M6.5 10v2h11v-2M12 12v2" /></svg>
-        <span>Roadmap</span>
+      <button type="button" class="mnav-btn" data-nav="workspace">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
+        <span>Workspace</span>
       </button>
-      <button type="button" class="mnav-btn" data-target="inspector">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-        <span>Modul</span>
+      <button type="button" class="mnav-btn" data-nav="trophies">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>
+        <span>Trophies</span>
       </button>
-      <button type="button" class="mnav-btn" data-target="spec">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9" /><path d="M12 8v4M12 16h.01" /></svg>
-        <span>Spec</span>
-      </button>
-      <button type="button" class="mnav-btn" data-target="backup">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+      <button type="button" class="mnav-btn" data-nav="backup">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
         <span>Backup</span>
       </button>
     </nav>
   </div>
 
+  <!-- Celebratory Acid-Lime Trophy Unlock Modal -->
+  <dialog id="trophy-unlock-dialog" class="hub-dialog trophy-dialog" aria-labelledby="trophy-unlock-title">
+    <div id="trophy-unlock-content" class="trophy-unlock-content"></div>
+  </dialog>
+
   <!-- Mastery Spec & Non-Goals Modal -->
   <dialog id="spec-dialog" class="hub-dialog" aria-labelledby="spec-dialog-title">
     <div class="dialog-head">
       <h2 id="spec-dialog-title">Mastery Spec &amp; Non-Goals</h2>
-      <button type="button" class="btn-close" data-close-dialog="spec-dialog" aria-label="Tutup">✕</button>
+      <button type="button" class="btn-close" data-close-dialog="spec-dialog" aria-label="Close">✕</button>
     </div>
     <div id="spec-dialog-body" class="dialog-body"></div>
   </dialog>
@@ -307,22 +682,31 @@
   <!-- Backup / Import Progress Modal -->
   <dialog id="backup-dialog" class="hub-dialog" aria-labelledby="backup-dialog-title">
     <div class="dialog-head">
-      <h2 id="backup-dialog-title">Kelola Progres &amp; Backup JSON</h2>
-      <button type="button" class="btn-close" data-close-dialog="backup-dialog" aria-label="Tutup">✕</button>
+      <h2 id="backup-dialog-title">Progress Backup &amp; JSON Sync</h2>
+      <button type="button" class="btn-close" data-close-dialog="backup-dialog" aria-label="Close">✕</button>
     </div>
     <div class="dialog-body">
-      <p class="dialog-note">Progres Anda otomatis disimpan ke <code>curricula/&lt;slug&gt;/progress.json</code> saat server lokal aktif, dan dicadangkan di browser.</p>
+      <p class="dialog-note">Your progress automatically saves to the server (<code>curricula/&lt;slug&gt;/progress.json</code>) and mirrors locally in your browser. Export anytime for portable backup.</p>
       <div class="backup-actions">
-        <button id="btn-export-progress" type="button" class="btn-primary">Export progress.json</button>
-        <label class="btn-secondary file-label">
+        <button id="btn-export-progress" type="button" class="btn-lime-cta">Export Active Level JSON</button>
+        <label class="btn-subtle file-label">
           Import progress.json
           <input id="import-progress-input" type="file" accept=".json,application/json" hidden />
         </label>
-        <button id="btn-reset-progress" type="button" class="btn-danger">Reset Progres Kurikulum Ini</button>
+        <button id="btn-reset-progress" type="button" class="btn-danger">Reset Current Level Progress</button>
       </div>
       <div id="backup-feedback" class="backup-feedback" aria-live="polite"></div>
     </div>
   </dialog>
+
+  <!-- Singleton Viewport-Clamped Technical Glossary Tooltip -->
+  <div id="tech-tooltip" class="tech-tooltip" role="tooltip" aria-hidden="true">
+    <div class="tech-tooltip-head">
+      <span id="tech-tooltip-cat" class="tech-tooltip-cat">Logic Gate</span>
+      <code id="tech-tooltip-term" class="tech-tooltip-term">NAND</code>
+    </div>
+    <p id="tech-tooltip-def" class="tech-tooltip-def"></p>
+  </div>
 
   <script src="./app.js"></script>
 </body>
