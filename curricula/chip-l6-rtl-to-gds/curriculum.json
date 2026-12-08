@@ -50,61 +50,73 @@
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 35,
+          "duration_minutes": 50,
           "id": "M01-D1",
-          "instructions": "Open the Liberty file `sky130_fd_sc_hd__tt_025C_1v80.lib` and find the `timing ()` block for `sky130_fd_sc_hd__inv_2`. Run OpenSTA on a single inverter with a 5 fF load and a 50 fF load, then compare your numbers with the `cell_rise` table in `.lib`.",
-          "title": "Inspect a Sky130 Timing Table (.lib) and Verify It in OpenSTA"
+          "instructions": "Buka file contoh `sky130_fd_sc_hd__tt_025C_1v80.lib` dan ikuti panduan contoh jadi untuk menemukan blok sel `inv_1`. Catat nilai `area` dan 1 tabel `cell_rise` sebagai referensi awal.",
+          "title": "Contoh Jadi: Menemukan Blok Inverter di File Liberty (.lib)"
         },
         {
-          "duration_minutes": 40,
+          "duration_minutes": 50,
           "id": "M01-D2",
-          "instructions": "Turn a 4-bit adder into Sky130 gates using Yosys, then run OpenSTA at the slow corner (`ss_100C_1v60`) and the fast corner (`ff_n40C_1v95`). Compare total path delay across both corners, and see how chip area changes when you bump gate strength from `_1` to `_4` driving a 0.1 pF load.",
-          "title": "Compare Slow vs. Fast Corners (ss vs. ff) and Gate Strength"
+          "instructions": "Gunakan perintah `grep` untuk mencari 3 sel berbeda (`nand2_1`, `nor2_1`, `dfxtp_1`) di folder `libs.ref/sky130_fd_sc_hd`. Catat luas area dan pin input/output masing-masing sel.",
+          "title": "Menjelajahi Katalog Standard Cell Sky130"
         },
         {
-          "duration_minutes": 40,
+          "duration_minutes": 55,
           "id": "M01-D3",
-          "instructions": "Check `tech.lef` for Sky130 (`li1`, `met1`–`met5`) side by side with IHP SG13G2 (`Metal1`–`TopMetal2`) and note each layer's `DIRECTION`, `PITCH`, `WIDTH`, and `SPACING`. Open one standard cell in KLayout to spot where the signal pins sit relative to the `VPWR` and `VGND` power rails.",
-          "title": "Compare Metal Stacks in tech.lef: Sky130 vs. IHP SG13G2"
+          "instructions": "Bandingkan file corner `tt_025C_1v80.lib`, `ss_100C_1v60.lib`, dan `ff_n40C_1v95.lib` pada sel `nand2_1`. Catat selisih waktu tunda (`cell_rise`) antara corner tercepat dan terlambat.",
+          "title": "Membandingkan Sudut Proses (PVT Corners: TT, SS, FF)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D4",
+          "instructions": "Buka dokumentasi Sky130 dan IHP SG13G2 untuk mendaftar jumlah lapisan logam (metal stack) keduanya. Buat tabel perbandingan 5 baris berisi nama lapisan dan fungsinya.",
+          "title": "Membandingkan Metal Stack Sky130 vs IHP SG13G2"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M01-D5",
+          "instructions": "Jalankan skrip Tcl OpenSTA yang sengaja salah memuat path file `.lib` sehingga muncul pesan error. Perbaiki path dan nama sel pada skrip hingga `report_lib` berjalan tanpa error.",
+          "title": "Perbaikan Bug: Memperbaiki Path & Nama Sel Liberty di OpenSTA"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D6",
+          "instructions": "Pilih 2 sel logika secara acak dari katalog Sky130 lalu jalankan perintah inspeksi di OpenSTA tanpa melihat catatan. Pastikan semua nilai delay dan area tercatat dalam tabel ringkas.",
+          "title": "Uji Mandiri: Inspeksi Cepat Standard Cell Sky130"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Extract gate delay and output edge speed (slew) for a Sky130 inverter in OpenSTA at 5 fF and 50 fF loads within <= 1 ps of the `.lib` NLDM table.",
+          "criterion": "Menghasilkan tabel perbandingan 3 sel Sky130 (`inv_1`, `nand2_1`, `dfxtp_1`) yang mencantumkan nilai area dan delay `cell_rise` pada corner TT dan SS dengan 0 kolom kosong.",
           "id": "M01-G1"
         },
         {
-          "criterion": "Build a timing comparison table for slow (`ss_100C_1v60`) vs. fast (`ff_n40C_1v95`) corners across at least 3 standard cells, including the numeric slowdown ratio.",
+          "criterion": "Menjalankan skrip `read_liberty` di OpenSTA pada file `.lib` Sky130 dengan 0 pesan error dan mengekspor laporan 1 sel ke file teks.",
           "id": "M01-G2"
-        },
-        {
-          "criterion": "Map at least 5 metal layers from Sky130 `tech.lef` (`li1`, `met1`–`met4`) with their exact width, pitch, and routing direction (H/V) and 0 errors against the LEF file.",
-          "id": "M01-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Test 3 standard cells (INV, NAND2, DFF) across `ss`, `tt`, and `ff` corners in OpenSTA.",
-          "Map at least 5 metal layers from Sky130 `tech.lef` and compare them against IHP SG13G2.",
-          "Save all scripts and OpenSTA reports with 0 parsing errors."
+          "Wajib menggunakan file `.lib` resmi dari Sky130 PDK.",
+          "Minimal mencakup 3 sel logika dan 2 sudut corner (TT dan SS)."
         ],
-        "description": "Put together a short report on the Sky130 standard cell library (`sky130_fd_sc_hd`) showing delay and edge speed (slew) across three corners (`ss`, `tt`, `ff`). Include a quick look at the trade-off between `_1` and `_4` gate strength plus a table comparing Sky130 and IHP SG13G2 metal layers from `tech.lef`.",
-        "title": "Sky130 Cell Speed & Metal Stack Report"
+        "description": "Buat lembar contekan (cheat sheet) katalog 5 standard cell Sky130 lengkap dengan perbandingan delay corner TT vs SS serta ringkasan lapisan logam Sky130 dan IHP SG13G2.",
+        "title": "Kartu Referensi Standard Cell & Metal Stack Sky130"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 2,
+        "cognitive_load": "ringan",
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start with our ready-to-run OpenSTA and Yosys scripts in Practice 1 and Practice 2 so you can see real gate delays right away before tweaking load and corner settings on your own.",
+        "scaffolding_note": "Mulai dari struktur folder dan 1 sel paling sederhana (inverter) sebelum membandingkan corner PVT agar pemula tidak kewalahan melihat ribuan baris teks `.lib`.",
         "session_minutes": 60,
-        "sessions_count": 2
+        "sessions_count": 9
       },
       "prerequisites": [],
       "resources": [
@@ -133,71 +145,88 @@
           "verified": true
         }
       ],
-      "summary": "Explore what lives inside a standard cell library (.lib timing tables and corner cases) and compare the metal wiring layers of Sky130 and IHP SG13G2.",
+      "summary": "Mengenal isi katalog sel logika (.lib), sudut kecepatan suhu-tegangan (PVT corners), dan susunan lapisan logam pada Sky130 serta IHP SG13G2.",
       "theory": {
         "core_concepts": [
-          "2D Timing Tables (NLDM LUT): Inside a `.lib` file, each gate stores a 2D lookup table for signal delay (`cell_delay`) and output edge speed (`transition_time`) based on input sharpness (*input slew*) and output load capacitance.",
-          "Chip Speed Corners & Gate Strength (PVT & Drive): Test corners like slow (`ss` for setup checks), fast (`ff` for hold checks), and typical (`tt`), paired with gate sizes (`_1`, `_4`), balance speed against chip area and input load.",
-          "Metal Wiring Rules (LEF Files): The `tech.lef` file sets the rules for each metal layer (`WIDTH`, `PITCH`, `SPACING`), while `stdcell.lef` defines each cell's footprint, pin locations, and blocked areas."
+          "Analogi software: Process Design Kit (PDK) ibarat SDK pabrik chip, sedangkan file `.lib` adalah katalog spesifikasi kecepatan tiap blok LEGO logika (standard cell).",
+          "Corner PVT (Process, Voltage, Temperature) seperti `tt`, `ss`, dan `ff` menentukan seberapa cepat atau lambat sinyal bergerak di kondisi nyata.",
+          "Metal stack adalah lapisan jalan tol bertingkat di atas transistor yang dipakai untuk menghubungkan kabel antar sel logika."
         ],
-        "key_takeaway": "A logic gate's speed depends on two things—how crisp the incoming signal edge is (input slew) and how heavy the output load is—measured under a specific chip condition (PVT corner) and wired across metal layers defined in `tech.lef`."
+        "key_takeaway": "Setiap gerbang logika di chip nyata punya ukuran fisik dan waktu tunda pasti yang tercatat di file `.lib` milik PDK."
       },
       "tier_id": "T1",
-      "title": "How Chip Cell Libraries (.lib) and Process Kits (PDK) Work"
+      "title": "Cara Kerja Standard Cell Library (.lib) & Process Kit (PDK)"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 25,
+          "duration_minutes": 50,
           "id": "M02-D1",
-          "instructions": "Synthesize an 8-bit synchronous counter into Sky130 gates (`sky130_fd_sc_hd__tt_025C_1v80.lib`) with Yosys. Make sure `check` reports 0 problems, then log the total cell count, flip-flop count, and chip area (`um^2`) from `stat`.",
-          "title": "Run Your First Sky130 Synthesis with Yosys"
+          "instructions": "Jalankan skrip Yosys contoh jadi pada modul `counter_4bit.sv` untuk melihat tahapan `read_verilog`, `hierarchy`, `proc`, dan `opt`. Amati jumlah sel yang tercetak pada perintah `stat`.",
+          "title": "Contoh Jadi: Alur Sintesis Dasar Yosys pada Counter 4-Bit"
         },
         {
-          "duration_minutes": 30,
+          "duration_minutes": 55,
           "id": "M02-D2",
-          "instructions": "Compare two versions of a 4-function decoder/ALU: one that triggers an accidental latch (`if` without `else`) and one with clean default assignments. Synthesize both in Yosys, fix the first version until `$dlatch` drops to 0, and note the difference in area and cell count.",
-          "title": "Spot and Fix Accidental Latches in RTL"
+          "instructions": "Tambahkan langkah `dfflibmap` dan `abc -liberty` pada skrip Yosys agar rangkaian dipetakan ke sel nyata Sky130. Simpan hasilnya sebagai file netlist `counter_synth.v`.",
+          "title": "Memetakan RTL ke Standard Cell Sky130 dengan ABC"
         },
         {
-          "duration_minutes": 30,
+          "duration_minutes": 55,
           "id": "M02-D3",
-          "instructions": "Synthesize a 16-bit comparator-adder using two ABC delay targets: a relaxed target (`10000 ps`) and a tight target (`2000 ps`). Compare the `stat` outputs (cell count, buffer/inverter count, and area) to see how extra speed costs extra area.",
-          "title": "Test Speed vs. Size Trade-Offs in ABC"
+          "instructions": "Tulis skrip sintesis untuk modul ALU sederhana (penjumlahan dan logika AND/OR) lalu jalankan `stat -liberty`. Catat total jumlah sel dan estimasi luas area dalam mikrometer persegi.",
+          "title": "Sintesis Modul ALU & Melihat Statistik Area Yosys"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M02-D4",
+          "instructions": "Ubah kode RTL dari gaya `always_comb` lengkap ke `always_ff` ber-reset sinkron lalu bandingkan hasil netlist keduanya. Catat perbedaan jenis flip-flop (`dfxtp` vs `dfrtp`) yang dipilih Yosys.",
+          "title": "Membandingkan Gaya Reset RTL terhadap Pilihan Flip-Flop"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D5",
+          "instructions": "Jalankan sintesis pada file RTL yang sengaja salah menulis nama modul top (`-top`) dan lupa menyertakan flag `-sv`. Perbaiki skrip hingga menghasilkan netlist Sky130 dengan 0 error.",
+          "title": "Perbaikan Bug: Memperbaiki Error Hierarchy & Flag SystemVerilog Yosys"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D6",
+          "instructions": "Tulis ulang skrip Yosys 6 baris dari nol untuk modul register 8-bit tanpa menyalin contoh. Verifikasi output netlist hanya berisi sel berawalan `sky130_fd_sc_hd__`.",
+          "title": "Uji Mandiri: Menulis Skrip Sintesis Yosys dari Nol"
         }
       ],
       "id": "M02",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Run Yosys synthesis on a Sky130 RTL module with `check` reporting 0 problems and 0 generic `$` cells left behind.",
+          "criterion": "Menghasilkan file gate-level netlist `alu_synth.v` di Yosys yang 100% selnya berasal dari library `sky130_fd_sc_hd` dengan 0 sel generik tersisa.",
           "id": "M02-G1"
         },
         {
-          "criterion": "Produce a `stat` report showing 0 accidental latches (`$dlatch`) and record an area (`um^2`) difference >= 15% between two RTL styles or delay targets.",
+          "criterion": "Menjalankan perintah `stat -liberty` dan mencatat total jumlah sel serta estimasi chip area (um^2) untuk minimal 2 modul RTL berbeda.",
           "id": "M02-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Target the `sky130_fd_sc_hd__tt_025C_1v80.lib` cell library.",
-          "Map all logic purely to standard cells without analog macros or external memories."
+          "Gunakan library `sky130_fd_sc_hd__tt_025C_1v80.lib`.",
+          "Skrip Yosys harus berjalan otomatis dalam 1 perintah terminal tanpa interaksi manual."
         ],
-        "description": "Synthesize a UART/SPI control block or 8-bit datapath from SystemVerilog RTL into a Sky130 gate-level circuit (netlist) using Yosys. Run one cleanup pass on your RTL code to shrink chip area or clear every `check` warning.",
-        "title": "Clean Sky130 Gate-Level Circuit for an RTL Sub-System"
+        "description": "Buat skrip sintesis Yosys otomatis untuk modul `pwm_generator` 8-bit hingga menghasilkan netlist gerbang Sky130 dan laporan statistik area.",
+        "title": "Pipeline Sintesis Otomatis RTL ke Netlist Sky130"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 2,
+        "cognitive_load": "ringan",
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Practice 1 gives you a complete Yosys script for `sky130_fd_sc_hd__tt_025C_1v80.lib` so you can inspect a real gate circuit and `stat` report right away before experimenting with RTL tweaks and ABC speed targets in Practices 2 and 3.",
+        "scaffolding_note": "Pisahkan tahap sintesis generik (`proc`, `opt`) dari pemetaan teknologi (`dfflibmap`, `abc`) agar pemula melihat jelas kapan kode berubah menjadi sel Sky130.",
         "session_minutes": 60,
-        "sessions_count": 2
+        "sessions_count": 9
       },
       "prerequisites": [
         "M01"
@@ -218,87 +247,197 @@
           "verified": true
         }
       ],
-      "summary": "Convert your SystemVerilog code into a clean Sky130 gate-level circuit (netlist) using Yosys, and write synthesis-friendly RTL that avoids accidental latches.",
+      "summary": "Mengubah kode SystemVerilog menjadi rangkaian gerbang logika nyata (gate-level netlist) berbasis standard cell Sky130 menggunakan Yosys.",
       "theory": {
         "core_concepts": [
-          "Cleanup & Preparation (Elaboration): Commands like `hierarchy`, `proc`, and `opt` translate SystemVerilog into Yosys's internal format (RTLIL) and strip away unused logic before picking physical gates.",
-          "Picking Real Gates (Technology Mapping): Commands like `dfflibmap` and `abc -liberty` swap generic logic for actual Sky130 flip-flops and gates from your `.lib` file.",
-          "Synthesis-Friendly Coding Style: Leaving out an `else` branch creates accidental memory elements (*inferred latches*), and deeply nested multiplexers quickly bloat gate count and chip area (`um^2`)."
+          "Analogi software: Yosys bekerja seperti compiler C ke bahasa mesin, bedanya ia menerjemahkan kode RTL menjadi daftar kabel dan gerbang logika (netlist).",
+          "Tahap `proc` dan `opt` menyederhanakan logika abstrak, lalu `dfflibmap` dan `abc` mencocokkannya dengan sel fisik dari file `.lib`.",
+          "Netlist hasil sintesis tetap berupa file Verilog, namun isinya hanya instansiasi sel `sky130_fd_sc_hd__` yang saling terhubung."
         ],
-        "key_takeaway": "How clean and compact your gate circuit turns out depends on two things: how you write your RTL code and the order of Yosys cleanup and gate-mapping steps."
+        "key_takeaway": "Sintesis mengubah deskripsi perilaku RTL menjadi struktur gerbang logika nyata yang siap diukur kecepatan dan luasnya."
       },
       "tier_id": "T1",
-      "title": "Turning RTL Code Into Real Logic Gates with Yosys"
+      "title": "Mengubah Kode RTL Menjadi Gerbang Logika dengan Yosys"
     },
     {
       "dimensions": [
-        "mental_model",
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
+          "duration_minutes": 50,
           "id": "M03-D1",
-          "instructions": "Re-synthesize a pipelined RTL block (such as `pipelined_mac.sv`) into Sky130 standard cells with Yosys. Confirm `stat` shows 0 unmapped cells and record the flip-flop count before opening OpenSTA.",
-          "spaced_review_of": [
-            "M02"
-          ],
-          "title": "Refresh Your Sky130 Gate Netlist in Yosys"
+          "instructions": "Jalankan Yosys pada contoh jadi blok `always_comb` yang lupa cabang `else` dan amati kemunculan sel `$_DLATCH_` atau `sky130_fd_sc_hd__dlxtp`. Bandingkan dengan versi yang sudah diberi nilai default.",
+          "title": "Contoh Jadi: Mendeteksi Latch Tak Sengaja di Log Yosys"
         },
         {
-          "duration_minutes": 45,
+          "duration_minutes": 55,
           "id": "M03-D2",
-          "instructions": "Write a `constraints.sdc` file with a 10 ns `create_clock` plus `set_input_delay` and `set_output_delay`, then run OpenSTA to inspect setup (`max`) and hold (`min`) timing. Tighten the clock period to 4 ns and watch how Worst Negative Slack (WNS) changes.",
-          "title": "Run a Guided SDC & OpenSTA Timing Check (Setup/Hold)"
+          "instructions": "Jalankan perintah `check -assert` di Yosys pada modul multiplexer 4-to-1 untuk mendeteksi sinyal mengambang (undriven wire) atau multi-driver. Catat setiap pesan peringatan yang muncul.",
+          "title": "Mengaudit Netlist dengan Perintah `check` Yosys"
         },
         {
-          "duration_minutes": 45,
+          "duration_minutes": 55,
           "id": "M03-D3",
-          "instructions": "Add `set_false_path` for your asynchronous reset and `set_multicycle_path` (setup 2, hold 1) on a chosen register-to-register path. Run `report_checks` before and after adding these rules to verify Required Time shifts and false violations disappear.",
-          "title": "Apply False Path and Multicycle Exceptions in OpenSTA"
+          "instructions": "Gunakan perintah `show` di Yosys untuk mengekspor diagram blok SVG dari modul FSM 3-state. Periksa apakah semua state terhubung ke flip-flop dan tidak ada loop kombinasional.",
+          "title": "Inspeksi Visual Diagram Netlist untuk Menemukan Loop Kombinasional"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M03-D4",
+          "instructions": "Lakukan pembersihan logika dengan `opt_clean -purge` dan bandingkan jumlah kabel tak terpakai sebelum dan sesudah pembersihan. Catat persentase pengurangan sel.",
+          "title": "Membersihkan Logika Mati & Kabel Menggantung dengan `opt_clean`"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D5",
+          "instructions": "Buka file RTL `uart_tx_buggy.sv` yang sengaja mengandung 1 latch tak sengaja dan 1 sinyal tanpa driver. Perbaiki kode RTL hingga `check -assert` lolos dengan 0 latch dan 0 warning kritis.",
+          "title": "Perbaikan Bug: Menghapus Latch & Undriven Wire pada Modul UART"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M03-D6",
+          "instructions": "Audit 1 modul decoder buatan sendiri menggunakan checklist 3 poin (0 latch, 0 loop kombinasional, 0 undriven wire). Simpan log `stat` dan `check` sebagai bukti lulus.",
+          "title": "Uji Mandiri: Audit Kebersihan Netlist Sebelum Masuk Timing"
         }
       ],
       "id": "M03",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Run OpenSTA on your synthesized netlist with `check_timing -verbose` showing 0 unconstrained endpoints and 0 missing delay warnings.",
+          "criterion": "Menjalankan `check -assert` di Yosys pada modul `uart_tx` yang telah diperbaiki dengan hasil 0 latch (`dlxtp`), 0 loop kombinasional, dan 0 sinyal undriven.",
           "id": "M03-G1"
         },
         {
-          "criterion": "Generate a `report_checks` output with WNS >= 0.000 ns for both setup and hold at your target clock period in `constraints.sdc`.",
+          "criterion": "Mengekspor diagram netlist SVG dan menandai seluruh blok flip-flop serta jalur output utama dengan 0 error sintesis.",
           "id": "M03-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use `sky130_fd_sc_hd__tt_025C_1v80.lib` in standalone OpenSTA.",
-          "Save `constraints.sdc`, your Tcl script, and your `report_wns`/`report_tns` logs for the next module."
+          "Tidak boleh ada sel latch (`*dl*`) di laporan `stat`.",
+          "Perintah `check -assert` wajib keluar dengan status sukses (exit code 0)."
         ],
-        "description": "Write a complete `constraints.sdc` file for your M02 RTL block and run Static Timing Analysis in OpenSTA. Tune your clock period and timing exceptions until every signal path passes both setup and hold checks with slack >= 0 ns.",
-        "title": "Full SDC Timing Sign-Off on a Sky130 Gate Netlist"
+        "description": "Bersihkan dan sintesis modul FSM pengendali lampu lalu lintas yang awalnya bermasalah hingga menghasilkan netlist Sky130 bebas latch dan bebas sinyal mengambang.",
+        "title": "Audit & Pembersihan Netlist FSM Bebas Latch"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Practice 2 provides a working SDC file and OpenSTA Tcl script out of the box so you can see real Arrival Time, Required Time, and Slack numbers in your first 10 minutes instead of staring at a blank file.",
+        "estimated_hours": 9,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Node jembatan ini melatih kebiasaan memeriksa kebersihan netlist sebelum masuk ke analisis timing agar pemula tidak bingung saat OpenSTA gagal membaca rangkaian cacat.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
         "M02"
       ],
       "resources": [
         {
-          "author": "The OpenROAD Project / Parallax Software",
-          "note": "Official OpenSTA repo containing source code, sample Tcl scripts, and Linux/WSL2 build instructions.",
-          "title": "OpenSTA GitHub Repository",
-          "type": "tool",
-          "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
+          "note": "Official Yosys guide covering `hierarchy`, `proc`, `techmap`, `dfflibmap`, `abc`, and `stat` commands.",
+          "title": "YosysHQ Official Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/",
           "verified": true
         },
+        {
+          "note": "Official SkyWater 130nm process kit repo containing the `sky130_fd_sc_hd` standard cells and Liberty (`.lib`) timing files.",
+          "title": "SkyWater Sky130 PDK Repository",
+          "type": "docs",
+          "url": "https://github.com/google/skywater-pdk",
+          "verified": true
+        }
+      ],
+      "summary": "Melatih kemampuan mendeteksi dan memperbaiki bug sintesis umum seperti latch tak sengaja, loop kombinasional, dan kabel menggantung di Yosys sebelum analisis timing.",
+      "theory": {
+        "core_concepts": [
+          "Analogi software: Latch tak sengaja ibarat variabel yang lupa diinisialisasi di salah satu cabang `if`, sehingga nilainya tertahan secara tidak terduga di hardware.",
+          "Perintah `check -assert` di Yosys berfungsi seperti linter ketat yang menangkap sinyal tanpa sumber (undriven) atau dua output yang saling bertabrakan (multi-driver)."
+        ],
+        "key_takeaway": "Netlist yang bersih dari latch dan loop kombinasional adalah syarat wajib sebelum menganalisis kecepatan sinyal di OpenSTA."
+      },
+      "tier_id": "T1",
+      "title": "Debugging Netlist Yosys: Mencegah Latch & Logika Menggantung"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M04-D1",
+          "instructions": "Jalankan skrip contoh jadi OpenSTA pada netlist `counter_synth.v` dengan file SDC berperiode clock 20 ns (50 MHz). Amati kolom `data arrival time`, `data required time`, dan `slack` pada output `report_checks`.",
+          "title": "Contoh Jadi: Menjalankan Laporan Setup Timing Pertama di OpenSTA"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D2",
+          "instructions": "Tulis file SDC sendiri berisi `create_clock`, `set_input_delay`, dan `set_output_delay` untuk modul ALU 8-bit. Jalankan OpenSTA dan catat nilai WNS (Worst Negative Slack) serta TNS.",
+          "title": "Menulis File SDC Dasar (Clock, Input Delay, Output Delay)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D3",
+          "instructions": "Jalankan `report_checks -path_delay max` untuk setup check dan `-path_delay min` untuk hold check pada desain yang sama. Bandingkan mana yang paling kritis saat memakai corner SS vs FF.",
+          "title": "Memeriksa Setup Slack (Max) vs Hold Slack (Min)"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D4",
+          "instructions": "Ubah periode clock di file SDC secara bertahap dari 20 ns menjadi 10 ns lalu 5 ns. Catat titik frekuensi maksimum saat slack mulai berubah dari positif (MET) menjadi negatif (VIOLATED).",
+          "title": "Mencari Frekuensi Maksimum (Fmax) Desain dengan Sweeping Clock"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D5",
+          "instructions": "Buka file SDC yang sengaja salah menulis nama port clock (`clk_in` padahal di netlist `clk`) sehingga OpenSTA melaporkan `unconstrained paths`. Perbaiki SDC hingga semua jalur register terukur dengan benar.",
+          "title": "Perbaikan Bug: Mengatasi Unconstrained Path akibat Salah Nama Port SDC"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D6",
+          "instructions": "Tinjau kembali cara memilih file `.lib` corner SS dari M01 lalu jalankan audit setup/hold OpenSTA pada modul register 8-bit tanpa melihat catatan. Pastikan nilai slack setup dan hold tercatat rapi.",
+          "spaced_review_of": [
+            "M01"
+          ],
+          "title": "Uji Mandiri & Ulasan M01: Audit STA pada Corner Terlambat (SS)"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menulis file SDC lengkap (`create_clock`, `set_input_delay`, `set_output_delay`) dan menjalankan OpenSTA dengan 0 jalur berstatus `unconstrained`.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Menghasilkan laporan `report_checks` untuk setup (`max`) dan hold (`min`) serta menentukan nilai Fmax (dalam MHz) dengan akurasi selisih <= 1 MHz dari hasil kalkulasi slack.",
+          "id": "M04-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib menguji minimal 2 corner (SS untuk setup, FF untuk hold).",
+          "Semua port input/output wajib diberi constraint delay."
+        ],
+        "description": "Susun paket skrip OpenSTA dan file SDC untuk modul `pwm_generator` dari M02, lalu tentukan frekuensi clock maksimum (Fmax) dengan slack >= 0 ps.",
+        "title": "Paket Analisis Timing & Penentuan Fmax dengan OpenSTA"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 9,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Fokus pada rumus sederhana `Slack = Required Time - Arrival Time` menggunakan angka bulat (ns) sebelum membahas detail jitter atau uncertainty.",
+        "session_minutes": 60,
+        "sessions_count": 9
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
         {
           "author": "The OpenROAD Project",
           "note": "Official online manual for SDC commands, Tcl usage, and `report_checks` options in OpenSTA.",
@@ -314,19 +453,27 @@
           "type": "docs",
           "url": "https://github.com/The-OpenROAD-Project/OpenSTA/blob/master/doc/OpenSTA.pdf",
           "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Official OpenSTA command guide for `report_checks`, `report_wns`, `report_tns`, and `-path_delay max/min`.",
+          "title": "OpenSTA Documentation",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/",
+          "verified": true
         }
       ],
-      "summary": "Write timing rules (SDC constraints) for your circuit and run Static Timing Analysis in OpenSTA to verify every signal arrives on time (setup and hold slack).",
+      "summary": "Menulis aturan kecepatan clock (SDC) dan menjalankan Static Timing Analysis di OpenSTA untuk memastikan setiap sinyal tiba tepat waktu (setup dan hold slack).",
       "theory": {
         "core_concepts": [
-          "Setup vs. Hold Checks: Setup checks that data arrives before the next clock tick (`Required - Arrival >= 0`), while Hold checks that old data stays steady right after the current clock tick.",
-          "Clock & Boundary Budgets (SDC): `create_clock` sets your target clock period, while `set_input_delay` and `set_output_delay` account for external logic time outside your block.",
-          "Timing Exceptions: `set_false_path` skips asynchronous paths like resets, and `set_multicycle_path` gives multi-cycle paths extra clock cycles so STA avoids false alarms."
+          "Analogi dunia nyata: Static Timing Analysis (STA) ibarat jadwal kereta api—sinyal harus tiba di stasiun flip-flop berikutnya sebelum pintu ditutup (setup) dan tidak boleh berangkat terlalu cepat sebelum penumpang turun (hold).",
+          "File SDC (Synopsys Design Constraints) adalah kontrak kecepatan yang memberi tahu OpenSTA seberapa cepat clock berdetak dan kapan sinyal luar masuk/keluar chip.",
+          "Slack positif (`MET`) berarti sinyal punya sisa waktu aman, sedangkan slack negatif (`VIOLATED`) berarti rangkaian terlalu lambat untuk target clock tersebut."
         ],
-        "key_takeaway": "Clear, accurate SDC timing rules tell OpenSTA what speed your chip actually needs to hit so its setup and hold checks match reality."
+        "key_takeaway": "OpenSTA menguji seluruh jalur sinyal secara matematis tanpa perlu menjalankan jutaan simulasi gelombang."
       },
       "tier_id": "T2",
-      "title": "Setting Speed Goals (SDC) and Checking Timing (OpenSTA)"
+      "title": "Menulis Aturan Kecepatan (SDC) & Mengecek Timing di OpenSTA"
     },
     {
       "dimensions": [
@@ -336,77 +483,77 @@
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M04-D1",
-          "instructions": "Load your M03 netlist and SDC file into OpenSTA and print the 5 slowest critical paths along with WNS and TNS. Note the startpoint, endpoint, and cell-to-net delay ratio on path #1.",
+          "duration_minutes": 50,
+          "id": "M05-D1",
+          "instructions": "Jalankan OpenSTA pada contoh jadi modul `mac_unit` (perkalian + penjumlahan dalam 1 siklus) pada target 100 MHz hingga terlihat setup violation. Identifikasi 3 sel dengan kontribusi delay terbesar di jalur kritis.",
+          "title": "Contoh Jadi: Membongkar Jalur Kritis (Critical Path) pada Unit MAC"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D2",
+          "instructions": "Tambahkan 1 tahap register pipeline di antara perkalian dan penjumlahan pada `mac_unit`, lalu sintesis ulang di Yosys. Ukur kembali WNS di OpenSTA dan catat kenaikan frekuensi maksimumnya.",
+          "title": "Memotong Jalur Lambat dengan Pipelining 1-Tahap"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D3",
+          "instructions": "Ubah rantai penjumlahan berurutan (`a + b + c + d`) menjadi pohon seimbang (`(a + b) + (c + d)`) di RTL. Bandingkan kedalaman logika (logic depth) dan arrival time sebelum dan sesudah perubahan.",
+          "title": "Menyeimbangkan Pohon Logika (Balanced Adder Tree)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D4",
+          "instructions": "Jalankan sintesis Yosys dengan flag timing-driven `abc -D <target_ps> -liberty` pada desain yang hampir lolos timing. Catat perubahan jumlah sel (area) vs perbaikan slack (speed).",
+          "title": "Sintesis Berbasis Timing dengan Flag `abc -D` di Yosys"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D5",
+          "instructions": "Buka modul `fir_filter_slow.sv` yang sengaja memiliki jalur kombinasional terlalu panjang sehingga WNS = -2.5 ns. Terapkan pipelining atau penyeimbangan logika hingga WNS >= 0 ns tanpa mengubah hasil komputasi.",
+          "title": "Perbaikan Bug: Menutup Setup Violation -2.5 ns pada Filter FIR"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M05-D6",
+          "instructions": "Tinjau kembali perintah `check -assert` dari M03 pada desain yang sudah di-pipeline agar tidak ada latch baru yang muncul. Jalankan `report_wns` dan pastikan hasilnya >= 0 ps.",
           "spaced_review_of": [
             "M03"
           ],
-          "title": "Quick Check-In: Triage Your Slowest Paths in OpenSTA"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M04-D2",
-          "instructions": "Take a 32-bit MAC datapath that fails timing at a 10 ns clock and test two fixes: automatic Yosys retiming (`abc -dff`) and adding 1 explicit pipeline register stage in RTL. Compare their WNS and total cell area in OpenSTA.",
-          "title": "Compare Hand Pipelining vs. Yosys ABC Retiming"
-        },
-        {
-          "duration_minutes": 35,
-          "id": "M04-D3",
-          "instructions": "Rewrite a serial combinational chain (such as a 4-input serial adder) into a balanced tree in RTL, then re-synthesize to Sky130. Confirm in OpenSTA that logic depth drops and WNS improves without adding any registers.",
-          "title": "Balance Chained Logic Into a Faster Tree"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M04-D4",
-          "instructions": "Run one complete optimization loop on a multi-stage design: record baseline WNS/TNS, diagnose the bottleneck (logic depth, fanout, or math chain), apply a fix, and log the before-and-after WNS, TNS, and area.",
-          "title": "Run a Full RTL-to-STA Speedup Loop"
+          "title": "Uji Mandiri & Ulasan M03: Verifikasi Netlist Bersih Pasca-Pipelining"
         }
       ],
-      "id": "M04",
+      "id": "M05",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Hit WNS >= 0 ps and TNS = 0 ps in OpenSTA for a clock period <= 10 ns (100 MHz) on Sky130.",
-          "id": "M04-G1"
+          "criterion": "Memperbaiki desain dengan setup violation awal (WNS < 0 ps) menjadi WNS >= 0 ps pada target clock yang sama melalui pipelining atau balanced logic tree.",
+          "id": "M05-G1"
         },
         {
-          "criterion": "Keep chip area and cell count growth <= 30% compared to your unoptimized baseline netlist.",
-          "id": "M04-G2"
-        },
-        {
-          "criterion": "Identify at least 3 top bottleneck paths from OpenSTA and record the speed-vs-area trade-off for the fix you chose.",
-          "id": "M04-G3"
+          "criterion": "Menyusun tabel trade-off PPA (Area vs WNS) yang membandingkan minimal 2 variasi sintesis (`abc` standar vs `abc -D`).",
+          "id": "M05-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Target a clock period <= 10 ns (100 MHz) on `sky130_fd_sc_hd`.",
-          "Keep area overhead <= 30% over your starting baseline."
+          "Target clock minimal 100 MHz (periode 10 ns) pada corner SS Sky130.",
+          "WNS akhir wajib >= 0 ps dan TNS = 0 ps."
         ],
-        "description": "Speed up a 4-tap FIR filter or 32-bit math datapath from negative slack all the way to passing timing at synthesis (`WNS >= 0 ps`). Iterate between Yosys and OpenSTA to balance speed and chip area.",
-        "title": "Close Timing on a 32-bit Datapath (RTL-to-STA Loop)"
+        "description": "Optimalkan modul `dot_product_4` (4 perkalian dan 3 penjumlahan) menggunakan kombinasi balanced adder tree dan pipelining hingga lolos target 100 MHz di OpenSTA.",
+        "title": "Optimasi Jalur Kritis Dot-Product 4-Elemen ke 100 MHz"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Practice 1 refreshes how to inspect OpenSTA reports from M03, and Practice 2 hands you working Yosys + ABC retiming scripts and sample pipeline code before you run a full speedup loop on your own in Practice 4.",
+        "scaffolding_note": "Tunjukkan selalu pasangan angka \"sebelum vs sesudah\" (delay dan area) agar pemula merasakan langsung trade-off antara kecepatan dan luas chip.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M03"
+        "M04"
       ],
       "resources": [
-        {
-          "author": "The OpenROAD Project",
-          "note": "Official OpenSTA command guide for `report_checks`, `report_wns`, `report_tns`, and `-path_delay max/min`.",
-          "title": "OpenSTA Documentation",
-          "type": "docs",
-          "url": "https://opensta.readthedocs.io/",
-          "verified": true
-        },
         {
           "author": "YosysHQ",
           "note": "Official YosysHQ guide including `abc` timing-driven synthesis flags (`-D`, `-liberty`, `-dff`) and sequential retiming.",
@@ -421,83 +568,209 @@
           "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
           "type": "book",
           "verified": false
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Official OpenSTA command guide for `report_checks`, `report_wns`, `report_tns`, and `-path_delay max/min`.",
+          "title": "OpenSTA Documentation",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/",
+          "verified": true
         }
       ],
-      "summary": "Find the slowest signal paths in OpenSTA and speed them up using pipelining, automatic register retiming, and balanced logic trees.",
+      "summary": "Menemukan jalur sinyal terlambat di OpenSTA lalu mempercepatnya lewat pipelining, penyeimbangan pohon logika, dan sintesis berbasis timing di Yosys.",
       "theory": {
         "core_concepts": [
-          "Reading Critical Paths: `report_checks` breaks down the slowest path (worst WNS) into gate delay, wire delay, and how many logic gates sit in a row (*logic depth*).",
-          "Pipelining vs. Retiming: RTL pipelining adds a new register stage by hand, while Yosys retiming (`abc -dff`) slides existing registers automatically to split up long logic chains.",
-          "Balanced Logic Trees: Rewriting a long serial chain into a *balanced tree* cuts down logic depth and speeds up your circuit without adding extra clock cycles of delay."
+          "Analogi dunia nyata: Pipelining ibarat jalur perakitan pabrik—daripada 1 pekerja merakit mobil utuh dalam 1 jam, 2 pekerja membagi tugas masing-masing 30 menit sehingga mobil keluar dua kali lebih cepat.",
+          "Balanced logic tree mengurangi jumlah gerbang seri yang harus dilewati sinyal dari O(N) menjadi O(log N) tanpa menambah register.",
+          "Flag `abc -D` memerintahkan Yosys memilih sel yang lebih kuat (drive strength lebih besar) di jalur kritis dengan konsekuensi luas area sedikit bertambah."
         ],
-        "key_takeaway": "Always pinpoint which path is slowest in OpenSTA first—then pick the cleanest fix, whether that means balancing a logic chain, shifting registers, or adding a pipeline stage."
+        "key_takeaway": "Memperbaiki timing adalah siklus berulang antara memotong jalur panjang di RTL dan mengukur ulang slack di OpenSTA."
       },
       "tier_id": "T2",
-      "title": "Fixing Slow Paths in Your Circuit (RTL-to-STA Loop)"
+      "title": "Memperbaiki Jalur Lambat di Rangkaian (Loop RTL-ke-STA)"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
+          "duration_minutes": 50,
+          "id": "M06-D1",
+          "instructions": "Jalankan alur contoh jadi OpenROAD dari netlist hingga `initialize_floorplan` dan `pdngen` pada desain counter kecil. Amati ukuran die area, core area, dan jarak ring daya (VDD/VSS) pada log.",
+          "title": "Contoh Jadi: Membangun Floorplan & Power Grid (PDN) Pertama"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D2",
+          "instructions": "Atur parameter kepadatan (`FP_CORE_UTIL`) sebesar 40% dan 60% pada `config.json` OpenLane 2. Bandingkan ukuran die area (um x um) yang dihasilkan untuk kedua pengaturan tersebut.",
+          "title": "Mengatur Ukuran Chip & Kepadatan Sel (Core Utilization)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D3",
+          "instructions": "Jalankan tahap `place_pins` dan `global_placement` lalu `detailed_placement` di OpenROAD/OpenLane 2. Pastikan laporan `check_placement` menunjukkan 0 pelanggaran tumpang tindih sel.",
+          "title": "Penempatan Pin I/O dan Standard Cell (Global & Detailed Placement)"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D4",
+          "instructions": "Buka hasil placement (`.def` atau `.odb`) di GUI OpenROAD atau KLayout untuk melihat letak sel-sel logika di dalam core area. Identifikasi area yang paling padat dan posisi pin clock.",
+          "title": "Inspeksi Visual Sebaran Sel dan Jalur Daya (PDN)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D5",
+          "instructions": "Jalankan konfigurasi floorplan yang sengaja terlalu sempit (`DIE_AREA` terlalu kecil untuk jumlah sel) sehingga tahap `pdngen` atau `detailed_placement` gagal. Perbesar area core hingga placement lolos dengan 0 error.",
+          "title": "Perbaikan Bug: Mengatasi Error Placement akibat Floorplan Terlalu Sempit"
+        },
+        {
           "duration_minutes": 45,
-          "id": "M05-D1",
-          "instructions": "Reload your M03 netlist and SDC in OpenROAD to confirm constraints load cleanly, then initialize the floorplan (45% utilization), place pins, and run `pdngen`. Check for pin overlaps or PDN errors, and record `DIE_AREA` and `CORE_AREA`.",
+          "id": "M06-D6",
+          "instructions": "Tinjau kembali file SDC dari M04 dan pastikan file SDC tersebut terhubung benar di `config.json` OpenLane 2 sebelum menjalankan floorplan. Catat nilai utilization dan jumlah sel yang terpasang.",
           "spaced_review_of": [
-            "M03"
+            "M04"
           ],
-          "title": "Quick Timing Refresh & Set Up Floorplan + Power Grid"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M05-D2",
-          "instructions": "Continue from your D1 OpenROAD database to run global placement, detailed placement, and Clock Tree Synthesis (CTS). Confirm `check_placement` reports 0 overlapping or unplaced cells, and record the worst post-CTS clock skew (`ps`).",
-          "title": "Place Your Cells & Build a Clock Tree (CTS)"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M05-D3",
-          "instructions": "Run global routing and detailed routing on your post-CTS database, extract wire parasitics, and run an OpenSTA timing report. Verify 0 routing DRC violations and compare WNS/TNS before vs. after routing.",
-          "title": "Route All Wires & Check Post-Route Timing"
+          "title": "Uji Mandiri & Ulasan M04: Menyatukan SDC & Konfigurasi Floorplan"
         }
       ],
-      "id": "M05",
+      "id": "M06",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Run the OpenLane 2 / OpenROAD flow from netlist to GDSII on Sky130 with 0 errors across floorplan, PDN, placement, CTS, and routing.",
-          "id": "M05-G1"
+          "criterion": "Menjalankan tahap floorplan, PDN, dan detailed placement di OpenROAD/OpenLane 2 dengan 0 pelanggaran pada laporan `check_placement`.",
+          "id": "M06-G1"
         },
         {
-          "criterion": "Hit a final utilization of 40%–65% and post-CTS clock skew <= 150 ps with 0 unplaced cells.",
-          "id": "M05-G2"
-        },
-        {
-          "criterion": "Confirm 0 routing DRC violations and display the finished GDSII/DEF in KLayout with all metal layers and the power grid intact.",
-          "id": "M05-G3"
+          "criterion": "Mencatat perbandingan ukuran die area (um^2) pada 2 nilai `FP_CORE_UTIL` berbeda (40% vs 60%) dengan hasil placement valid.",
+          "id": "M06-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Run on the `sky130A` process kit within your 16 GB RAM budget.",
-          "Keep `FP_CORE_UTIL` between 40% and 60% to avoid wire congestion."
+          "Gunakan `FP_CORE_UTIL` antara 40% hingga 55%.",
+          "Laporan `check_placement` wajib melaporkan 0 error."
         ],
-        "description": "Run a complete physical design flow (RTL-to-GDSII) on a small-to-medium RTL block (such as a UART TX or 32-bit ALU) using OpenLane 2 / OpenROAD on Sky130. Open the final layout in KLayout to inspect the power grid, clock buffers, and signal wires.",
-        "title": "Full Physical Layout Run on Sky130 (OpenLane 2)"
+        "description": "Buat konfigurasi `config.json` OpenLane 2 untuk modul `pwm_generator` dan jalankan hingga tahap Detailed Placement selesai tanpa tumpang tindih sel.",
+        "title": "Floorplan, Power Grid & Placement Bersih untuk Modul PWM"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Practice 1 kicks off with a quick 15-minute M03 timing refresh (Yosys netlist + SDC in OpenSTA), then gives you a working Tcl script so you never face an empty screen while running floorplan, CTS, and routing in WSL2 Ubuntu.",
+        "scaffolding_note": "Pecah alur fisik menjadi dua node (Floorplan+Placement di M06, lalu CTS+Routing di M07) agar pemula tidak kewalahan melihat puluhan tahap OpenLane sekaligus.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M03"
+        "M05"
+      ],
+      "resources": [
+        {
+          "note": "Official guide to OpenLane 2's modular flow, `config.json` settings, and Classic RTL-to-GDSII flow.",
+          "title": "OpenLane 2 Documentation",
+          "type": "docs",
+          "url": "https://openlane2.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "OpenROAD Tcl command guide for `initialize_floorplan`, `pdngen`, `global_placement`, `clock_tree_synthesis`, and `detailed_route`.",
+          "title": "OpenROAD Application Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Membangun kerangka fisik chip di OpenROAD dan OpenLane 2: menentukan luas die (floorplan), memasang jaringan listrik (PDN), dan menata posisi sel logika (placement).",
+      "theory": {
+        "core_concepts": [
+          "Analogi dunia nyata: Floorplan dan PDN ibarat merancang denah kota dan jaringan tiang listrik utama sebelum rumah-rumah (standard cell) dibangun di atas kavling.",
+          "Core utilization menentukan seberapa padat sel diisi; ruang kosong sengaja disisakan agar kabel routing nanti bisa lewat dengan leluasa.",
+          "Detailed placement menggeser setiap sel tepat ke garis grid (row) agar pin daya VDD/VSS sel langsung menempel ke rel listrik."
+        ],
+        "key_takeaway": "Floorplan yang cukup lega dan jaringan daya yang rapi menentukan apakah tahap routing selanjutnya bisa selesai tanpa macet."
+      },
+      "tier_id": "T2",
+      "title": "Floorplan, Power Grid (PDN) & Penempatan Sel di OpenROAD"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M07-D1",
+          "instructions": "Jalankan tahap `clock_tree_synthesis` (CTS) pada desain contoh jadi di OpenLane 2 dan buka laporan clock skew. Catat nilai clock latency, clock skew (ps), dan jumlah buffer clock yang ditambahkan.",
+          "title": "Contoh Jadi: Membangun Clock Tree (CTS) & Melihat Clock Skew"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D2",
+          "instructions": "Lanjutkan alur ke tahap `global_route` dan `detailed_route` (TritonRoute) hingga selesai. Catat total panjang kabel (wirelength dalam um) dan jumlah via yang dipakai.",
+          "title": "Menjalankan Global Route & Detailed Route hingga Selesai"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D3",
+          "instructions": "Buka laporan timing pasca-routing (post-route STA) di folder hasil OpenLane 2. Bandingkan nilai setup slack dan hold slack sebelum routing vs sesudah kabel fisik dipasang.",
+          "title": "Membandingkan Timing Sebelum Routing vs Sesudah Routing"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D4",
+          "instructions": "Jalankan alur Classic penuh OpenLane 2 dari RTL hingga file `.gds` terbentuk di folder `final/gds/`. Verifikasi ukuran file `.gds` tidak nol dan seluruh tahap berakhir sukses.",
+          "title": "Menjalankan Alur Lengkap OpenLane 2 hingga File GDSII Terbentuk"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D5",
+          "instructions": "Ubah `CLOCK_PERIOD` menjadi terlalu ketat pada `config.json` lalu amati bagaimana `repair_timing` bekerja saat CTS/routing. Kembalikan ke target realistis hingga post-route WNS >= 0 ps.",
+          "title": "Perbaikan Bug: Menyelaraskan Target Clock agar Post-Route Timing Lolos"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D6",
+          "instructions": "Tinjau kembali teknik pipelining dari M05 lalu catat bagaimana panjang jalur kabel (wirelength) memengaruhi slack akhir desainmu. Simpan ringkasan 5 angka utama (area, wirelength, skew, setup WNS, hold WNS).",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Uji Mandiri & Ulasan M05: Ringkasan Metrik Pasca-Routing"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menghasilkan file `.gds` valid melalui OpenLane 2 dengan 0 error routing (DRC routing = 0) dan clock skew tercatat dalam pikodetik.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Mencatat perbandingan nilai setup WNS dan hold WNS antara pre-CTS dan post-route dalam tabel 4 baris.",
+          "id": "M07-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib menghasilkan file `.gds` di direktori output OpenLane 2.",
+          "Post-route setup WNS >= 0 ps dan hold WNS >= 0 ps."
+        ],
+        "description": "Selesaikan alur lengkap OpenLane 2 (CTS hingga Detailed Route) untuk modul `dot_product_4` dari M05 hingga menghasilkan file GDSII pertamamu.",
+        "title": "Alur Penuh CTS & Routing Menuju File GDSII Pertama"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 9,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Tekankan bahwa kabel fisik punya hambatan dan kapasitansi nyata, sehingga hasil timing pasca-routing selalu sedikit lebih ketat daripada estimasi awal.",
+        "session_minutes": 60,
+        "sessions_count": 9
+      },
+      "prerequisites": [
+        "M06"
       ],
       "resources": [
         {
@@ -522,17 +795,129 @@
           "verified": true
         }
       ],
-      "summary": "Walk through physical chip design step by step in OpenROAD and OpenLane 2: outline the chip floorplan, build the power grid (PDN), place cells, wire the clock tree (CTS), and route every signal.",
+      "summary": "Menyelesaikan tahap fisik lanjutan di OpenLane 2: menyebarkan sinyal clock secara seimbang (CTS), memasang seluruh kabel sinyal (routing), dan menghasilkan file GDSII.",
       "theory": {
         "core_concepts": [
-          "Chip Outline & Power Grid (Floorplan & PDN): Define the chip's outer size (die/core area), place input/output pins, and lay down the VDD/VSS power mesh before dropping in logic cells.",
-          "Cell Placement & Clock Tree (CTS): Placement arranges standard cells to keep wires short, and Clock Tree Synthesis (CTS) adds balanced buffers so the clock reaches every flip-flop at nearly the same instant (low skew).",
-          "Signal Wiring (Global & Detailed Routing): Routing connects every pin along metal tracks (`met1`–`met5`) while respecting spacing rules so no wires short or violate DRC."
+          "Analogi dunia nyata: Clock Tree Synthesis (CTS) ibarat sistem pengeras suara stadion yang diatur agar bunyi peluit terdengar bersamaan di semua kursi (skew sekecil mungkin).",
+          "Global routing memetakan jalur besar kabel antar blok, sedangkan detailed routing menggambar tiap jalur tembaga dan lubang via di lapisan metal tertentu.",
+          "Setelah kabel fisik dipasang, hambatan dan kapasitansi kabel ikut dihitung dalam post-route STA sehingga nilai slack bisa berubah."
         ],
-        "key_takeaway": "Every physical layout step builds on the one before it: a tidy floorplan and solid power grid set up placement, clock tree building, and clean routing with zero rule errors."
+        "key_takeaway": "CTS dan routing mengubah penempatan sel menjadi layout kabel fisik nyata yang siap diperiksa oleh aturan pabrik."
       },
       "tier_id": "T2",
-      "title": "Turning Gates Into a Physical Chip Layout (OpenROAD & OpenLane 2)"
+      "title": "Clock Tree Synthesis (CTS) & Routing Sinyal di OpenLane 2"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 55,
+          "id": "M08-D1",
+          "instructions": "Jalankan contoh jadi konfigurasi OpenLane 2 yang sengaja terlalu padat (`FP_CORE_UTIL` = 85%) dan amati pesan kemacetan routing (`congestion overflow`) di log `global_route`. Catat lapisan metal mana yang paling penuh.",
+          "title": "Contoh Jadi: Membaca Laporan Kemacetan Routing (Congestion)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D2",
+          "instructions": "Turunkan `FP_CORE_UTIL` dari 85% ke 50% dan tambahkan `PL_TARGET_DENSITY_PCT` yang lebih longgar. Jalankan ulang routing dan catat penurunan jumlah violation menjadi 0.",
+          "title": "Mengurai Kemacetan Routing dengan Penyesuaian Kepadatan & Padding"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D3",
+          "instructions": "Amati laporan hold violation (slack negatif pada `-path_delay min`) di corner FF lalu aktifkan `PL_RESIZER_HOLD_SLACK_MARGIN` di OpenLane 2. Catat jumlah buffer delay yang disisipkan untuk menutup hold violation.",
+          "title": "Menutup Hold Violation dengan Margin Buffer di OpenLane 2"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D4",
+          "instructions": "Periksa laporan `antenna` check di log OpenLane 2 untuk melihat apakah ada kabel panjang yang melanggar rasio antena. Aktifkan perbaikan dioda antena otomatis dan verifikasi jumlah pelanggaran turun ke 0.",
+          "title": "Mengatasi Antenna Violation dengan Penyisipan Dioda Otomatis"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D5",
+          "instructions": "Buka paket desain `spi_master_broken` yang sengaja gagal di routing (congestion tinggi) dan memiliki 1 hold violation. Ubah parameter `config.json` hingga desain selesai dengan 0 routing error dan 0 hold violation.",
+          "title": "Perbaikan Bug: Menyelamatkan Desain SPI Master dari Congestion & Hold Error"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M08-D6",
+          "instructions": "Tinjau kembali cara mengatur floorplan dari M06 dan tulis checklist 4 langkah untuk mendiagnosis kegagalan routing di OpenLane 2. Uji checklist tersebut pada 1 log error simulasi.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Uji Mandiri & Ulasan M06: Playbook Diagnosis Kegagalan Layout"
+        }
+      ],
+      "id": "M08",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menyelesaikan perbaikan desain `spi_master_broken` di OpenLane 2 hingga mencapai 0 routing DRC error, 0 antenna violation, dan hold WNS >= 0 ps.",
+          "id": "M08-G1"
+        },
+        {
+          "criterion": "Mendokumentasikan log perubahan minimal 2 parameter `config.json` beserta dampaknya terhadap congestion dan jumlah buffer hold.",
+          "id": "M08-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Tidak boleh mengubah fungsi logika RTL; perbaikan dilakukan melalui konfigurasi fisik `config.json`.",
+          "Hasil akhir wajib 0 routing error, 0 antenna error, dan setup/hold WNS >= 0 ps."
+        ],
+        "description": "Ambil konfigurasi OpenLane 2 yang gagal akibat kepadatan tinggi dan hold violation, lalu lakukan tuning parameter fisik hingga menghasilkan GDSII bersih.",
+        "title": "Tuning Parameter Fisik OpenLane 2 untuk Desain Bebas Error"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 9,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Node debugging ini melatih ketenangan saat melihat log error panjang OpenLane—fokus hanya pada 3 akar masalah paling sering: congestion, hold slack, dan antenna.",
+        "session_minutes": 60,
+        "sessions_count": 9
+      },
+      "prerequisites": [
+        "M07"
+      ],
+      "resources": [
+        {
+          "note": "Official guide to OpenLane 2's modular flow, `config.json` settings, and Classic RTL-to-GDSII flow.",
+          "title": "OpenLane 2 Documentation",
+          "type": "docs",
+          "url": "https://openlane2.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "note": "Official OpenLane 2 GitHub repo with sample `config.json` files and Python flow architecture.",
+          "title": "efabless/openlane2 GitHub Repository",
+          "type": "tool",
+          "url": "https://github.com/efabless/openlane2",
+          "verified": true
+        },
+        {
+          "note": "OpenROAD Tcl command guide for `initialize_floorplan`, `pdngen`, `global_placement`, `clock_tree_synthesis`, and `detailed_route`.",
+          "title": "OpenROAD Application Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Melatih kemampuan mendiagnosis dan memperbaiki kegagalan layout paling umum di OpenLane 2: kemacetan routing (congestion), hold violation, dan antenna violation.",
+      "theory": {
+        "core_concepts": [
+          "Analogi dunia nyata: Routing congestion ibarat kemacetan lalu lintas di gang sempit—solusinya bukan memaksa mobil masuk, melainkan melebarkan jalan (menurunkan core utilization).",
+          "Hold violation terjadi saat sinyal bergerak terlalu cepat di corner FF, sehingga alat menambahkan buffer kecil agar sinyal sedikit melambat.",
+          "Antenna violation terjadi ketika kabel logam panjang mengumpulkan muatan statis; penyisipan dioda antena menyediakan jalur aman untuk membuang muatan tersebut."
+        ],
+        "key_takeaway": "Hampir semua kegagalan routing pemula dapat diselesaikan secara sistematis lewat tuning kepadatan floorplan, margin hold, dan dioda antena."
+      },
+      "tier_id": "T2",
+      "title": "Debugging Layout OpenLane 2: Congestion, Hold & Antenna"
     },
     {
       "dimensions": [
@@ -542,61 +927,79 @@
       ],
       "drills": [
         {
-          "duration_minutes": 40,
-          "id": "M06-D1",
-          "instructions": "Open your M05 GDSII layout in KLayout using Sky130 layer properties, then turn on `met1.drawing`, `met1.pin`, `met2.drawing`, and `via`. Measure at least 3 power-ring widths and metal-to-metal gaps, and confirm every I/O pin has a text label on its pin layer.",
+          "duration_minutes": 50,
+          "id": "M09-D1",
+          "instructions": "Buka file `.gds` hasil M07 di KLayout menggunakan file layer properties (`sky130A.lyp`). Nyalakan dan matikan visibilitas lapisan `met1`, `met2`, `met3`, serta `li1` untuk melihat jalur kabel nyata.",
+          "title": "Contoh Jadi: Menjelajahi Lapisan GDSII di KLayout"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D2",
+          "instructions": "Jalankan pemeriksaan Magic DRC (`drc catchup` dan `drc count`) pada file GDSII milikmu. Catat jumlah total pelanggaran DRC dan pastikan hasilnya 0.",
+          "title": "Menjalankan Pemeriksaan Aturan Pabrik (Magic DRC)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D3",
+          "instructions": "Ekstrak netlist SPICE dari layout menggunakan Magic (`extract all`, `ext2spice lvs`), lalu bandingkan dengan netlist Verilog memakai Netgen. Pastikan laporan Netgen mencetak `Circuits match uniquely`.",
+          "title": "Memverifikasi Kecocokan Skematik vs Layout (Netgen LVS)"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M09-D4",
+          "instructions": "Buka laporan KLayout DRC dan Magic DRC dari folder signoff OpenLane 2 lalu cocokkan jumlah error keduanya. Simpan tangkapan layar tampilan penuh layout GDSII di KLayout.",
+          "title": "Memverifikasi Laporan Signoff Gabungan (KLayout & Magic)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D5",
+          "instructions": "Buka file GDSII latihan yang sengaja memiliki 1 pelanggaran jarak logam (metal spacing DRC) di KLayout. Temukan koordinat error dari laporan Magic (`drc why`), geser jalur logam tersebut, lalu verifikasi DRC turun menjadi 0.",
+          "title": "Perbaikan Bug: Menemukan & Memperbaiki 1 Pelanggaran Metal Spacing DRC"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M09-D6",
+          "instructions": "Tinjau kembali alur CTS & routing dari M07 lalu jalankan checklist signoff 3 langkah (KLayout visual, Magic DRC = 0, Netgen LVS = match) pada 1 file GDSII secara mandiri.",
           "spaced_review_of": [
-            "M05"
+            "M07"
           ],
-          "title": "Inspect GDSII Layers and Pin Labels in KLayout"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D2",
-          "instructions": "Run Magic DRC (`drc(full)`) on your GDSII file via a Tcl script. If any violation shows up (`TOTAL_DRC_ERRORS > 0`), use `drc find` in the Magic GUI to jump straight to the spot and pinpoint which PDK rule broke.",
-          "title": "Run and Debug Magic DRC with Tcl"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D3",
-          "instructions": "Extract a SPICE netlist from your GDSII using Magic (`extract all`, `ext2spice lvs`), then run Netgen LVS against your M05 reference netlist. Check `lvs_report.out` until you see `Circuits match uniquely.` or trace any pin/net mismatch.",
-          "title": "Extract SPICE and Run Netgen LVS"
+          "title": "Uji Mandiri & Ulasan M07: Checklist Signoff Fisik Lengkap"
         }
       ],
-      "id": "M06",
+      "id": "M09",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Run Magic DRC (`drc(full)`) on your GDSII layout and achieve `TOTAL_DRC_ERRORS: 0`.",
-          "id": "M06-G1"
+          "criterion": "Menjalankan Magic DRC pada file GDSII dengan hasil tepat 0 pelanggaran (`drc count = 0`).",
+          "id": "M09-G1"
         },
         {
-          "criterion": "Run Netgen LVS using `sky130A_setup.tcl` and obtain `Circuits match uniquely.` with 0 pin or net mismatches.",
-          "id": "M06-G2"
+          "criterion": "Menjalankan Netgen LVS antara netlist ekstraksi layout dan netlist sintesis dengan status `Circuits match uniquely` (0 mismatch).",
+          "id": "M09-G2"
         },
         {
-          "criterion": "Verify in KLayout that 100% of I/O pins have labels on their matching `*.pin` layer and 0 shorts exist between power rails (`VPWR`/`VGND`).",
-          "id": "M06-G3"
+          "criterion": "Menghasilkan 1 tangkapan layar layout GDSII dari KLayout yang menampilkan lapisan `met1`–`met3` serta batas core area dengan jelas.",
+          "id": "M09-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use the M05 Place & Route GDSII and reference netlist on the Sky130 PDK.",
-          "Never hand-edit the netlist to force a fake LVS pass."
+          "Wajib menyertakan bukti log Magic DRC = 0 dan Netgen LVS = match.",
+          "Sertakan minimal 2 tangkapan layar KLayout (tampilan penuh dan zoom-in pada 1 standard cell)."
         ],
-        "description": "Run a complete physical signoff audit on your M05 GDSII layout using KLayout, Magic DRC, and Netgen LVS. If you spot any DRC rule error or LVS mismatch, trace it back to the layout geometry or pin mapping without ever faking the netlist.",
-        "title": "Full Physical Signoff Audit (KLayout, Magic DRC & Netgen LVS)"
+        "description": "Susun paket laporan Physical Signoff untuk file GDSII desainmu yang membuktikan 0 error DRC, 0 error LVS, dan dokumentasi visual lapisan logam di KLayout.",
+        "title": "Laporan Signoff Fisik: KLayout, Magic DRC & Netgen LVS"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Practice 1 starts with a guided visual tour in KLayout using the M05 layout you already built, before moving into headless Tcl scripts in Practices 2 and 3.",
+        "scaffolding_note": "Gunakan KLayout terlebih dahulu agar pemula bisa melihat wujud visual chip yang mereka buat, baru kemudian menjalankan Magic DRC dan Netgen LVS.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M05"
+        "M08"
       ],
       "resources": [
         {
@@ -619,26 +1022,19 @@
           "type": "docs",
           "url": "http://opencircuitdesign.com/netgen/",
           "verified": true
-        },
-        {
-          "note": "Official SkyWater 130nm PDK reference for physical design rules (DRC) and layer definitions.",
-          "title": "SkyWater SKY130 PDK Documentation",
-          "type": "docs",
-          "url": "https://skywater-pdk.readthedocs.io/",
-          "verified": true
         }
       ],
-      "summary": "Inspect your finished GDSII chip layout in KLayout and run physical signoff checks—Magic DRC for manufacturing rules and Netgen LVS to prove the layout matches your circuit.",
+      "summary": "Memeriksa wujud fisik file GDSII di KLayout dan menjalankan verifikasi signoff wajib: Magic DRC untuk aturan jarak pabrik dan Netgen LVS untuk membuktikan layout cocok dengan rangkaian.",
       "theory": {
         "core_concepts": [
-          "GDSII Layers & Pin Labels: Every Sky130 physical layer has a specific GDS number and datatype—putting a pin label on the wrong layer makes LVS miss the I/O port.",
-          "Manufacturing Rules (DRC): Design Rule Check (DRC) checks minimum wire widths, spacing, and via enclosures against the PDK so the foundry can fabricate your chip cleanly.",
-          "Layout Matches Schematic (LVS): Layout vs. Schematic (LVS) extracts a SPICE circuit from your GDSII layout and compares it wire-for-wire against your reference netlist in Netgen."
+          "Analogi dunia nyata: DRC (Design Rule Check) ibarat inspektur bangunan yang mengecek jarak antar tiang sesuai standar, sedangkan LVS (Layout vs Schematic) memastikan rumah yang dibangun benar-benar sama dengan cetak biru.",
+          "KLayout menampilkan setiap lapisan chip (transistor, kontak, metal 1 sampai metal 5) dengan warna berbeda agar kita bisa memverifikasi bentuk fisiknya.",
+          "File GDSII hanya dianggap siap kirim ke pabrik (tapeout-ready) bila jumlah error DRC = 0 dan LVS cocok 100%."
         ],
-        "key_takeaway": "Physical signoff proves two crucial things: your GDSII geometry is safe to manufacture (0 DRC errors) and its wired connections match your original logic circuit identically (LVS clean)."
+        "key_takeaway": "Signoff DRC dan LVS adalah gerbang terakhir yang menjamin layout chip bebas cacat manufaktur dan tidak salah sambung."
       },
       "tier_id": "T3",
-      "title": "Final Layout Inspection & Rule Checks (KLayout, DRC & LVS)"
+      "title": "Inspeksi Visual KLayout & Signoff Fisik (Magic DRC & Netgen LVS)"
     },
     {
       "dimensions": [
@@ -648,83 +1044,94 @@
       ],
       "drills": [
         {
-          "duration_minutes": 30,
-          "id": "M07-D1",
-          "instructions": "Check your `constraint.sdc` file and synthesize your chosen RTL sub-system to `sky130_fd_sc_hd` with Yosys. Confirm `stat` shows 0 `$_DLATCH_` cells and every flip-flop maps cleanly to a Sky130 `df*` cell.",
+          "duration_minutes": 55,
+          "id": "M10-D1",
+          "instructions": "Siapkan repositori proyek Capstone berisi 1 subsistem RTL lengkap (misal: UART/SPI peripheral atau accelerator 8-bit) beserta file SDC dan `config.json` OpenLane 2. Pastikan sintesis Yosys lolos `check -assert` dengan 0 latch.",
+          "title": "Persiapan RTL, SDC & Verifikasi Netlist Bebas Latch"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M10-D2",
+          "instructions": "Jalankan alur penuh OpenLane 2 pada subsistem Capstone hingga file `.gds` terbentuk. Catat metrik awal: die area, utilization, wirelength, setup WNS, dan hold WNS.",
+          "title": "Eksekusi Alur Penuh RTL-to-GDSII OpenLane 2"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M10-D3",
+          "instructions": "Lakukan minimal 1 iterasi optimasi (baik di RTL maupun `config.json`) untuk memperbaiki metrik PPA (Area atau Kecepatan). Catat perbandingan sebelum dan sesudah dalam tabel PPA.",
+          "title": "Iterasi Optimasi PPA (Power, Performance, Area)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D4",
+          "instructions": "Jalankan seluruh gerbang signoff akhir: Magic DRC, KLayout DRC, Netgen LVS, dan post-route STA pada corner SS dan FF. Verifikasi seluruh metrik mencapai 0 error dan slack >= 0 ps.",
+          "title": "Verifikasi Signoff Akhir: 0 DRC, 0 LVS & Clean Timing"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D5",
+          "instructions": "Tinjau kembali teknik debugging M08 dan signoff M09 dengan sengaja menguji 1 skenario batas (misal: menaikkan target clock 10%) lalu mendokumentasikan batas Fmax nyata desainmu. Kembalikan ke konfigurasi bersih akhir.",
           "spaced_review_of": [
-            "M04",
-            "M06"
+            "M08",
+            "M09"
           ],
-          "title": "Quick Check-In: Yosys Synthesis & SDC Sanity Check"
+          "title": "Uji Batas & Ulasan M08–M09: Stress-Test Fmax & Audit Akhir"
         },
         {
-          "duration_minutes": 45,
-          "id": "M07-D2",
-          "instructions": "Set up `config.json` (50% utilization, 0.60 density, 20 ns clock) and `constraint.sdc`, then run the full OpenLane 2 flow on Sky130A. Confirm every stage from Synthesis through Routing finishes with 0 fatal errors.",
-          "title": "Run the Full OpenLane 2 RTL-to-GDSII Flow on Sky130A"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M07-D3",
-          "instructions": "Check your final OpenLane 2 GDSII with Magic DRC and Netgen LVS until both pass cleanly. Record your PPA metrics from OpenSTA: setup/hold WNS (`ps`), core area (`um^2`), and total power (`mW`).",
-          "title": "Verify Signoff: Magic DRC, Netgen LVS & OpenSTA PPA"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M07-D4",
-          "instructions": "Rate Track A, B, and C from 1 to 5 across three factors: how much you enjoyed the debugging workflow, how well it fits 16 GB RAM, and your target final project. Pick one main Level 7–10 track and write a 3–5 sentence technical reason why.",
-          "title": "Score Your Level 7–10 Specialization Decision Matrix"
+          "duration_minutes": 50,
+          "id": "M10-D6",
+          "instructions": "Lengkapi Matriks Spesialisasi Level 7–10 dengan menilai minat dan skormu pada 3 jalur (RTL/Arsitektur, Physical Implementation/Timing, atau Analog/Mixed-Signal). Tentukan 1 jalur utama untuk level berikutnya.",
+          "title": "Refleksi & Pemilihan Jalur Spesialisasi Level 7–10"
         }
       ],
-      "id": "M07",
+      "id": "M10",
       "is_capstone": true,
       "mastery_gates": [
         {
-          "criterion": "Generate a final GDSII on Sky130A via OpenLane 2 with WNS >= 0 ps (setup and hold) and TNS = 0 ps in OpenSTA.",
-          "id": "M07-G1"
+          "criterion": "Menghasilkan file `.gds` final untuk 1 subsistem RTL lengkap di Sky130 dengan 0 Magic DRC error, 0 Netgen LVS mismatch, dan post-route setup/hold WNS >= 0 ps.",
+          "id": "M10-G1"
         },
         {
-          "criterion": "Achieve 0 DRC errors in Magic/KLayout and `Circuits match uniquely.` (0 LVS errors) in Netgen LVS.",
-          "id": "M07-G2"
+          "criterion": "Menyajikan tabel ringkasan PPA lengkap (Die Area um^2, Total Cells, Fmax MHz, Total Power mW, Wirelength um) beserta 1 tangkapan layar layout KLayout.",
+          "id": "M10-G2"
         },
         {
-          "criterion": "Compile a full PPA summary (area `um^2`, frequency `MHz`, power `mW`) and select 1 primary track (Track A, B, or C) in your Specialization Matrix.",
-          "id": "M07-G3"
+          "criterion": "Menyelesaikan Matriks Spesialisasi Level 7–10 dengan memilih 1 jalur fokus beserta 2 alasan berbasis pengalaman nyata selama mengerjakan M01–M09.",
+          "id": "M10-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use the Sky130A PDK (`sky130_fd_sc_hd`) within your 16 GB RAM limit.",
-          "Include reproducible `constraint.sdc` and `config.json` files."
+          "Wajib menggunakan PDK Sky130 melalui alur OpenLane 2 yang dapat direproduksi ulang dalam 1 perintah.",
+          "Wajib memenuhi syarat signoff: WNS >= 0 ps (setup & hold), 0 DRC error, 0 LVS error."
         ],
-        "description": "Compile your chosen RTL sub-system all the way into a clean GDSII chip layout on Sky130A using OpenLane 2. Include a full PPA summary, proof of 0 DRC/LVS errors, and your completed Specialization Decision Matrix choosing your Level 7–10 path.",
-        "title": "Capstone: First Clean GDSII & Specialization Decision Matrix"
+        "description": "Bawa 1 subsistem RTL lengkap dari kode SystemVerilog hingga menjadi file Sky130 GDSII bersih siap tapeout, lengkap dengan laporan PPA, visualisasi KLayout, dan keputusan jalur spesialisasi Level 7–10.",
+        "title": "Capstone Level 6: Subsistem RTL ke Clean Sky130 GDSII"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 5,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Use our ready-to-adapt `config.json`, `constraint.sdc`, and Magic/Netgen Tcl scripts in Practices 2 and 3 so you can run the full chip flow smoothly without getting bogged down in tool flags.",
+        "estimated_hours": 9,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Tidak ada alat baru di node ini—fokus sepenuhnya pada mengintegrasikan seluruh keterampilan M01–M09 menjadi satu portofolio GDSII nyata.",
         "session_minutes": 60,
-        "sessions_count": 5
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M04",
-        "M06"
+        "M09"
       ],
       "resources": [
         {
-          "note": "Official OpenLane 2 (LibreLane) docs for configuring the RTL-to-GDSII flow on the Sky130A PDK.",
+          "note": "Official guide to OpenLane 2's modular flow, `config.json` settings, and Classic RTL-to-GDSII flow.",
           "title": "OpenLane 2 Documentation",
           "type": "docs",
           "url": "https://openlane2.readthedocs.io/",
           "verified": true
         },
         {
-          "note": "Official OpenLane 2 GitHub repo with sample `config.json` files and Python flow architecture.",
-          "title": "efabless/openlane2 GitHub Repository",
-          "type": "tool",
-          "url": "https://github.com/efabless/openlane2",
+          "note": "Official KLayout manual for viewing GDSII layouts, loading layer properties, and scripting DRC/LVS checks.",
+          "title": "KLayout Layout Viewer And Editor",
+          "type": "docs",
+          "url": "https://www.klayout.de/doc/manual/",
           "verified": true
         },
         {
@@ -735,17 +1142,16 @@
           "verified": false
         }
       ],
-      "summary": "Take a complete RTL sub-system all the way to a clean Sky130 GDSII layout (WNS >= 0 ps, 0 DRC/LVS errors, full PPA summary) and choose your Level 7–10 specialization track.",
+      "summary": "Mengintegrasikan seluruh alur RTL-to-GDSII untuk menghasilkan satu layout chip Sky130 bersih pertama (WNS >= 0 ps, 0 DRC/LVS, laporan PPA) dan memilih jalur spesialisasi Level 7–10.",
       "theory": {
         "core_concepts": [
-          "End-to-End Chip Signoff: Combining synthesis, floorplanning, placement, CTS, routing, DRC/LVS, and OpenSTA into one repeatable script produces a reliable, fab-ready layout.",
-          "Reading PPA Trade-Offs: Power-Performance-Area (PPA) analysis weighs clock frequency (Performance), total power (`mW`), and core area (`um^2`) together on `sky130_fd_sc_hd`.",
-          "Picking Your Next Track (Decision Matrix): Scoring Level 7–10 tracks against your debugging comfort, 16 GB RAM budget, and dream project keeps your next learning step grounded in real evidence."
+          "Analogi dunia nyata: Capstone ini ibarat menerbitkan aplikasi versi 1.0 ke toko aplikasi—semua tahapan dari kode, uji performa, hingga inspeksi keamanan harus lolos bersamaan.",
+          "Ringkasan PPA (Power, Performance, Area) adalah bahasa standar industri untuk membandingkan kualitas satu desain chip dengan desain lainnya."
         ],
-        "key_takeaway": "A clean GDSII layout that passes both physical and timing checks gives you real numbers on speed, power, and size—and helps you pick your next chip engineering specialty with confidence."
+        "key_takeaway": "Satu file GDSII yang bersih dari error timing, DRC, dan LVS membuktikan kamu telah menguasai seluruh fondasi alur digital RTL-to-GDSII."
       },
       "tier_id": "T3",
-      "title": "Level 6 Capstone: First Clean GDSII & Specialization Matrix"
+      "title": "Capstone Level 6: GDSII Bersih Pertama & Matriks Spesialisasi"
     }
   ]
 }

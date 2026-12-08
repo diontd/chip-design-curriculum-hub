@@ -46,61 +46,73 @@
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 25,
+          "duration_minutes": 50,
           "id": "M01-D1",
-          "instructions": "Run a basic clock tree build (CTS) on your placed design, then turn on real clock delays (propagated clock) and wire load estimates (parasitics). Write down the number of clock buffers, total clock wire length, longest arrival delay (max insertion delay), and confirm there are 0 unconnected sinks.",
-          "title": "Run Your First Clock Tree & Check report_cts"
+          "instructions": "Jalankan skrip contoh jadi `clock_tree_synthesis` di OpenROAD pada blok kecil. Amati bagaimana satu sumber clock dibagi menjadi cabang buffer hingga ke semua flip-flop.",
+          "title": "Contoh Jadi: Membangun Clock Tree Pertama"
         },
         {
-          "duration_minutes": 30,
+          "duration_minutes": 50,
           "id": "M01-D2",
-          "instructions": "Inspect how clock arrival spread (skew) affects both slow paths (setup) and fast paths (hold) in your clock tree results. Spot the 3 launch-capture flip-flop pairs with the largest global or local skew, and calculate how much they shrink your worst setup and hold timing margins (slack).",
-          "title": "Compare Whole-Chip Skew vs. Local Skew in OpenSTA"
+          "instructions": "Konfigurasi karakterisasi buffer clock memakai `configure_cts_characterization` dengan daftar sel buffer standar. Catat nilai target slew dan kapasitansi maksimum pada log.",
+          "title": "Menyiapkan Daftar Buffer Clock (CTS Characterization)"
         },
         {
-          "duration_minutes": 30,
+          "duration_minutes": 55,
           "id": "M01-D3",
-          "instructions": "Compare your clock tree using standard wire widths against Non-Default Routing Rules (2X width and spacing). Watch the trade-off: wider spacing cuts skew and neighbor noise (crosstalk), while tightening available routing space.",
-          "title": "Test Standard Wires vs. Extra-Wide Clock Rules (NDR)"
+          "instructions": "Terapkan aturan kabel lebar (`-apply_ndr`) pada jaring clock agar hambatan kabel turun. Bandingkan lebar kabel clock dan kabel sinyal biasa di laporan layout.",
+          "title": "Menerapkan Aturan Kabel Lebar (NDR) untuk Clock"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D4",
+          "instructions": "Jalankan `report_cts` dan catat tiga angka utama: insertion delay rata-rata, skew maksimum, dan jumlah buffer clock. Pastikan semua flip-flop sudah tersambung ke pohon clock.",
+          "title": "Mengukur Insertion Delay dan Clock Skew"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D5",
+          "instructions": "Buka skrip latihan yang sengaja salah memakai buffer sinyal biasa yang lambat untuk clock. Ganti ke daftar buffer clock seimbang hingga skew turun minimal 30%.",
+          "title": "Perbaikan Bug: Mengganti Buffer Clock yang Tidak Seimbang"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M01-D6",
+          "instructions": "Ulangi proses CTS dari awal pada netlist latihan tanpa melihat catatan. Pastikan hasil `report_cts` bersih tanpa peringatan sink yang terlewat.",
+          "title": "Cek Mandiri: Alur CTS dan Laporan Skew"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Your CTS report comes back clean with 0 unconnected sinks and max clock transition <= 10% of the target clock period.",
+          "criterion": "Menghasilkan pohon clock lengkap lewat `clock_tree_synthesis` dengan 0 flip-flop tak tersambung dan skew maksimum <= 100 ps.",
           "id": "M01-G1"
         },
         {
-          "criterion": "Whole-chip clock arrival spread (global skew) stays <= 5% of the clock period after propagated clock mode is turned on.",
+          "criterion": "Menerapkan aturan NDR (`-apply_ndr`) pada 100% jaring clock dan mencatat angka insertion delay serta jumlah buffer di log laporan.",
           "id": "M01-G2"
-        },
-        {
-          "criterion": "Your chosen NDR setup achieves global routing overflow = 0 in the routing traffic (congestion) report.",
-          "id": "M01-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use a placed design that already passed floorplan and power grid checks (staying within the 16 GB RAM limit).",
-          "Finish in 1 focused 60-minute session.",
-          "Leave the floorplan and large memory blocks (macros) untouched; improve skew using only CTS and NDR settings."
+          "Gunakan hanya sel buffer clock yang tersedia di pustaka standar.",
+          "Jumlah total buffer clock tidak boleh melebihi 15% dari jumlah flip-flop."
         ],
-        "description": "Run a full clock tree build (CTS) on your placed design with real clock delays (propagated clock) and parasitic estimates turned on. Compare arrival spread (skew), travel delay (insertion delay), and wire traffic between no-NDR and half-NDR modes, then inspect the main clock trunks in the layout viewer.",
-        "title": "Clock Tree & Wire-Rule Trade-Off Check on Your Level 8C Design"
+        "description": "Bangun jaringan clock tree lengkap untuk blok register 64-bit memakai TritonCTS dengan aturan kabel NDR aktif. Simpan laporan `report_cts` yang menunjukkan skew di bawah 100 ps.",
+        "title": "Pohon Clock Seimbang untuk Blok Register 64-Bit"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Back in Level 8C, you treated the clock as an ideal signal with zero wire delay (using `create_clock`). In Drill 1, start with the reference Tcl script so you can watch how turning on real clock delays (`set_propagated_clock [all_clocks]`) shifts your timing paths before you tune the wire-spacing rules (NDR) on your own.",
+        "scaffolding_note": "Mulai dari contoh skrip jadi agar pemula melihat bentuk pohon clock sebelum mengubah parameter sendiri.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [],
       "resources": [
@@ -119,17 +131,119 @@
           "verified": true
         }
       ],
-      "summary": "Learn how Clock Tree Synthesis (CTS) delivers a clean, even heartbeat to every flip-flop while managing arrival delay, timing spread (skew), and wider clock wire rules (NDR).",
+      "summary": "Pelajari cara Clock Tree Synthesis (CTS) menyalurkan detak clock yang seragam ke seluruh flip-flop sambil menjaga insertion delay, skew, dan aturan kabel lebar (NDR).",
       "theory": {
         "core_concepts": [
-          "Balanced Clock Trees (H-tree & Buffered Tree): A symmetrical tree of helper buffers evens out wire lengths and electrical load from the clock source to every flip-flop (sink).",
-          "Travel Time vs. Arrival Spread (Insertion Delay vs. Skew): Latency is how long the clock takes to travel from the source to a flip-flop. Global skew is the biggest arrival gap across the whole chip, while local skew is the gap between two connected flip-flops.",
-          "Special Clock Wire Rules (Non-Default Routing Rules / NDR): Giving clock wires extra width and spacing lowers resistance and neighbor interference (crosstalk), though it uses up a bit more routing space."
+          "Analogi: Clock tree mirip sistem pengeras suara di stadion—suara aba-aba harus sampai ke semua pelari di waktu yang sama agar tidak ada yang curi start.",
+          "Insertion delay adalah waktu tempuh sinyal clock dari pin sumber ke flip-flop, sedangkan skew adalah selisih waktu tiba antara flip-flop tercepat dan terlambat.",
+          "Non-Default Rule (NDR) memberi kabel clock lebar dan jarak ekstra agar sinyal detak tetap tajam dan tahan gangguan."
         ],
-        "key_takeaway": "Building a clock tree balances arrival times across every flip-flop using buffers and wider wire rules, keeping timing spread small without crowding your chip."
+        "key_takeaway": "Pohon clock yang seimbang menjaga semua flip-flop berdetak serempak sehingga data berpindah dengan aman."
       },
       "tier_id": "T1",
-      "title": "How Clock Trees Work & Balancing Arrival Times"
+      "title": "Dasar Clock Tree (CTS), Skew & Aturan Kabel Lebar (NDR)"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M02-D1",
+          "instructions": "Buka contoh laporan `report_cts` dan `report_checks` setelah CTS yang sudah diberi anotasi. Identifikasi cabang clock mana yang paling lambat dan paling cepat.",
+          "title": "Contoh Jadi: Membedah Laporan CTS dan Jalur Clock Nyata"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M02-D2",
+          "instructions": "Aktifkan mode `set_propagated_clock` di OpenSTA lalu jalankan `report_checks` untuk setup dan hold. Bandingkan nilai slack sebelum dan sesudah clock nyata aktif.",
+          "title": "Beralih dari Ideal Clock ke Propagated Clock"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D3",
+          "instructions": "Ubah parameter jarak buffer dan ukuran cluster di TritonCTS untuk memangkas insertion delay yang terlalu panjang. Catat perubahan skew pada setiap percobaan.",
+          "title": "Menyetel Parameter Cluster untuk Memangkas Latency"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D4",
+          "instructions": "Periksa daftar flip-flop terpencil (outlier) yang menyebabkan skew melonjak. Catat koordinat fisiknya untuk mengetahui apakah posisinya terlalu jauh dari pusat blok.",
+          "title": "Melacak Flip-Flop Outlier Penyebab Skew Tinggi"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D5",
+          "instructions": "Perbaiki file konfigurasi latihan yang lupa menyalakan `set_propagated_clock` sehingga laporan timing tampak palsu. Jalankan ulang laporan hingga angka skew nyata muncul.",
+          "title": "Perbaikan Bug: Lupa Menyalakan Propagated Clock"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M02-D6",
+          "instructions": "Buat daftar periksa 5 langkah untuk mendiagnosis skew > 120 ps. Uji daftar periksa tersebut pada satu kasus blok latihan baru.",
+          "title": "Cek Mandiri: Diagnosis Cepat Laporan CTS"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan analisis timing dengan `set_propagated_clock` aktif dan mengekspor laporan skew nyata dengan 0 error perintah.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Menurunkan nilai skew dari kasus latihan yang pincang (> 180 ps) menjadi <= 90 ps tanpa menambah jumlah buffer lebih dari 10%.",
+          "id": "M02-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dilarang menghapus flip-flop atau mengubah fungsi logika rangkaian.",
+          "Wajib menyertakan perbandingan angka skew dan latency sebelum serta sesudah perbaikan."
+        ],
+        "description": "Audit satu desain blok yang memiliki skew 200 ps akibat pengaturan CTS yang kurang tepat. Temukan akar masalahnya, setel ulang parameter CTS, dan capai skew <= 90 ps.",
+        "title": "Klinik Debug: Menyeimbangkan Pohon Clock yang Pincang"
+      },
+      "pedagogy": {
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Node jembatan ini melatih ketelitian membaca angka laporan CTS sebelum masuk ke manipulasi skew yang lebih rumit.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "note": "Your go-to reference for `clock_tree_synthesis`, `configure_cts_characterization`, the `-apply_ndr` option, and `report_cts` in OpenROAD TritonCTS 2.0.",
+          "title": "OpenROAD Clock Tree Synthesis (TritonCTS) Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/main/openroad/cts/README.html",
+          "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Official OpenSTA docs for setup/hold checks (`report_checks`), `gated_clock` timing, and power estimation (`report_power`).",
+          "title": "OpenSTA",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/en/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Latih kemampuan membaca laporan CTS, beralih ke propagated clock nyata, dan mendiagnosis penyebab skew atau insertion delay yang tidak seimbang.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Beralih dari ideal clock ke propagated clock seperti berhenti memakai jadwal kereta di kertas dan mulai melihat jam kedatangan nyata di peron.",
+          "Propagated clock menghitung waktu tunda asli dari setiap kabel dan buffer clock sehingga masalah timing tersembunyi langsung terlihat."
+        ],
+        "key_takeaway": "Laporan timing baru bisa dipercaya setelah propagated clock aktif dan outlier skew berhasil dilacak."
+      },
+      "tier_id": "T1",
+      "title": "Bridge & Debug: Membaca Laporan CTS & Memperbaiki Skew Pincang"
     },
     {
       "dimensions": [
@@ -139,59 +253,72 @@
       ],
       "drills": [
         {
-          "duration_minutes": 30,
-          "id": "M02-D1",
-          "instructions": "Turn on propagated clock mode and parasitic estimates on your CTS result, then inspect the 5 paths with the worst hold slack. Note the launch clock delay, capture clock delay, and data path delay for each path.",
-          "title": "Spot Fast-Path Hold Risks After Building the Clock Tree"
+          "duration_minutes": 50,
+          "id": "M03-D1",
+          "instructions": "Pelajari contoh jadi dua jalur berurutan: jalur pertama kekurangan waktu 40 ps, jalur kedua punya sisa waktu 80 ps. Lihat bagaimana menunda clock di tengah menyelamatkan jalur pertama.",
+          "title": "Contoh Jadi: Meminjam Margin dengan Useful Skew"
         },
         {
-          "duration_minutes": 35,
-          "id": "M02-D2",
-          "instructions": "Re-run CTS with useful skew turned on and compare it to your zero-skew baseline. Measure how Setup and Hold worst slack (WNS) and total negative slack (TNS) change so you can verify margin borrowing between stages.",
-          "title": "Try Useful Skew CTS & Compare Against Zero-Skew"
+          "duration_minutes": 50,
+          "id": "M03-D2",
+          "instructions": "Jalankan `report_checks -path_delay min` di OpenSTA untuk menemukan semua jalur yang terlalu cepat (hold violation). Catat 5 jalur dengan nilai hold slack terburuk.",
+          "title": "Mendeteksi Hold Violation Setelah CTS"
         },
         {
-          "duration_minutes": 35,
-          "id": "M02-D3",
-          "instructions": "Run setup timing repair first, then run hold fixing with a 15% buffer limit, and finally snap cells into legal placement rows. Confirm core area usage stays under control and no new setup failures appear.",
-          "title": "Fix Setup & Hold Timing While Keeping Cell Layout Legal"
+          "duration_minutes": 55,
+          "id": "M03-D3",
+          "instructions": "Gunakan `repair_timing -hold` di OpenROAD Resizer untuk menyisipkan buffer penunda pada jalur hold yang gagal. Periksa jumlah buffer yang ditambahkan.",
+          "title": "Memperbaiki Hold Violation dengan Buffer Penunda"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D4",
+          "instructions": "Uji batas aman perbaikan hold: pastikan penyisipan buffer hold tidak merusak setup slack di jalur yang sama. Verifikasi kedua laporan `max` dan `min`.",
+          "title": "Menjaga Keseimbangan Setup Saat Memperbaiki Hold"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D5",
+          "instructions": "Perbaiki skrip latihan yang menerapkan useful skew terlalu besar (150 ps) hingga memicu 12 hold violation baru. Kurangi pergeseran clock hingga setup dan hold sama-sama lolos.",
+          "title": "Perbaikan Bug: Useful Skew Berlebihan yang Memicu Hold Error"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M03-D6",
+          "instructions": "Selesaikan latihan mini menutup 10 hold violation dan 2 setup violation tipis dalam satu alur kerja berurutan. Pastikan hasil akhir bebas pelanggaran.",
+          "title": "Cek Mandiri: Penutupan Timing Pasca-CTS"
         }
       ],
-      "id": "M02",
+      "id": "M03",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Hold worst negative slack (WNS) reaches >= 0.00 ns (0 hold violations) after propagated clock mode is enabled.",
-          "id": "M02-G1"
+          "criterion": "Menghilangkan 100% hold violation pada blok latihan sehingga worst hold slack >= 0.00 ns.",
+          "id": "M03-G1"
         },
         {
-          "criterion": "Setup worst negative slack (WNS) stays >= 0.00 ns with zero new setup regressions after hold fixing finishes.",
-          "id": "M02-G2"
-        },
-        {
-          "criterion": "Added hold buffers stay <= 15% of total instances, and placement legalization finishes with 0 errors.",
-          "id": "M02-G3"
+          "criterion": "Mempertahankan worst setup slack >= 0.00 ns setelah perbaikan hold dengan penambahan area sel <= 3%.",
+          "id": "M03-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Start from your placed M01 design (staying within the 16 GB RAM limit).",
-          "Keep added hold buffers <= 15% of total instances.",
-          "Complete this across 2 focused 60-minute sessions."
+          "Wajib menggunakan `set_propagated_clock` selama seluruh pengecekan.",
+          "Tidak boleh ada setup violation baru setelah hold diperbaiki."
         ],
-        "description": "Run CTS with useful skew on your M01 design and turn on propagated clock mode. Repair setup timing first and hold timing second until every timing violation is closed before detailed wire routing begins.",
-        "title": "Closing Both Setup & Hold Timing After CTS Using Useful Skew"
+        "description": "Tutup semua pelanggaran hold dan satu jalur setup kritis pada blok pasca-CTS menggunakan kombinasi useful skew terkontrol dan `repair_timing -hold`.",
+        "title": "Penutupan Timing Pasca-CTS: Zero Hold & Setup Violations"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 2,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Start from your even zero-skew CTS checkpoint from M01 before turning on `-useful_skew` and `repair_timing -hold`. That way, you can see exactly how timing margin shifts from one stage to the next.",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Fokus pada satu trade-off utama: menambah tunda memperbaiki hold, tetapi bisa mempersempit setup.",
         "session_minutes": 60,
-        "sessions_count": 2
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M01"
+        "M02"
       ],
       "resources": [
         {
@@ -200,83 +327,102 @@
           "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
           "type": "book",
           "verified": false
+        },
+        {
+          "note": "Official guide for `repair_timing`, including the `-recover_power` flag for gate downsizing and Multi-Vt swaps in OpenROAD Resizer.",
+          "title": "OpenROAD Resizer (rsz) Documentation",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenROAD/blob/master/src/rsz/README.md",
+          "verified": true
         }
       ],
-      "summary": "Use smart clock timing offsets (useful skew) to lend margin to tight paths, and safely fix fast-path timing glitches (hold violations) after building your clock tree.",
+      "summary": "Gunakan pergeseran clock cerdas (useful skew) untuk meminjam margin ke jalur ketat, lalu perbaiki gangguan jalur terlalu cepat (hold violation) setelah pohon clock jadi.",
       "theory": {
         "core_concepts": [
-          "Borrowing Timing Margin (Useful Skew): Shift clock arrival times slightly on purpose so an easier stage lends timing room to a tight stage—without slowing down your clock period.",
-          "Post-CTS Fast-Path Glitches (Hold Exposure): Turning on real propagated clocks reveals true arrival gaps, which can expose short data paths that looked safe under an ideal clock to hold violations.",
-          "Fix Slow Paths First, Fast Paths Second (Setup-First, Hold-Second): Repair slow setup paths before fixing fast hold paths so extra delay buffers don't break your setup margin, while keeping chip area growth in check."
+          "Analogi: Useful skew seperti menggeser jadwal bel istirahat 5 menit lebih lambat agar kelas yang materinya padat selesai tepat waktu, memakai sisa waktu kelas berikutnya.",
+          "Hold violation terjadi saat data baru tiba terlalu cepat di flip-flop tujuan dan menimpa data lama sebelum sempat disimpan."
         ],
-        "key_takeaway": "Useful skew lets easier paths lend timing room to tight ones, while post-CTS hold fixing protects fast paths without eating away your setup margin."
+        "key_takeaway": "Useful skew meminjam margin antar jalur, sedangkan buffer penunda menahan data terlalu cepat agar hold timing aman."
       },
       "tier_id": "T1",
-      "title": "Borrowing Margin with Useful Skew & Fixing Hold Timing"
+      "title": "Useful Skew & Memperbaiki Hold Timing Pasca-CTS"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M03-D1",
-          "instructions": "Double-check clock skew and edge transition speed (slew) on your CTS result before starting detailed routing. Write down the 3 nets with the highest number of connections (fanout) to watch closely for crosstalk later.",
+          "duration_minutes": 50,
+          "id": "M04-D1",
+          "instructions": "Jalankan contoh jadi `detailed_route` (TritonRoute) pada blok kecil dan lihat bagaimana panduan rute berubah menjadi kabel logam fisik. Amati log iterasi search-and-repair.",
+          "title": "Contoh Jadi: Mengubah Panduan Rute Menjadi Kabel Fisik"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D2",
+          "instructions": "Atur jumlah iterasi (`-droute_end_iter`) dan ekspor laporan pelanggaran fisik lewat `-output_drc`. Catat jumlah pelanggaran DRC pada iterasi pertama versus terakhir.",
+          "title": "Menjalankan Detailed Route dan Mengekspor Laporan DRC"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D3",
+          "instructions": "Identifikasi dua kabel paralel panjang yang saling mengganggu (crosstalk) lalu pisahkan jaraknya atau sisipkan perisai ground. Bandingkan noise delay sebelum dan sesudah.",
+          "title": "Mengurangi Gangguan Antar-Kabel (Crosstalk)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D4",
+          "instructions": "Jalankan `check_antennas` untuk mendeteksi kabel logam panjang yang bisa merusak gerbang transistor saat pabrikasi. Catat rasio antena yang melanggar batas.",
+          "title": "Mendeteksi Bahaya Muatan Statis (Antenna Effect)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D5",
+          "instructions": "Buka hasil rute latihan yang sengaja memiliki 4 pelanggaran antena. Jalankan `repair_antennas` untuk menyisipkan dioda pelindung atau lompatan lapisan logam hingga 0 pelanggaran.",
+          "title": "Perbaikan Bug: Membersihkan Pelanggaran Antena Pasca-Route"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M04-D6",
+          "instructions": "Tinjau ulang timing hold dari M03 setelah kabel fisik selesai dirutekan. Pastikan tidak ada hold violation baru akibat panjang kabel nyata.",
           "spaced_review_of": [
-            "M01"
+            "M03"
           ],
-          "title": "Quick Refresher: Check Clock Skew & Edge Speed Before Routing"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M03-D2",
-          "instructions": "Run detailed routing on your globally routed design until Design Rule Violations (DRV) drop to 0. If any errors pop up, inspect their coordinates in the layout viewer and increase search-and-repair passes.",
-          "title": "Run Detailed Routing & Clear Design Rule Errors (DRV)"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M03-D3",
-          "instructions": "Scan for wires that exceed the safe antenna ratio after routing, then insert antenna diodes before placing filler cells. Compare the violation count before and after, and check if timing shifted once parasitics are extracted.",
-          "title": "Find & Fix Antenna Risks with Protective Diodes"
+          "title": "Cek Mandiri & Review: Verifikasi Timing Setelah Detailed Route"
         }
       ],
-      "id": "M03",
+      "id": "M04",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Detailed routing finishes cleanly with 0 Design Rule Violations (DRV = 0).",
-          "id": "M03-G1"
+          "criterion": "Menyelesaikan `detailed_route` pada blok latihan dengan 0 DRC violation pada laporan `-output_drc`.",
+          "id": "M04-G1"
         },
         {
-          "criterion": "Antenna violations drop to 0 after diode fixes without creating any new overlapping cells.",
-          "id": "M03-G2"
-        },
-        {
-          "criterion": "SPEF parasitic extraction and timing checks show setup and hold WNS >= 0 ns with 0 max_transition violations.",
-          "id": "M03-G3"
+          "criterion": "Menjalankan `check_antennas` dan `repair_antennas` hingga menghasilkan 0 antenna violation.",
+          "id": "M04-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Do not insert filler cells until all antenna fixes are complete.",
-          "Split the work into 3 focused 60-minute sessions (Detailed Routing, Antenna Fixes, and SPEF/Signal Integrity)."
+          "Gunakan `-output_drc` untuk menyimpan bukti laporan bersih.",
+          "Dilarang mengabaikan peringatan antena pada lapisan logam atas."
         ],
-        "description": "Finish detailed routing until DRV = 0 and clear every antenna violation using diodes or metal layer jumps. Extract real wire parasitics (SPEF), verify timing and crosstalk signal integrity (SI), and give the final layout a visual once-over.",
-        "title": "Post-Route Checkup: Zero Rule Errors, Zero Antenna Risks & Clean Signal Timing"
+        "description": "Rutekan seluruh kabel fisik pada blok pasca-CTS memakai TritonRoute, bersihkan semua pelanggaran DRC, dan pastikan 0 pelanggaran antena.",
+        "title": "Routing Fisik Bersih: Zero DRC & Zero Antenna"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start with the standard `detailed_route` script as a worked example in your first session. Once it runs cleanly, practice tracking down design rule errors (DRV), antenna violations, and wire-to-wire coupling effects in OpenSTA.",
+        "scaffolding_note": "Pisahkan tahap routing, cek crosstalk, dan cek antena agar pemula tidak kewalahan oleh terlalu banyak log sekaligus.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M01"
+        "M03"
       ],
       "resources": [
         {
@@ -294,86 +440,202 @@
           "type": "tool",
           "url": "https://github.com/The-OpenROAD-Project/OpenROAD",
           "verified": true
-        },
-        {
-          "author": "Andrew B. Kahng, Jens Lienig, Igor L. Markov, Jin Hu",
-          "note": "Core theory reference covering detailed routing, crosstalk coupling capacitance, and antenna safety rules.",
-          "title": "VLSI Physical Design: From Graph Partitioning to Timing Closure",
-          "type": "book",
-          "verified": false
         }
       ],
-      "summary": "Turn routing guides into clean physical metal wires, stop nearby wires from causing signal noise (crosstalk), and protect delicate transistor gates from manufacturing static buildup (antenna effect).",
+      "summary": "Ubah panduan rute menjadi kabel logam fisik yang bersih, cegah gangguan sinyal antar-kabel (crosstalk), dan lindungi gerbang transistor dari muatan statis pabrikasi (antenna effect).",
       "theory": {
         "core_concepts": [
-          "Detailed Routing: Turns rough global routing guides into exact physical metal wires and vertical connectors (vias) that pass every manufacturing rule until DRV = 0.",
-          "Neighbor Wire Noise (Crosstalk & Signal Integrity / SI): Electrical coupling between close wires can add sudden delay shifts or tiny spikes (glitches) to a quiet victim wire when a neighbor aggressor switches.",
-          "Manufacturing Static Buildup (Antenna Effect): Long floating metal wires collect electrical charge during chip etching that can damage thin transistor gates; you prevent this with protective antenna diodes or by hopping up to a higher metal layer (layer jumping)."
+          "Analogi: Crosstalk seperti dua orang berbisik terlalu dekat di perpustakaan hingga suara satu orang mengganggu catatan orang di sebelahnya.",
+          "Detailed routing menempatkan kabel logam nyata di grid pabrikasi sambil mematuhi aturan jarak minimum (DRC).",
+          "Antenna effect terjadi saat kabel logam panjang menumpuk muatan statis waktu proses etsa pabrik dan bisa merusak lapisan tipis gerbang transistor."
         ],
-        "key_takeaway": "Clean detailed routing means zero physical rule errors, protected signals free from crosstalk surprises, and transistor gates shielded from antenna damage."
+        "key_takeaway": "Kabel fisik yang layak pabrik wajib bebas DRC, minim crosstalk, dan aman dari muatan statis antena."
       },
       "tier_id": "T2",
-      "title": "Detailed Wire Routing, Signal Interference (Crosstalk) & Antenna Safety"
+      "title": "Detailed Routing, Crosstalk & Keamanan Antenna Effect"
     },
     {
       "dimensions": [
-        "mental_model",
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M04-D1",
-          "instructions": "Measure your baseline clock skew and active (dynamic) clock power from your M02 CTS output before adding any clock gating. Spot groups of flip-flops that sit idle often—those are great targets for an ICG cell.",
+          "duration_minutes": 50,
+          "id": "M05-D1",
+          "instructions": "Buka contoh laporan DRC berisi 3 jenis kesalahan umum: metal short, spacing violation, dan via off-grid. Pelajari cara membaca koordinat lokasi tiap kesalahan.",
+          "title": "Contoh Jadi: Mengelompokkan Jenis Pelanggaran DRC"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M05-D2",
+          "instructions": "Jalankan ulang iterasi search-and-repair terbatas untuk melihat apakah pelanggaran DRC berkurang secara bertahap. Catat jenis kesalahan yang masih membandel.",
+          "title": "Menilai Konvergensi Iterasi Search-and-Repair"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D3",
+          "instructions": "Periksa area padat (hotspot kemacetan) tempat pelanggaran DRC menumpuk. Kurangi kepadatan jalur atau beri ruang ekstra agar router bisa lewat dengan bersih.",
+          "title": "Mengurai Kemacetan Routing di Area Hotspot"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D4",
+          "instructions": "Bandingkan perbaikan antena memakai sisipan dioda versus lompatan lapisan logam (layer jumping). Catat kapan masing-masing cara lebih hemat ruang.",
+          "title": "Memilih Strategi Perbaikan Antena: Dioda vs Layer Jump"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D5",
+          "instructions": "Perbaiki kasus blok macet yang sengaja dibuat memiliki 15 DRC violation dan 3 antenna violation. Bersihkan seluruhnya tanpa memutus koneksi jaring.",
+          "title": "Perbaikan Bug: Membersihkan Blok Macet dari 15 DRC Error"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M05-D6",
+          "instructions": "Ulangi pengecekan `check_antennas` dan laporan `-output_drc` dari M04 untuk memastikan hasil perbaikan tidak menimbulkan pelanggaran baru.",
           "spaced_review_of": [
-            "M02"
+            "M04"
           ],
-          "title": "Quick Refresher: Check Baseline Clock Skew & Power from M02"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D2",
-          "instructions": "Synthesize an RTL block with enable signals using Integrated Clock Gating (ICG) extraction, then load it into OpenSTA. Inspect the half-cycle timing path on the ICG enable pin and confirm 0 setup or hold violations.",
-          "title": "Extract Clock-Gating Cells in Yosys & Check Enable Timing in OpenSTA"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D3",
-          "instructions": "Write a UPF script with 2 power domains, a power switch, isolation cells, and level shifters. Load it into your place-and-route tool and confirm every signal crossing between domains maps to real PDK library cells with zero errors.",
-          "title": "Write a UPF Power File & Verify Domain Crossings in OpenROAD"
+          "title": "Cek Mandiri & Review: Validasi Nol Regresi DRC dan Antena"
         }
       ],
-      "id": "M04",
+      "id": "M05",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Inserting ICG cells cuts active (dynamic) clock power by >= 15% with 0 setup or hold violations on the enable pin.",
-          "id": "M04-G1"
+          "criterion": "Menurunkan jumlah DRC violation pada kasus blok macet dari >= 15 menjadi 0 DRC violation.",
+          "id": "M05-G1"
         },
         {
-          "criterion": "Your UPF script loads with 0 unmapped cells, and 100% of cross-domain signals have a valid isolation cell or level shifter.",
-          "id": "M04-G2"
+          "criterion": "Menghasilkan laporan akhir dengan 0 antenna violation dan 0 open/short net setelah perbaikan.",
+          "id": "M05-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use at least 2 power domains: 1 switchable domain and 1 always-on domain.",
-          "Finish in 1 focused 60-minute session after completing all drills."
+          "Semua perbaikan harus diverifikasi ulang dengan laporan `-output_drc` terbaru.",
+          "Tidak boleh ada kabel clock NDR yang kehilangan aturan lebarnya."
         ],
-        "description": "Tie together a multi-domain low-power flow: extract ICG cells during synthesis, apply a UPF file (power domains, isolation, level shifters, retention flops) during place-and-route, and verify both timing and power savings.",
-        "title": "Mini-Project: Two-Zone Low-Power Block with UPF & Clock Gating"
+        "description": "Tangani satu blok hasil routing yang gagal dengan 15+ DRC dan 3 pelanggaran antena. Kelompokkan akar masalahnya, uraikan kemacetan, dan capai 0 DRC serta 0 antena.",
+        "title": "Klinik Debug: Mengurai Kemacetan DRC & Antena"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "What you learned in M02 about clock trees connects directly to placing clock-gating cells (ICG) and checking tight half-cycle timing on their enable pins. Your power grid (PDN) skills from Level 8C also give you a natural head start on defining power domains and switches in UPF.",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Node debug ini membiasakan pemula membaca pesan error DRC yang panjang dengan cara mengelompokkannya berdasarkan jenis.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M02"
+        "M04"
+      ],
+      "resources": [
+        {
+          "author": "The OpenROAD Project",
+          "note": "Official docs for TritonRoute (`detailed_route`), including `-output_drc`, `-droute_end_iter`, and search-and-repair passes.",
+          "title": "OpenROAD Documentation — Detailed Routing (DRT)",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/",
+          "verified": true
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Source code and official READMEs for `detailed_route` (`src/drt/README.md`) plus `check_antennas` and `repair_antennas` (`src/grt/README.md`).",
+          "title": "OpenROAD GitHub Repository (drt & grt)",
+          "type": "tool",
+          "url": "https://github.com/The-OpenROAD-Project/OpenROAD",
+          "verified": true
+        }
+      ],
+      "summary": "Kuasai cara membaca laporan DRC secara sistematis, mengurai kemacetan routing, dan memilih perbaikan antena yang paling aman.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Memperbaiki DRC mirip mengurai kemacetan lalu lintas—memindahkan satu mobil saja tidak cukup jika persimpangannya terlalu sempit.",
+          "Laporan DRC selalu memuat jenis aturan yang dilanggar dan koordinat kotak (bounding box) sehingga masalah bisa dilacak dengan presisi."
+        ],
+        "key_takeaway": "Kelompokkan DRC berdasarkan jenis dan lokasi hotspot agar perbaikan cepat tuntas tanpa memicu error baru."
+      },
+      "tier_id": "T2",
+      "title": "Bridge & Debug: Membaca Laporan DRC & Mengurai Kemacetan Routing"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M06-D1",
+          "instructions": "Buka contoh jadi rangkaian dengan sel Integrated Clock Gating (ICG) dan file UPF sederhana dua zona daya. Amati bagaimana clock dimatikan saat blok sedang menganggur.",
+          "title": "Contoh Jadi: Clock Gating (ICG) dan Dua Zona Daya UPF"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D2",
+          "instructions": "Jalankan `report_power` di OpenSTA pada blok sebelum dan sesudah clock gating aktif. Catat persentase penurunan daya dinamis pada jaring clock.",
+          "title": "Mengukur Penghematan Daya Dinamis dari ICG"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D3",
+          "instructions": "Tulis aturan `create_power_domain` di file UPF untuk memisahkan blok yang selalu menyala (Always-On) dan blok yang bisa dimatikan (Switchable). Muat file memakai `read_upf`.",
+          "title": "Membuat Zona Daya Always-On dan Switchable di UPF"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D4",
+          "instructions": "Tambahkan `set_isolation` pada sinyal yang keluar dari zona yang bisa mati menuju zona selalu menyala. Pastikan nilai jepit (clamp 0 atau 1) tertulis jelas.",
+          "title": "Menambahkan Sel Isolasi di Perbatasan Zona Daya"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D5",
+          "instructions": "Perbaiki file UPF latihan yang sengaja lupa memasang sel isolasi pada 2 sinyal lintas zona. Tambahkan aturan `set_isolation` hingga `read_upf` bersih tanpa peringatan.",
+          "title": "Perbaikan Bug: Menambal Sinyal Lintas Zona Tanpa Isolasi"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M06-D6",
+          "instructions": "Periksa kembali aturan pohon clock dari M01 untuk memastikan sel ICG tidak merusak keseimbangan skew pohon clock. Catat nilai skew terbaru.",
+          "spaced_review_of": [
+            "M01"
+          ],
+          "title": "Cek Mandiri & Review: Dampak ICG terhadap Keseimbangan Clock Tree"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Memuat file UPF dengan `read_upf` yang mendefinisikan minimal 2 power domain dan 100% sinyal lintas-zona memiliki aturan `set_isolation` dengan 0 error.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Mencapai penurunan daya dinamis clock minimal 15% pada laporan `report_power` setelah mengaktifkan clock gating (ICG).",
+          "id": "M06-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan sel ICG standar, bukan gerbang AND biasa yang rawan glitch.",
+          "Setiap sinyal dari zona Switchable ke Always-On wajib memiliki sel isolasi."
+        ],
+        "description": "Rancang file UPF dua zona daya (Always-On dan Switchable) dengan aturan isolasi lengkap serta aktifkan ICG untuk memangkas daya clock minimal 15%.",
+        "title": "Zona Daya Cerdas: UPF Dua Domain & Clock Gating"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Fokus pada dua mekanisme paling umum: ICG untuk menghentikan detak clock dan sel isolasi agar sinyal tidak mengambang saat zona dimatikan.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M03"
       ],
       "resources": [
         {
@@ -389,89 +651,105 @@
           "title": "Low Power Methodology Manual: For System-on-Chip Design",
           "type": "book",
           "verified": false
+        },
+        {
+          "author": "The OpenROAD Project",
+          "note": "Official OpenSTA docs for setup/hold checks (`report_checks`), `gated_clock` timing, and power estimation (`report_power`).",
+          "title": "OpenSTA",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/en/latest/",
+          "verified": true
         }
       ],
-      "summary": "Cut wasted power by pausing idle clocks cleanly (ICG) and separating your chip into smart power zones using Unified Power Format (UPF) rules.",
+      "summary": "Pangkas daya terbuang dengan menjeda clock yang menganggur secara bersih (ICG) dan membagi chip ke zona daya terpisah memakai aturan Unified Power Format (UPF).",
       "theory": {
         "core_concepts": [
-          "Clean Clock Pausing (Integrated Clock Gating / ICG): Pairs a latch with an AND/NAND gate to turn off idle clocks without creating glitches, though it creates a tight half-cycle timing path on the enable pin.",
-          "Separating Power Intent (Unified Power Format / UPF): Keeps power rules separate from your RTL code by defining power zones (domains), power switches, isolation cells, and voltage level shifters.",
-          "Memory During Sleep (Retention Flops): Saves key register values while a block sleeps by keeping an always-on power feed to an internal storage latch."
+          "Analogi: Clock gating seperti mematikan lampu ruangan yang kosong, sedangkan UPF seperti membagi listrik rumah menjadi beberapa sakelar MCB terpisah.",
+          "Sel ICG mematikan clock secara rapi tanpa menimbulkan pulsa cacat (glitch) yang bisa mengacaukan flip-flop.",
+          "Sel isolasi menjepit sinyal dari zona yang dimatikan ke angka 0 atau 1 agar zona yang tetap menyala tidak menerima sinyal mengambang yang boros arus."
         ],
-        "key_takeaway": "You save serious chip power by pausing idle clocks cleanly with ICG cells and guarding power-zone boundaries with UPF rules—without breaking timing."
+        "key_takeaway": "ICG menghemat daya dinamis saat blok diam, sedangkan UPF dan sel isolasi memungkinkan blok dimatikan penuh dengan aman."
       },
       "tier_id": "T2",
-      "title": "Saving Power with Clock Gating & UPF Power Rules"
+      "title": "Hemat Daya dengan Clock Gating (ICG) & Aturan Zona Daya UPF"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 20,
-          "id": "M05-D1",
-          "instructions": "Re-run static timing analysis on your normal functional netlist from M02 as a baseline. Record WNS, TNS, and the 3 tightest hold and setup paths before adding scan chains.",
+          "duration_minutes": 50,
+          "id": "M07-D1",
+          "instructions": "Pelajari contoh jadi rangkaian 8 flip-flop biasa yang diubah menjadi scan flip-flop berantai. Amati peran pin `scan_enable` untuk berpindah antara mode normal dan mode uji.",
+          "title": "Contoh Jadi: Mengubah Flip-Flop Menjadi Scan Chain"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D2",
+          "instructions": "Susun urutan sambungan scan chain berdasarkan kedekatan posisi fisik (scan reordering) agar kabel tidak melintang panjang. Bandingkan total panjang kabel sebelum dan sesudah.",
+          "title": "Merapikan Urutan Kabel Scan Chain (Reordering)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D3",
+          "instructions": "Gunakan `set_case_analysis 0 [get_ports scan_enable]` di OpenSTA untuk mengunci analisis timing khusus mode operasi normal. Jalankan `report_checks` dan catat slack-nya.",
+          "title": "Mengunci Timing Mode Normal dengan set_case_analysis"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D4",
+          "instructions": "Ganti ke mode uji dengan `set_case_analysis 1 [get_ports scan_enable]` lalu cek timing geser (scan-shift), terutama hold violation antar flip-flop berantai.",
+          "title": "Memeriksa Timing Mode Uji (Scan-Shift) Secara Terpisah"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D5",
+          "instructions": "Perbaiki skrip STA latihan yang lupa memanggil `reset_case_analysis` saat berpindah mode sehingga laporan mode normal tercampur mode uji. Pastikan kedua laporan terpisah bersih.",
+          "title": "Perbaikan Bug: Mode Normal dan Mode Uji Tercampur di STA"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M07-D6",
+          "instructions": "Tinjau kembali aturan isolasi UPF dari M06 untuk memastikan sinyal `scan_enable` tetap bisa menjangkau zona daya saat pengujian. Catat hasilnya.",
           "spaced_review_of": [
-            "M02"
+            "M06"
           ],
-          "title": "Quick Refresher: Check Normal Functional Timing Baseline (M02)"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M05-D2",
-          "instructions": "Create two separate timing constraint setups using case analysis: Shift mode (SE=1, scan_clk 40 ns) and Capture mode (SE=0, fmax_clk). Confirm that no shift-only paths leak into your capture report.",
-          "title": "Separate Shift vs. Capture Timing Files with set_case_analysis"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M05-D3",
-          "instructions": "Check for fast-path hold violations between flip-flops along the scan shift chain when SE=1. Compare wire length and skew before and after physical scan-chain reordering, and make sure every hold slack stays >= 0.05 ns.",
-          "title": "Spot & Fix Hold Violations Along the Scan Shift Chain"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M05-D4",
-          "instructions": "Run a test without case analysis first so you can see how mixing modes triggers false timing errors. Apply case analysis and asynchronous clock groups until unconstrained paths and mixed-mode paths both drop to 0.",
-          "title": "Clean Up Mixed-Mode False Violations & Test Clocks"
+          "title": "Cek Mandiri & Review: Kesiapan Scan Chain di Zona UPF"
         }
       ],
-      "id": "M05",
+      "id": "M07",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Two separate SDC constraint setups (Shift SE=1 and Capture SE=0) pass timing checks with 0 unconstrained endpoints and 0 mixed-mode paths.",
-          "id": "M05-G1"
+          "criterion": "Menyambungkan 100% flip-flop target ke dalam scan chain terurut dengan penurunan panjang kabel scan minimal 20% dibanding urutan acak.",
+          "id": "M07-G1"
         },
         {
-          "criterion": "Achieve 0 hold violations (worst hold slack >= 0.00 ns) across all scan shift paths running at 25 MHz (40 ns clock period).",
-          "id": "M05-G2"
-        },
-        {
-          "criterion": "Capture mode (SE=0) meets your setup target with WNS >= -0.05 ns, with the wire-length trade-off clearly noted.",
-          "id": "M05-G3"
+          "criterion": "Menghasilkan dua laporan timing terpisah (mode normal `scan_enable=0` dan mode uji `scan_enable=1`) dengan 0 hold violation di mode scan-shift.",
+          "id": "M07-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Split DFT constraints into Shift mode (SE=1, 40 ns) and Capture mode (SE=0, at-speed).",
-          "Save every setup and hold report as verification proof."
+          "Wajib memakai `set_case_analysis` dan `reset_case_analysis` secara eksplisit di skrip OpenSTA.",
+          "Semua flip-flop dalam blok harus bisa dijangkau dari pin `scan_in` ke `scan_out`."
         ],
-        "description": "Wire up a scan chain across a netlist with >= 100 flip-flops and build a two-mode STA check flow (Shift and Capture). Fix at least one hold violation on the shift chain and compare total wire length before and after physical scan-chain reordering.",
-        "title": "Two-Mode DFT Timing Sign-Off on a Scan-Connected Netlist"
+        "description": "Rangkai seluruh flip-flop pada blok latihan menjadi satu scan chain yang rapi, lalu verifikasi timing mode normal dan mode uji secara terpisah di OpenSTA.",
+        "title": "Rantai Uji Rapi: Scan Chain & Dual-Mode Timing (DFT)"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start with the worked two-mode OpenSTA script (using `reset_case_analysis` between Shift and Capture checks). Having a working template makes separating normal chip timing from test-mode timing feel straightforward right after M02.",
+        "scaffolding_note": "Gunakan analogi mode normal vs mode uji agar pemula langsung mengerti mengapa timing keduanya tidak boleh dicampur.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M02"
+        "M04",
+        "M06"
       ],
       "resources": [
         {
@@ -487,26 +765,123 @@
           "type": "docs",
           "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
           "verified": true
+        }
+      ],
+      "summary": "Sambungkan flip-flop menjadi rantai uji (scan chain), rapikan urutan kabel fisiknya, dan pisahkan aturan timing mode uji dari mode operasi normal.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Scan chain seperti sakelar servis pada mesin pabrik—saat mode servis aktif, teknisi bisa mengecek setiap bagian satu per satu tanpa membongkar casing.",
+          "Scan reordering menyambung flip-flop ke tetangga terdekatnya sehingga kabel uji tidak memicu kemacetan routing.",
+          "Perintah `set_case_analysis` memisahkan pengecekan timing mode normal dan mode geser uji agar hasil analisis tetap akurat."
+        ],
+        "key_takeaway": "Scan chain membuat chip bisa diuji setelah diproduksi, dan `set_case_analysis` menjaga timing mode uji tidak mengacaukan mode normal."
+      },
+      "tier_id": "T2",
+      "title": "Menyambung Scan Chain & Aturan Timing Mode Uji (DFT)"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M08-D1",
+          "instructions": "Buka contoh jadi laporan error gabungan UPF dan DFT. Lihat dua gejala paling sering: sinyal isolasi terbalik polaritasnya dan rantai scan terputus di tengah blok.",
+          "title": "Contoh Jadi: Membaca Gejala Bug UPF dan Scan Chain"
         },
         {
-          "note": "Official OpenROAD docs covering RTL-to-GDSII flows, OpenDB database structure, and DFT/ScanDEF support.",
-          "title": "OpenROAD Project Documentation",
+          "duration_minutes": 50,
+          "id": "M08-D2",
+          "instructions": "Telusuri jalur scan dari `scan_in` ke `scan_out` satu per satu untuk menemukan flip-flop yang belum terhubung atau salah pin. Catat nama instansinya.",
+          "title": "Melacak Rantai Scan yang Terputus"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D3",
+          "instructions": "Periksa semua sinyal lintas domain UPF dan verifikasi apakah ada sinyal yang membutuhkan `set_level_shifter_cell` saat tegangan antar zona berbeda.",
+          "title": "Memeriksa Kecocokan Isolasi dan Level Shifter UPF"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D4",
+          "instructions": "Cek jalur hold pada mode `scan_enable=1` yang melintasi batas dua zona daya. Pastikan tambahan sel isolasi tidak memicu pelanggaran timing.",
+          "title": "Mengecek Timing Scan-Shift di Perbatasan Zona Daya"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D5",
+          "instructions": "Perbaiki blok latihan yang sengaja memiliki 1 rantai scan terputus dan 1 aturan isolasi UPF hilang. Verifikasi ulang hingga kedua pemeriksaan lulus bersih.",
+          "title": "Perbaikan Bug: Menambal Scan Terputus dan Isolasi Hilang"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M08-D6",
+          "instructions": "Ulangi prosedur `set_case_analysis` dari M07 untuk mengonfirmasi mode normal dan mode uji sama-sama bersih setelah perbaikan UPF selesai.",
+          "spaced_review_of": [
+            "M07"
+          ],
+          "title": "Cek Mandiri & Review: Verifikasi Akhir UPF + DFT"
+        }
+      ],
+      "id": "M08",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menemukan dan memperbaiki 100% koneksi scan chain yang terputus sehingga jalur dari `scan_in` ke `scan_out` utuh melewati semua flip-flop.",
+          "id": "M08-G1"
+        },
+        {
+          "criterion": "Mencapai 0 peringatan pada `read_upf` dan 0 pelanggaran setup/hold di kedua mode (`scan_enable=0` dan `scan_enable=1`).",
+          "id": "M08-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dilarang mematikan aturan isolasi UPF demi meloloskan timing.",
+          "Semua temuan bug wajib dicatat penyebab dan perbaikannya dalam log singkat."
+        ],
+        "description": "Audit dan perbaiki satu blok gabungan UPF + DFT yang gagal karena rantai scan terputus dan sel isolasi hilang hingga semua pengecekan lulus 100%.",
+        "title": "Klinik Debug: Menyelaraskan Aturan UPF dan Rantai Scan"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Node jembatan ini memastikan fitur hemat daya (UPF) dan fitur uji (DFT) tidak saling bertabrakan sebelum masuk ke optimasi daya akhir.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M07"
+      ],
+      "resources": [
+        {
+          "note": "Official reference for `read_upf`, `create_power_domain`, `set_isolation`, and `set_level_shifter_cell` in OpenROAD (Read UPF Utility section).",
+          "title": "OpenROAD Read UPF Utility Documentation",
           "type": "docs",
-          "url": "https://openroad.readthedocs.io/",
+          "url": "https://openroad.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Official repository and Tcl command guide for OpenSTA (`set_case_analysis`, `reset_case_analysis`, `report_checks`).",
+          "title": "The-OpenROAD-Project/OpenSTA: OpenSTA engine",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
           "verified": true
         }
       ],
-      "summary": "Connect flip-flops into testable scan chains, tidy up their wiring order, and keep test-shift timing rules cleanly separated from normal chip operation.",
+      "summary": "Latih cara menemukan dan memperbaiki konflik umum antara aturan zona daya UPF dan rantai uji scan chain sebelum masuk ke tahap akhir.",
       "theory": {
         "core_concepts": [
-          "Testable Flip-Flops & Chaining (Scan Flip-Flop & Stitching): Swap regular flip-flops for muxed scan flip-flops (choosing D or SI via scan_enable), link them end-to-end, and reorder them by physical location so wires don't sprawl.",
-          "Separating Test Modes (Shift vs. Capture Isolation): Lock DFT control pins to fixed values for each check so the timing engine never mixes slow test-shifting paths with normal chip logic.",
-          "Test Timing Rules (ATPG Timing Constraints): Slow Shift mode is prone to fast-path hold failures from clock skew, while full-speed Capture mode is tight on slow setup timing."
+          "Analogi: Menyelaraskan UPF dan DFT mirip memasang pintu darurat (DFT) di gedung yang punya sekat tahan api (UPF)—pintu harus tetap bisa dibuka saat inspeksi tanpa merusak sekatnya.",
+          "Dua bug paling sering saat menggabungkan UPF dan DFT adalah sinyal lintas zona tanpa isolasi serta rantai scan yang terputus saat sel diganti."
         ],
-        "key_takeaway": "DFT timing checks only tell the truth when you test Shift mode and Capture mode separately, preventing fake timing errors and catching real hold risks."
+        "key_takeaway": "Selalu verifikasi keutuhan rantai scan dan aturan isolasi UPF secara bersamaan agar tidak ada konflik tersembunyi."
       },
       "tier_id": "T2",
-      "title": "Wiring Up Scan Chains & Timing Rules for Chip Testing (DFT)"
+      "title": "Bridge & Debug: Memperbaiki Bug UPF Isolation & Scan Chain Terputus"
     },
     {
       "dimensions": [
@@ -516,60 +891,183 @@
       ],
       "drills": [
         {
-          "duration_minutes": 30,
-          "id": "M06-D1",
-          "instructions": "Load your post-route netlist and SPEF parasitic file to inspect baseline timing and power reports. Find 5 paths with spare positive slack >= 0.5 ns and note how much of total power comes from standby leakage.",
+          "duration_minutes": 50,
+          "id": "M09-D1",
+          "instructions": "Jalankan contoh jadi `report_power` dengan file parasitik (SPEF) pasca-route. Identifikasi porsi daya bocor siaga (leakage power) dibandingkan daya dinamis.",
+          "title": "Contoh Jadi: Membaca Laporan Leakage Power Pasca-Route"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M09-D2",
+          "instructions": "Atur aktivitas sinyal realistis memakai `set_power_activity` di OpenSTA agar angka konsumsi daya tidak sekadar tebakan default. Catat angka baseline daya.",
+          "title": "Mengatur Aktivitas Sinyal untuk Pengukuran Daya Akurat"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D3",
+          "instructions": "Jalankan `repair_timing -recover_power` di OpenROAD Resizer untuk menukar sel cepat yang boros (LVT) menjadi sel hemat bocor (HVT) pada jalur yang punya banyak sisa slack.",
+          "title": "Menukar Sel ke HVT (Multi-Vt Swap) pada Jalur Longgar"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D4",
+          "instructions": "Gunakan gate downsizing pada gerbang berukuran terlalu besar di jalur non-kritis. Bandingkan total daya dan luas area sebelum serta sesudah pengecilan.",
+          "title": "Mengecilkan Ukuran Gerbang Berlebih (Gate Downsizing)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D5",
+          "instructions": "Perbaiki skrip optimasi latihan yang terlalu agresif menukar sel di jalur kritis hingga setup slack turun menjadi -60 ps. Batasi target `-recover_power` agar slack kembali >= 0 ps.",
+          "title": "Perbaikan Bug: Optimasi Daya Terlalu Agresif Merusak Timing"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M09-D6",
+          "instructions": "Periksa ulang DRC dari M05 dan keutuhan UPF/DFT dari M08 setelah penukaran sel selesai. Pastikan tidak ada regresi fisik atau logika.",
           "spaced_review_of": [
-            "M04",
-            "M05"
+            "M05",
+            "M08"
           ],
-          "title": "Check Your Baseline Power & Spare Timing Margin After Routing"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M06-D2",
-          "instructions": "Run power recovery optimization (50% target) right after loading your post-route SPEF parasitics. Compare the gate downsizing and Multi-Vt swap logs, and confirm WNS >= 0 ns and TNS = 0 ns.",
-          "title": "Run 50% Power Recovery & Compare Multi-Vt Swaps"
-        },
-        {
-          "duration_minutes": 35,
-          "id": "M06-D3",
-          "instructions": "Re-run power recovery at 25%, 50%, and 80% targets on the same design. Record the drop in leakage power and remaining slack margin at each step to find the safest limit without triggering new hold violations.",
-          "title": "Test 25%, 50%, and 80% Power Recovery Targets"
+          "title": "Cek Mandiri & Review: Cek DRC dan UPF Pasca Power Recovery"
         }
       ],
-      "id": "M06",
+      "id": "M09",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Your post-route power report shows standby leakage power dropped by >= 15% compared to your pre-optimization baseline.",
-          "id": "M06-G1"
+          "criterion": "Menurunkan total daya siaga (leakage power) minimal 15% pada laporan `report_power` menggunakan `repair_timing -recover_power`.",
+          "id": "M09-G1"
         },
         {
-          "criterion": "Both setup and hold timing stay clean at WNS >= 0.00 ns and TNS = 0.00 ns after all Multi-Vt swaps and downsizing finish.",
-          "id": "M06-G2"
+          "criterion": "Mempertahankan worst setup slack >= 0.00 ns, worst hold slack >= 0.00 ns, dan 0 DRC violation setelah optimasi daya.",
+          "id": "M09-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Load the real post-route SPEF parasitic file before running any power optimization.",
-          "Do not alter clock tree buffers or your main SDC timing constraints."
+          "Wajib menggunakan file SPEF pasca-route saat menjalankan `report_power`.",
+          "Tidak boleh ada penurunan setup atau hold slack di bawah 0.00 ns."
         ],
-        "description": "Cut static standby (leakage) power on a post-route block using Multi-Vt cell swaps and slack-aware gate downsizing, then re-verify both timing and power in OpenSTA.",
-        "title": "Post-Route Standby Power Recovery Flow"
+        "description": "Ubah sisa timing margin pada blok yang sudah dirutekan menjadi penghematan daya siaga minimal 15% lewat Multi-Vt swap dan gate downsizing tanpa merusak timing.",
+        "title": "Pemangkasan Daya Siaga: Multi-Vt & Downsizing Pasca-Route"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 2.5,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start by reading `report_power` and `report_checks` on a timing-clean design from M04 or M05. Seeing where you have spare timing margin first makes swapping or shrinking cells feel safe and predictable.",
-        "session_minutes": 50,
-        "sessions_count": 3
+        "scaffolding_note": "Tekankan prinsip menukar sisa waktu (positive slack) menjadi hemat listrik tanpa menyentuh jalur kritis.",
+        "session_minutes": 60,
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M03",
-        "M04",
-        "M05"
+        "M05",
+        "M08"
+      ],
+      "resources": [
+        {
+          "note": "Official guide for `repair_timing`, including the `-recover_power` flag for gate downsizing and Multi-Vt swaps in OpenROAD Resizer.",
+          "title": "OpenROAD Resizer (rsz) Documentation",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenROAD/blob/master/src/rsz/README.md",
+          "verified": true
+        },
+        {
+          "note": "Official OpenSTA docs for `report_power`, `set_power_activity`, and SPEF-based power checks.",
+          "title": "OpenSTA",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/",
+          "verified": true
+        }
+      ],
+      "summary": "Ubah sisa timing margin pada jalur longgar menjadi penghematan daya siaga (leakage) dengan menukar sel ke HVT (Multi-Vt) dan mengecilkan gerbang berlebih setelah routing.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Multi-Vt swap seperti mengganti mesin balap di mobil antar-jemput sekolah menjadi mesin irit bensin—kecepatannya tetap cukup untuk tiba tepat waktu, tapi jauh lebih hemat bahan bakar.",
+          "Sel Low-Vt (LVT) bekerja cepat namun tinggi arus bocornya, sedangkan sel High-Vt (HVT) sedikit lebih lambat tetapi sangat hemat daya siaga.",
+          "Gate downsizing mengecilkan ukuran transistor pada jalur longgar untuk menurunkan beban kapasitansi sekaligus daya dinamis."
+        ],
+        "key_takeaway": "Sisa slack pada jalur non-kritis adalah tabungan berharga yang bisa ditukar menjadi penghematan daya siaga pasca-route."
+      },
+      "tier_id": "T3",
+      "title": "Memangkas Daya Siaga Pasca-Route (Multi-Vt & Power Recovery)"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M10-D1",
+          "instructions": "Buka contoh jadi tabel papan skor sign-off yang merangkum 6 metrik: skew, setup, hold, DRC, antena, dan daya. Pelajari cara membaca seluruh metrik dalam satu pandangan.",
+          "title": "Contoh Jadi: Papan Skor Sign-Off L9C Terpadu"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M10-D2",
+          "instructions": "Jalankan skrip pengecekan berurutan (CTS -> DRT -> UPF -> DFT -> Power) pada satu blok latihan penuh. Catat di tahap mana metrik mulai meleset dari target.",
+          "title": "Menjalankan Alur Cek Berurutan dari Awal ke Akhir"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D3",
+          "instructions": "Lakukan satu putaran perbaikan kecil (ECO) saat power recovery memicu 2 pelanggaran DRC baru. Jalankan ulang detailed route lokal untuk membersihkan DRC tanpa merusak daya.",
+          "title": "Menutup Regresi DRC Setelah Optimasi Daya (ECO)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D4",
+          "instructions": "Verifikasi ulang laporan timing di kedua mode (`scan_enable=0` dan `scan_enable=1`) memakai SPEF final. Pastikan tidak ada hold violation yang muncul kembali.",
+          "title": "Verifikasi Dual-Mode Timing dengan SPEF Final"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D5",
+          "instructions": "Perbaiki skrip latihan pra-capstone yang gagal di tahap akhir karena urutan perintah terbalik (power recovery dijalankan sebelum hold repair). Urutkan ulang hingga semua 6 metrik lulus.",
+          "title": "Perbaikan Bug: Urutan Tahap Sign-Off Terbalik"
+        },
+        {
+          "duration_minutes": 45,
+          "id": "M10-D6",
+          "instructions": "Tinjau kembali teknik useful skew dari M03 dan power recovery dari M09 untuk menyusun rencana eksekusi Capstone M11. Pastikan semua target angka jelas.",
+          "spaced_review_of": [
+            "M03",
+            "M09"
+          ],
+          "title": "Cek Mandiri & Review: Gladi Resik Alur Pra-Capstone"
+        }
+      ],
+      "id": "M10",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menjalankan alur pengecekan penuh pada blok gladi resik dan mencapai 6/6 metrik lulus: skew <= 100 ps, setup >= 0 ns, hold >= 0 ns, 0 DRC, 0 antena, dan penurunan daya >= 15%.",
+          "id": "M10-G1"
+        },
+        {
+          "criterion": "Menyelesaikan 1 siklus perbaikan regresi (ECO) dari masalah yang disuntikkan dalam waktu <= 60 menit dengan 0 pelanggaran tersisa.",
+          "id": "M10-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Seluruh laporan akhir wajib berasal dari satu database desain yang sama setelah routing final.",
+          "Wajib menyertakan ringkasan tabel 6 metrik sebelum dan sesudah perbaikan."
+        ],
+        "description": "Lakukan gladi resik penuh pada blok latihan pra-capstone: jalankan seluruh alur verifikasi, perbaiki regresi lintas-tahap, dan tutup keenam metrik sign-off secara bersamaan.",
+        "title": "Gladi Resik Sign-Off: Integrasi 6 Metrik Tanpa Regresi"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 10,
+        "new_concepts_count": 1,
+        "scaffolding_note": "Node gladi resik ini menjembatani keterampilan terpisah menjadi satu alur kerja terpadu sebelum menghadapi Capstone mandiri.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M09"
       ],
       "resources": [
         {
@@ -587,24 +1085,24 @@
           "verified": true
         },
         {
-          "note": "Main OpenROAD documentation hub for post-route optimization flows and parasitic integration.",
-          "title": "OpenROAD ReadTheDocs",
+          "author": "The OpenROAD Project",
+          "note": "Official docs for TritonRoute (`detailed_route`), including `-output_drc`, `-droute_end_iter`, and search-and-repair passes.",
+          "title": "OpenROAD Documentation — Detailed Routing (DRT)",
           "type": "docs",
           "url": "https://openroad.readthedocs.io/",
           "verified": true
         }
       ],
-      "summary": "Turn extra timing headroom on relaxed paths into lower standby (leakage) power by swapping in low-leakage cells and downsizing oversized gates after routing.",
+      "summary": "Latih integrasi seluruh tahap (CTS, routing, UPF, DFT, dan power recovery) dalam satu alur gladi resik agar semua metrik lulus bersamaan tanpa saling merusak.",
       "theory": {
         "core_concepts": [
-          "Speed vs. Standby Power (Multi-Vt Trade-Off): High-threshold (High-Vt) cells leak much less standby current than Low-Vt cells, though signals travel through them a bit more slowly.",
-          "Trading Spare Margin for Power (Slack-Driven Power Recovery): Use extra positive timing margin (slack) on non-critical paths to swap in higher-Vt cells or shrink overly large gates.",
-          "Post-Route Power Breakdown: Measure internal, switching, and standby leakage power using real post-route wire parasitics (SPEF)."
+          "Analogi: Integrasi pra-capstone seperti menyetem semua instrumen orkestra bersama-sama—setiap bagian yang bagus sendirian tetap harus selaras saat dimainkan serentak.",
+          "Urutan eksekusi sangat menentukan: perbaiki clock dan hold terlebih dahulu, bersihkan routing, baru tukar sisa margin menjadi penghematan daya."
         ],
-        "key_takeaway": "Spare timing margin on relaxed paths is free currency—you can trade it for major standby power savings using Multi-Vt swaps and gate downsizing without hurting your clock speed (WNS)."
+        "key_takeaway": "Keberhasilan sign-off ditentukan oleh disiplin urutan tahap dan verifikasi ulang nol regresi di setiap perubahan akhir."
       },
       "tier_id": "T3",
-      "title": "Trimming Standby Power After Routing (Multi-Vt & Power Recovery)"
+      "title": "Bridge & Debug: Gladi Resik Integrasi Timing, Daya & DRC"
     },
     {
       "dimensions": [
@@ -614,105 +1112,129 @@
       ],
       "drills": [
         {
-          "duration_minutes": 20,
-          "id": "M07-D1",
-          "instructions": "Check placement legality and pre-CTS timing on your M06 design. Confirm there are no severe congestion hotspots (>85% utilization) or setup violations > 0.2 ns before starting CTS.",
+          "duration_minutes": 50,
+          "id": "M11-D1",
+          "instructions": "Siapkan spesifikasi target blok Capstone Level 9C: batas skew, target timing setup/hold, 2 zona UPF, 100% cakupan scan chain, dan target penghematan daya.",
+          "title": "Contoh Jadi: Daftar Target & Arsitektur Blok Capstone L9C"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D2",
+          "instructions": "Bangun pohon clock lengkap (CTS + NDR), aktifkan propagated clock, dan tutup semua pelanggaran setup serta hold pada blok Capstone.",
+          "title": "Tahap 1 Capstone: CTS, NDR & Penutupan Hold Timing"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D3",
+          "instructions": "Terapkan file UPF dua zona daya dengan sel isolasi serta susun scan chain terurut pada seluruh flip-flop blok Capstone.",
+          "title": "Tahap 2 Capstone: Penerapan UPF & Scan Chain DFT"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D4",
+          "instructions": "Jalankan `detailed_route` serta `check_antennas`/`repair_antennas` hingga blok Capstone bersih dengan 0 DRC dan 0 antenna violation.",
+          "title": "Tahap 3 Capstone: Detailed Routing & Pembersihan Antena"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D5",
+          "instructions": "Jalankan `repair_timing -recover_power` pasca-route, lalu perbaiki jika muncul regresi timing atau DRC hingga semua metrik kembali hijau.",
+          "title": "Tahap 4 Capstone: Power Recovery & Perbaikan Regresi Akhir"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M11-D6",
+          "instructions": "Kompilasi laporan akhir sign-off Capstone (CTS, STA mode normal & uji, DRC, antena, UPF, dan `report_power` berbasis SPEF) sebagai bukti kelulusan Level 9C.",
           "spaced_review_of": [
-            "M06"
+            "M08",
+            "M10"
           ],
-          "title": "Quick Refresher: Check Floorplan, Power Grid & Pre-CTS Readiness"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M07-D2",
-          "instructions": "Run CTS on your placed block and inspect the skew and edge-speed (slew) reports. If clock skew > 100 ps or max slew > 150 ps, adjust your buffer list or wire RC settings until both pass.",
-          "title": "Build & Tune Your Clock Tree with TritonCTS"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M07-D3",
-          "instructions": "Load your UPF file and inspect the gated_clock path group in OpenSTA. Reorder your scan chain for clean wiring and confirm 0 hold violations on both scan-enable and gated_clock paths.",
-          "title": "Verify UPF Clock Gating & Scan-Chain Test Timing"
-        },
-        {
-          "duration_minutes": 60,
-          "id": "M07-D4",
-          "instructions": "Run global and detailed routing, then execute post-route STA and power checks. If any post-route hold violations show up, fix them until WNS >= 0.0 ns and DRC = 0.",
-          "title": "Run Detailed Routing & Close Final Timing and Power"
+          "title": "Cek Mandiri & Review: Paket Laporan Sign-Off Capstone L9C"
         }
       ],
-      "id": "M07",
+      "id": "M11",
       "is_capstone": true,
       "mastery_gates": [
         {
-          "criterion": "Your CTS report confirms clock skew <= 100 ps and max transition/slew <= 150 ps across every clock sink.",
-          "id": "M07-G1"
+          "criterion": "Menghasilkan blok chip final dengan skew <= 100 ps, worst setup slack >= 0.00 ns, dan worst hold slack >= 0.00 ns pada mode normal dan mode uji (`scan_enable=0` dan `1`).",
+          "id": "M11-G1"
         },
         {
-          "criterion": "Post-route STA reports setup and hold WNS >= 0.0 ns and TNS = 0.0 ns, with 0 DRC violations after detailed routing.",
-          "id": "M07-G2"
+          "criterion": "Mencapai 0 DRC violation pada `-output_drc`, 0 antenna violation, 0 error `read_upf`, dan 100% flip-flop tersambung dalam scan chain.",
+          "id": "M11-G2"
         },
         {
-          "criterion": "Your UPF gated_clock paths and scan-chain DFT paths both show slack >= 0.0 ns, with total block power down >= 10% compared to a baseline without clock gating.",
-          "id": "M07-G3"
+          "criterion": "Mencapai penurunan daya siaga (leakage power) minimal 15% pada laporan `report_power` pasca-route berbasis SPEF dibanding baseline sebelum optimasi.",
+          "id": "M11-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Keep each stage (CTS, UPF/DFT, Detailed Route & Sign-off) inside a focused 60-minute session.",
-          "Deliver the final routed DEF/GDS layout along with your sign-off STA reports (setup, hold, and power)."
+          "Seluruh metrik kelulusan wajib dibuktikan dari satu database desain final yang konsisten.",
+          "Dilarang mematikan pengecekan DRC, antena, atau isolasi UPF untuk meloloskan target."
         ],
-        "description": "Take a synthesized netlist all the way to a sign-off-ready block: build the clock tree, apply UPF clock gating, stitch and order the scan-chain DFT paths, run detailed routing, and close every timing and power target.",
-        "title": "Capstone: Clock-Closed, Low-Power, Scan-Ready Block Sign-Off"
+        "description": "Selesaikan blok chip Level 9C secara menyeluruh dari CTS hingga sign-off akhir: pohon clock seimbang, routing bebas DRC/antena, zona daya UPF terisolasi, scan chain utuh, dan daya siaga terpangkas >= 15%.",
+        "title": "Capstone Level 9C: Blok Chip Clock-Closed, Low-Power & Siap Scan-Test"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 4,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Split your capstone into 4 focused 60-minute sessions: start with a 20-minute M06 readiness check, handle CTS and UPF/DFT in dedicated middle sessions, and wrap up with detailed routing plus timing/power sign-off so your 16 GB WSL2 RAM stays comfortable.",
+        "estimated_hours": 10,
+        "new_concepts_count": 1,
+        "scaffolding_note": "Tidak ada konsep teori baru—fokus penuh pada eksekusi mandiri, pengambilan keputusan trade-off, dan verifikasi lengkap.",
         "session_minutes": 60,
-        "sessions_count": 4
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M06"
+        "M10"
       ],
       "resources": [
         {
-          "author": "The OpenROAD Project",
-          "note": "Official reference for TritonCTS commands (`clock_tree_synthesis`, `configure_cts_characterization`, `report_cts`) and CTS flow setup.",
-          "title": "OpenROAD Clock Tree Synthesis (CTS) Documentation",
+          "note": "Your go-to reference for `clock_tree_synthesis`, `configure_cts_characterization`, the `-apply_ndr` option, and `report_cts` in OpenROAD TritonCTS 2.0.",
+          "title": "OpenROAD Clock Tree Synthesis (TritonCTS) Documentation",
           "type": "docs",
           "url": "https://openroad.readthedocs.io/en/latest/main/openroad/cts/README.html",
           "verified": true
         },
         {
           "author": "The OpenROAD Project",
-          "note": "Official OpenSTA docs for setup/hold checks (`report_checks`), `gated_clock` timing, and power estimation (`report_power`).",
-          "title": "OpenSTA",
+          "note": "Official docs for TritonRoute (`detailed_route`), including `-output_drc`, `-droute_end_iter`, and search-and-repair passes.",
+          "title": "OpenROAD Documentation — Detailed Routing (DRT)",
           "type": "docs",
-          "url": "https://opensta.readthedocs.io/en/latest/",
+          "url": "https://openroad.readthedocs.io/",
           "verified": true
         },
         {
-          "author": "The OpenROAD Project",
-          "note": "Official OpenROAD repo including sample UPF files (`test/upf/`) and open-source physical design scripts.",
-          "title": "OpenROAD GitHub Repository",
-          "type": "tool",
-          "url": "https://github.com/The-OpenROAD-Project/OpenROAD",
+          "note": "Official reference for `read_upf`, `create_power_domain`, `set_isolation`, and `set_level_shifter_cell` in OpenROAD (Read UPF Utility section).",
+          "title": "OpenROAD Read UPF Utility Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/",
+          "verified": true
+        },
+        {
+          "note": "Official guide for `repair_timing`, including the `-recover_power` flag for gate downsizing and Multi-Vt swaps in OpenROAD Resizer.",
+          "title": "OpenROAD Resizer (rsz) Documentation",
+          "type": "docs",
+          "url": "https://github.com/The-OpenROAD-Project/OpenROAD/blob/master/src/rsz/README.md",
+          "verified": true
+        },
+        {
+          "note": "Official OpenSTA docs for `report_power`, `set_power_activity`, and SPEF-based power checks.",
+          "title": "OpenSTA",
+          "type": "docs",
+          "url": "https://opensta.readthedocs.io/",
           "verified": true
         }
       ],
-      "summary": "Bring everything together into a routed, low-power, scan-testable chip block that hits both your timing and power targets.",
+      "summary": "Gabungkan seluruh keterampilan Level 9C menjadi satu blok chip final yang telah dirutekan bersih, hemat daya, dan siap diuji dengan scan chain serta memenuhi seluruh target timing dan daya.",
       "theory": {
         "core_concepts": [
-          "Clock Tree Synthesis (CTS): Delivers a balanced clock signal across the chip to keep arrival spread (skew) and delay low while staying within edge-speed and load limits.",
-          "UPF Clock Gating: Cuts active power using ICG cells aligned with your UPF power rules—free from clock glitches or enable-pin timing failures.",
-          "Scan-Chain DFT & Post-Route Closure: Reorders scan chains after placement, then closes every setup/hold timing path and physical design rule (DRC) after detailed routing."
+          "Analogi: Capstone Level 9C seperti uji laik terbang pesawat sebelum diserahkan ke maskapai—kelistrikan (UPF), detak sistem (CTS), kabel (DRT), dan panel uji (DFT) semuanya harus lolos bersamaan.",
+          "Sign-off fisik modern menuntut bukti kuantitatif terpadu dari satu database final tanpa kompromi pada aturan pabrikasi."
         ],
-        "key_takeaway": "Hitting final timing and power goals means balancing a tight clock tree, clean UPF clock gating, orderly scan chains, and careful post-route fixes."
+        "key_takeaway": "Blok chip baru dinyatakan siap produksi setelah timing, daya, aturan fisik, dan keterujian scan lulus serentak."
       },
       "tier_id": "T3",
-      "title": "Level 9C Capstone: Clock-Closed, Low-Power, Scan-Ready Block"
+      "title": "Capstone Level 9C: Blok Chip Clock-Closed, Low-Power & Siap Scan-Test"
     }
   ]
 }

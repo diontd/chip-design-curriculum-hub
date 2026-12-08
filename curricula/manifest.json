@@ -4,144 +4,144 @@
       "slug": "chip-l1-foundations",
       "title": "Chip Design L1: How Hardware Works, Digital Logic & Transistor Basics",
       "domain": "Chip Design / Digital ASIC",
-      "node_count": 7,
-      "estimated_hours": 22,
+      "node_count": 10,
+      "estimated_hours": 90,
       "path": "curricula/chip-l1-foundations/curriculum.json"
     },
     {
       "slug": "chip-l2-sv-arith",
       "title": "Chip Design L2: Building Fast Math & Memory in SystemVerilog",
       "domain": "Chip Design / Digital ASIC",
-      "node_count": 7,
-      "estimated_hours": 22,
+      "node_count": 10,
+      "estimated_hours": 90,
       "path": "curricula/chip-l2-sv-arith/curriculum.json"
     },
     {
       "slug": "chip-l3-riscv-arch",
       "title": "Chip Design L3: How Computers Run Code — Build a Pipelined RISC-V Processor",
       "domain": "Chip Design / Digital ASIC",
-      "node_count": 7,
-      "estimated_hours": 23,
+      "node_count": 10,
+      "estimated_hours": 90,
       "path": "curricula/chip-l3-riscv-arch/curriculum.json"
     },
     {
       "slug": "chip-l4-asic-rtl",
       "title": "Chip Design L4: Real-World Chip Logic, SoC Data Buses & Multi-Clock Safety",
       "domain": "Chip Design / Digital ASIC",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 10,
+      "estimated_hours": 90,
       "path": "curricula/chip-l4-asic-rtl/curriculum.json"
     },
     {
       "slug": "chip-l5-verif-ms",
       "title": "Chip Design L5: Checking Your Chip, Proving It Works & Mixed-Signal Basics",
       "domain": "Chip Design / Digital ASIC",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 10,
+      "estimated_hours": 90,
       "path": "curricula/chip-l5-verif-ms/curriculum.json"
     },
     {
       "slug": "chip-l6-rtl-to-gds",
       "title": "Chip Design L6: Turn Your Chip Code Into a Real Layout (Synthesis, Timing & First GDSII)",
       "domain": "Chip Design / Digital ASIC",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 10,
+      "estimated_hours": 90,
       "path": "curricula/chip-l6-rtl-to-gds/curriculum.json"
     },
     {
       "slug": "chip-l7a-adv-rtl-cache",
       "title": "Chip Design L7A: Reusable Chip Blocks, Smart Caches & Fast Math",
       "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
-      "node_count": 7,
-      "estimated_hours": 27,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l7a-adv-rtl-cache/curriculum.json"
     },
     {
       "slug": "chip-l8a-ooo-gpu-ai",
       "title": "Chip Design L8A: Smart CPUs, Parallel GPUs & AI Matrix Engines",
       "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
-      "node_count": 7,
-      "estimated_hours": 25,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l8a-ooo-gpu-ai/curriculum.json"
     },
     {
       "slug": "chip-l9a-noc-coherence",
       "title": "Chip Design L9A: Multi-Core On-Chip Networks, Cache Coherence & Design Trade-Offs",
       "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l9a-noc-coherence/curriculum.json"
     },
     {
       "slug": "chip-l10a-silicon-arch-apex",
       "title": "Chip Design L10A: Designing & Defending Your Flagship Chip",
       "domain": "Chip Design / Digital ASIC — Track A: Microarchitecture & RTL",
-      "node_count": 6,
-      "estimated_hours": 21,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l10a-silicon-arch-apex/curriculum.json"
     },
     {
       "slug": "chip-l7b-sv-oop-crv",
       "title": "Chip Design L7B: Reusable Testbenches & Smart Random Testing",
       "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l7b-sv-oop-crv/curriculum.json"
     },
     {
       "slug": "chip-l8b-uvm-coverage",
       "title": "Chip Design L8B: Building UVM Test Suites & Closing Coverage",
       "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l8b-uvm-coverage/curriculum.json"
     },
     {
       "slug": "chip-l9b-formal-gls",
       "title": "Chip Design L9B: Proving Designs Work with Formal, Equivalence & Gate-Level Checks",
       "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l9b-formal-gls/curriculum.json"
     },
     {
       "slug": "chip-l10b-dv-signoff-apex",
       "title": "Chip Design L10B: Final Chip Testing & Bug-Hunting Capstone",
       "domain": "Chip Design / Digital ASIC — Track B: Design Verification & Formal",
-      "node_count": 6,
-      "estimated_hours": 22,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l10b-dv-signoff-apex/curriculum.json"
     },
     {
       "slug": "chip-l7c-mcmm-sta",
       "title": "Chip Design L7C: Cell Timing Libraries, Multi-Vt & Multi-Corner Signoff",
       "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
-      "node_count": 7,
-      "estimated_hours": 20,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l7c-mcmm-sta/curriculum.json"
     },
     {
       "slug": "chip-l8c-floorplan-pdn",
       "title": "Chip Design L8C: Chip Floorplanning, Memory Placement & Power Grids",
       "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
-      "node_count": 7,
-      "estimated_hours": 21,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l8c-floorplan-pdn/curriculum.json"
     },
     {
       "slug": "chip-l9c-cts-upf-dft",
       "title": "Chip Design L9C: Clock Trees, Clean Signals, Low-Power Rules & Test Chains",
       "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
-      "node_count": 7,
-      "estimated_hours": 20.5,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l9c-cts-upf-dft/curriculum.json"
     },
     {
       "slug": "chip-l10c-signoff-eco-apex",
       "title": "Chip Design L10C: Final Chip Checks, Quick Fixes & Factory-Ready Layouts",
       "domain": "Chip Design / Digital ASIC — Track C: Physical Design & STA",
-      "node_count": 6,
-      "estimated_hours": 19,
+      "node_count": 11,
+      "estimated_hours": 110,
       "path": "curricula/chip-l10c-signoff-eco-apex/curriculum.json"
     }
   ]

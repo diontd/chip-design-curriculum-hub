@@ -46,61 +46,73 @@
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 30,
+          "duration_minutes": 50,
           "id": "M01-D1",
-          "instructions": "Create `cache_types_pkg.sv` containing a `package` with two packed structures (`typedef struct packed`: `req_t` and `resp_t`) for your request and response signals. Import this package into a simple dummy module and run the code checker (linter) until it builds cleanly with 0 warnings.",
-          "title": "Pack Signals into a Shared Type Bundle"
+          "instructions": "Pelajari contoh jadi package berisi typedef struct untuk transaksi memori 32-bit. Jalankan kompilasi Verilator dengan flag --Wall hingga 0 warning.",
+          "title": "Contoh Jadi: Package & Packed Struct Transaksi"
         },
         {
-          "duration_minutes": 40,
+          "duration_minutes": 55,
           "id": "M01-D2",
-          "instructions": "Create `cache_bus_if.sv` using the structs from `cache_types_pkg`, complete with `modport master` and `modport slave`. Connect two modules together, then intentionally flip one signal direction to confirm your linter catches the mistake before you fix it back to clean.",
-          "title": "Wire Harness & Signal Direction Safety Check"
+          "instructions": "Ubah daftar port 12 sinyal terpisah pada modul sederhana menjadi satu SystemVerilog interface. Pastikan sinyal valid, ready, dan data terkelompok rapi.",
+          "title": "Latihan Terpandu: Membungkus Port ke Interface"
         },
         {
-          "duration_minutes": 40,
+          "duration_minutes": 55,
           "id": "M01-D3",
-          "instructions": "Build `bank_array_wrap.sv` using `parameter int NUM_BANKS = 2` and a `generate for` loop to stamp out an array of sub-modules wired to an `interface` array. Change `NUM_BANKS` to 4 during build and confirm every bank wires up cleanly with zero duplicated code.",
-          "title": "Auto-Scale Memory Banks with Generate"
+          "instructions": "Tambahkan dua modport (initiator dan responder) di dalam interface untuk mengunci arah input dan output. Uji kompilasi agar tidak ada konflik arah sinyal.",
+          "title": "Latihan Mandiri: Menentukan Arah dengan Modport"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D4",
+          "instructions": "Gunakan blok generate-for untuk menduplikasi 4 instans modul register secara otomatis. Ubah parameter NUM_BANKS menjadi 8 dan pastikan sintesis simulasi tetap bersih.",
+          "title": "Latihan Mandiri: Duplikasi Blok dengan Generate"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D5",
+          "instructions": "Perbaiki 1 bug urutan file kompilasi di mana package di-compile setelah modul pemakainya. Catat pesan error Verilator dan buktikan build berhasil setelah urutan diperbaiki.",
+          "title": "Perbaikan Bug: Urutan Kompilasi Package"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M01-D6",
+          "instructions": "Jalankan simulasi testbench mini untuk memverifikasi 4 transaksi struct melintasi interface tanpa kehilangan bit. Cek waveform untuk memastikan semua 32 bit data utuh.",
+          "title": "Mini-Check: Integritas Paket Data di Interface"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "All RTL files (`package`, `interface`, and `generate` wrapper) pass lint compilation with 0 warnings and 0 errors.",
+          "criterion": "Menyusun 1 package dan 1 interface bermodport yang lolos kompilasi Verilator --Wall dengan 0 error dan 0 warning.",
           "id": "M01-G1"
         },
         {
-          "criterion": "Changing `NUM_BANKS` from 2 to 4 re-elaborates successfully in < 10 seconds without editing anything inside the `generate` block.",
+          "criterion": "Menghasilkan 4 instans blok identik via blok generate-for dan melewati 100% dari 10 transaksi uji di simulasi tanpa bit korup.",
           "id": "M01-G2"
-        },
-        {
-          "criterion": "Any `modport` signal-direction violation is caught 100% of the time as a compile error by the linter.",
-          "id": "M01-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Pass lint with 0 warnings and 0 errors.",
-          "Bundle all signals between modules using `typedef struct packed` inside a `package` and an `interface` with explicit `modport` rules.",
-          "Stamp out memory banks using a `parameter`-driven `generate for` loop with no manual copy-pasting."
+          "Wajib memakai minimal 1 packed struct di dalam package terpisah.",
+          "Wajib menggunakan modport untuk sisi pengirim dan penerima."
         ],
-        "description": "Build a configurable wrapper block (`modular_cache_wrap.sv`) that brings together `cache_types_pkg`, `cache_bus_if` (`modport master/slave`), and a `generate for` loop for N memory banks. You'll reuse this clean foundation for your L1 Data Cache in the upcoming modules.",
-        "title": "Reusable Cache-Bus & Bank Array Wrapper"
+        "description": "Bangun router paket mini 4-jalur yang memakai package struct bersama, interface bermodport, dan blok generate untuk 4 kanal output.",
+        "title": "Mini-Router 4-Jalur Berbasis Interface & Generate"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 2,
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Run all your builds and checks inside WSL2 Ubuntu. In every Verilator command, always list your package file first so the compiler sees your shared types before the interface and modules that use them.",
+        "scaffolding_note": "Mulai dari contoh jadi agar pemula langsung melihat rapi dan ringkasnya kabel interface sebelum menulis sendiri.",
         "session_minutes": 60,
-        "sessions_count": 2
+        "sessions_count": 10
       },
       "prerequisites": [],
       "resources": [
@@ -120,17 +132,119 @@
           "verified": true
         }
       ],
-      "summary": "Learn how to organize reusable SystemVerilog hardware blocks using shared type bundles (package, typedef struct), tidy wire harnesses (interface, modport), and automatic block copying (generate).",
+      "summary": "Pelajari cara menyusun blok hardware SystemVerilog yang rapi dan mudah dipakai ulang memakai package, packed struct, interface bermodport, dan blok generate.",
       "theory": {
         "core_concepts": [
-          "Shared Data Bundles (`package` & `typedef struct packed`): Keep your signal definitions and custom data types in one central place so every block stays in sync and builds cleanly into real hardware.",
-          "Smart Wire Harnesses (`interface` & `modport`): Bundle dozens of wires into one tidy connection and lock in which way each signal flows (`input` or `output`) at module boundaries.",
-          "Automatic Hardware Copying (`parameter` & `generate for`): Stamp out repeated hardware pieces—like memory banks or cache ways—from a single setting without copy-pasting RTL code."
+          "Bayangkan package seperti file header bersama di software: semua tipe data struct disimpan di satu tempat agar tidak ditulis ulang.",
+          "Interface berfungsi seperti kabel harness mobil yang menggabungkan banyak kabel sinyal menjadi satu konektor rapi dengan modport sebagai penentu arah.",
+          "Blok generate memungkinkan hardware menggandakan 4 atau 8 salinan modul secara otomatis lewat parameter tanpa copy-paste manual."
         ],
-        "key_takeaway": "Separating your data definitions (`package`), wire connections (`interface`/`modport`), and block copies (`generate`) keeps your hardware code tidy, easy to scale, and free of accidental wiring mistakes."
+        "key_takeaway": "Seperti modul library dan kabel konektor di dunia nyata, package, interface, dan generate membuat desain chip besar tetap rapi dan mudah dirawat."
       },
       "tier_id": "T1",
       "title": "Clean, Reusable Chip Blocks (Interfaces & Packages)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M02-D1",
+          "instructions": "Bedah contoh jadi modul pemecah bit BF16 (1 bit tanda, 8 bit eksponen, 7 bit mantissa). Cocokkan hasil pecah bit dengan 5 angka desimal sederhana.",
+          "title": "Contoh Jadi: Membedah 16-Bit BF16"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D2",
+          "instructions": "Tulis logika kombinasional untuk menyisipkan bit tersembunyi (implicit leading 1) pada mantissa normal. Uji pada 4 nilai positif dan negatif.",
+          "title": "Latihan Terpandu: Menyisipkan Implicit Bit Mantissa"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D3",
+          "instructions": "Buat rangkaian pembanding dua eksponen BF16 untuk menghitung selisih geser (exponent difference). Pastikan hasil selisih selalu non-negatif.",
+          "title": "Latihan Mandiri: Menghitung Selisih Eksponen"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D4",
+          "instructions": "Implementasikan barrel shifter sederhana untuk menggeser mantissa yang lebih kecil sesuai selisih eksponen. Simpan bit yang tergeser keluar ke dalam sticky bit.",
+          "title": "Latihan Mandiri: Penyejajaran Mantissa & Sticky Bit"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D5",
+          "instructions": "Perbaiki 1 bug umum di mana angka nol (eksponen 0) keliru diberi implicit leading 1. Verifikasi bahwa input 0.0 menghasilkan mantissa 0 penuh.",
+          "title": "Perbaikan Bug: Penanganan Angka Nol di BF16"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M02-D6",
+          "instructions": "Jalankan testbench untuk 20 pasangan angka BF16 acak dan bandingkan hasil penyejajaran mantissa dengan referensi Python. Pastikan 100% bit sejajar cocok.",
+          "title": "Mini-Check: Validasi Penyejajaran 20 Pasangan BF16"
+        }
+      ],
+      "id": "M02",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Memecah dan menyejajarkan 20 pasangan angka BF16 dengan tingkat kecocokan 100% terhadap skrip referensi Python.",
+          "id": "M02-G1"
+        },
+        {
+          "criterion": "Menangani kasus angka nol (0.0 dan -0.0) tanpa menyisipkan bit 1 palsu pada 100% vektor uji nol.",
+          "id": "M02-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib memakai packed struct BF16 dari package M01.",
+          "Wajib menghasilkan sinyal sticky bit yang akurat untuk pembulatan."
+        ],
+        "description": "Bangun modul BF16 Pre-Aligner yang menerima dua angka BF16, memecah bit-nya, dan mengeluarkan dua mantissa sejajar siap jumlah.",
+        "title": "Modul Penyejajar Bit BF16 (Pre-Aligner)"
+      },
+      "pedagogy": {
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Modul jembatan ini memecah format BF16 dan penyejajaran bit sebelum masuk ke rangkaian FMA penuh agar beban kognitif tetap rendah.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M01"
+      ],
+      "resources": [
+        {
+          "note": "Quick overview of the BF16 bit layout (1-8-7) and how it compares to standard IEEE-754 32-bit floats.",
+          "title": "Bfloat16 floating-point format",
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Bfloat16_floating-point_format",
+          "verified": true
+        },
+        {
+          "author": "Behrooz Parhami",
+          "note": "Solid textbook reference for floating-point alignment, Leading-Zero Anticipation (LZA), and hardware rounding algorithms.",
+          "title": "Computer Arithmetic: Algorithms and Hardware Designs",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Jembatan praktis untuk memecah struktur bit Bfloat16 (1-8-7), menghitung selisih eksponen, dan menyejajarkan mantissa sebelum operasi aritmetika.",
+      "theory": {
+        "core_concepts": [
+          "Anggap BF16 seperti notasi ilmiah di kalkulator: 1 bit tanda (+/-), 8 bit pangkat (eksponen), dan 7 bit angka penting (mantissa).",
+          "Sebelum menjumlahkan dua angka berpangkat beda, pangkat kecil harus digeser ke kanan agar titik komanya sejajar.",
+          "Sticky bit bekerja seperti catatan kecil bahwa ada angka bukan nol yang terpotong saat digeser agar pembulatan tetap adil."
+        ],
+        "key_takeaway": "Sama seperti menyejajarkan koma desimal saat menghitung manual di kertas, penyejajaran mantissa BF16 adalah fondasi sebelum perkalian dan penjumlahan."
+      },
+      "tier_id": "T1",
+      "title": "BF16 Number Format & Bit-Field Alignment"
     },
     {
       "dimensions": [
@@ -140,55 +254,72 @@
       ],
       "drills": [
         {
-          "duration_minutes": 45,
-          "id": "M02-D1",
-          "instructions": "Write a Python reference script (golden model) for BF16 × BF16 + FP32 using Round-to-Nearest-Even (RNE) rounding. Test it on 500 random numbers plus 10 tricky edge cases (near-zero cancellation, huge exponent gaps, active sticky bit) and check that every single bit matches a standard FP32 reference.",
-          "title": "Build a Python Reference Model for BF16 FMA & GRS Bits"
+          "duration_minutes": 50,
+          "id": "M03-D1",
+          "instructions": "Pelajari contoh jadi rangkaian perkalian mantissa 8x8 bit untuk menghitung A*B pada BF16. Cek hasil 16-bit produk pada 5 pasang input.",
+          "title": "Contoh Jadi: Multiplier Mantissa 8x8 Bit"
         },
         {
-          "duration_minutes": 60,
-          "id": "M02-D2",
-          "instructions": "Write hardware-ready (synthesizable) SystemVerilog for the 8×8-bit fraction multiplier and alignment shifter, compressing dropped bits into Guard, Round, and Sticky (GRS) bits. Simulate until you get 0 lint warnings and a 100% match with your Python golden model's alignment output.",
-          "title": "Hardware Multiplier & Alignment Shifter with GRS"
+          "duration_minutes": 55,
+          "id": "M03-D2",
+          "instructions": "Gabungkan produk A*B dengan mantissa C yang sudah disejajarkan menggunakan adder bertanda. Uji penjumlahan positif dan pengurangan efektif.",
+          "title": "Latihan Terpandu: Penjumlah Fused (A*B + C)"
         },
         {
-          "duration_minutes": 60,
-          "id": "M02-D3",
-          "instructions": "Add a Leading-Zero Anticipator (LZA), normalization shifter, and RNE rounder to complete your 3-stage SystemVerilog pipeline. Run synthesis and timing analysis in OpenSTA to see whether the adder or shifter is your slowest path (critical path).",
-          "title": "Leading-Zero Predictor, Normalization & Speed Check (OpenSTA)"
+          "duration_minutes": 55,
+          "id": "M03-D3",
+          "instructions": "Buat penghitung leading-zero sederhana (LZC) untuk menggeser hasil penjumlahan kembali ke bentuk normal 1.xxxxxxx. Sesuaikan nilai eksponen sesuai jumlah geseran.",
+          "title": "Latihan Mandiri: Normalisasi dengan Leading-Zero Counter"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D4",
+          "instructions": "Tambahkan logika pembulatan Round-to-Nearest-Even (RNE) memakai bit guard, round, dan sticky. Verifikasi 10 kasus batas pembulatan terhadap referensi Python.",
+          "title": "Latihan Mandiri: Pembulatan Round-to-Nearest-Even"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D5",
+          "instructions": "Perbaiki 1 bug umum saat pembulatan memicu carry-out pada mantissa (1.1111111 menjadi 10.0000000) sehingga eksponen lupa ditambah 1. Uji kasus carry-out tersebut hingga lulus.",
+          "title": "Perbaikan Bug: Overflow Mantissa Saat Pembulatan"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M03-D6",
+          "instructions": "Pasang register pipeline 3-tahap (Multiply-Align, Add-Normalize, Round-Pack) dan jalankan 50 vektor uji acak. Pastikan throughput mencapai 1 hasil per siklus clock setelah latensi 3 siklus.",
+          "title": "Mini-Check: Pipeline BF16 FMA 3-Tahap"
         }
       ],
-      "id": "M02",
+      "id": "M03",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "The `bf16_fma_pipe` module passes 10,000 random vectors and 20 corner cases (NaN, Inf, ±0, cancellation) with a 100% bit-exact match against the golden model and 0 lint warnings.",
-          "id": "M02-G1"
+          "criterion": "Menjalankan simulasi BF16 FMA 3-tahap pada 100 vektor acak dengan akurasi bit-exact 100% terhadap referensi Python BF16.",
+          "id": "M03-G1"
         },
         {
-          "criterion": "Synthesis and timing analysis show 0 timing violations at a target clock >= 200 MHz (period <= 5.0 ns) with a throughput of 1 result per clock cycle.",
-          "id": "M02-G2"
+          "criterion": "Mencapai throughput stabil 1 operasi FMA per siklus clock setelah latensi awal 3 siklus tanpa bubble internal.",
+          "id": "M03-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Pass lint with 0 warnings.",
-          "Use a 3-stage pipeline design delivering 1 completed operation per clock cycle.",
-          "Do not use non-synthesizable `real` or `shortreal` data types inside your hardware RTL."
+          "Wajib memiliki tepat 3 tahap pipeline dengan sinyal valid mengalir seiring data.",
+          "Wajib lulus 100 vektor uji normal termasuk operasi pengurangan efektif."
         ],
-        "description": "Connect all your math stages (`A × B + C`) into a 3-stage `bf16_fma_pipe` SystemVerilog module (BF16 inputs, FP32 accumulate and output). Verify it against 10,000 random test vectors and tricky edge cases, then run synthesis and timing analysis.",
-        "title": "3-Stage Pipelined BF16 Multiply-Add Unit (FP32 Accumulate)"
+        "description": "Rakit unit BF16 Fused Multiply-Add (A*B + C) 3-tahap lengkap dengan normalisasi LZC dan pembulatan Round-to-Nearest-Even.",
+        "title": "Unit Aritmetika BF16 FMA 3-Tahap"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 4,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start with something concrete before diving into hardware: test the bit-level rounding math (GRS bit-slicing) in Python first (M02-D1). Once that clicks, writing the alignment and shift-prediction RTL will feel much smoother.",
+        "scaffolding_note": "Setiap tahap pipeline dibangun satu per satu dari perkalian hingga pembulatan agar mudah dilacak di waveform.",
         "session_minutes": 60,
-        "sessions_count": 4
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M01"
+        "M02"
       ],
       "resources": [
         {
@@ -206,78 +337,192 @@
           "verified": true
         }
       ],
-      "summary": "Build a fast floating-point multiply-and-add circuit (BF16 FMA) step by step—covering number alignment, fast shift-counting, rounding, and multi-stage pipelining.",
+      "summary": "Bangun sirkuit perkalian-tambah floating-point cepat (BF16 FMA) secara bertahap mencakup perkalian mantissa, normalisasi, pembulatan RNE, dan pipeline 3-tahap.",
       "theory": {
         "core_concepts": [
-          "BF16 Inputs with FP32 Accumulation: Pairing BF16 (1 sign bit, 8 exponent bits, 7 fraction bits + hidden 1) with full 32-bit floating-point accumulation keeps your dynamic range wide and prevents overflow.",
-          "Decimal Alignment & Guard/Round/Sticky (GRS) Bits: Shift the added number `C` to line up with `A × B`, while squishing any shifted-off bits into one sticky bit so Round-to-Nearest-Even (RNE) stays accurate.",
-          "Early Zero Prediction (LZA) & Normalization: Guess how many leading zeros the answer will have at the same time as the addition runs, shrinking your longest delay path (critical path) before shifting and packing the result."
+          "Bayangkan FMA seperti lini perakitan pabrik 3 stasiun: stasiun 1 mengalikan, stasiun 2 menjumlah dan merapikan nol di depan, stasiun 3 membulatkan hasil.",
+          "Fused Multiply-Add hanya membulatkan sekali di akhir sehingga lebih akurat dibanding mengalikan lalu menjumlahkan secara terpisah.",
+          "Pipeline memotong jalur logika panjang menjadi 3 tahap pendek agar clock bisa berjalan lebih cepat dengan output 1 hasil tiap siklus."
         ],
-        "key_takeaway": "Combining multiply and add into one FMA step with a single final round protects precision, while parallel alignment, early zero prediction (LZA), and pipelining keep your circuit running fast."
+        "key_takeaway": "Seperti lini perakitan 3 stasiun, BF16 FMA menggabungkan perkalian dan penjumlahan dalam satu pembulatan akhir yang cepat dan presisi."
       },
       "tier_id": "T1",
       "title": "High-Speed Floating-Point Math (BF16 FMA Datapath)"
     },
     {
       "dimensions": [
-        "mental_model",
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M03-D1",
-          "instructions": "Write a short SystemVerilog or Python helper to split a 32-bit address into `[Tag | Index | Offset]` for a 4-way, 64-set, 32-byte-line cache. Check your bit slices on 5 test addresses, including the very first and last sets (set 0 and set 63).",
-          "spaced_review_of": [
-            "M01"
-          ],
-          "title": "Quick Warmup: Address Slicing & Set Indexing"
+          "duration_minutes": 50,
+          "id": "M04-D1",
+          "instructions": "Pelajari contoh jadi tabel kasus khusus IEEE-754/BF16: NaN, +Inf, -Inf, dan +0/-0. Catat aturan prioritas output saat NaN bertemu angka biasa.",
+          "title": "Contoh Jadi: Tabel Kasus Khusus NaN & Infinity"
         },
         {
-          "duration_minutes": 45,
-          "id": "M03-D2",
-          "instructions": "Build a 4-way Tag/Valid/Dirty storage table alongside a parallel tag comparator that outputs a one-hot `hit_way` vector and a `hit` flag. Simulate 4 scenarios (empty-cache cold miss, hits in ways 0–3, and a write hit on a modified line) with 0 lint warnings.",
-          "title": "4-Way Tag Table & Parallel Hit Checker"
+          "duration_minutes": 55,
+          "id": "M04-D2",
+          "instructions": "Tambahkan detektor input khusus (is_zero, is_inf, is_nan) di tahap pertama pipeline FMA. Pastikan flag khusus ikut mengalir melalui register pipeline.",
+          "title": "Latihan Terpandu: Deteksi & Propagasi Flag Khusus"
         },
         {
-          "duration_minutes": 45,
-          "id": "M03-D3",
-          "instructions": "Build the `tree_plru` module (3 bits per set) with combinational `victim_way` selection and clocked updates whenever `is_hit` or `is_miss_fill` fires. Simulate 5 different accesses to the same set and inspect the waveform to verify the replacement order updates cleanly with zero unknown (`X`) signals.",
-          "title": "Tree-PLRU Victim Picker & State Update"
+          "duration_minutes": 55,
+          "id": "M04-D3",
+          "instructions": "Implementasikan penanganan overflow (eksponen >= 255 menjadi Inf) dan underflow (eksponen <= 0 menjadi 0.0). Uji 10 kasus ekstrem besar dan kecil.",
+          "title": "Latihan Mandiri: Penanganan Overflow & Underflow"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D4",
+          "instructions": "Tambahkan sinyal backpressure (ready/valid stall) pada pipeline FMA agar data tidak hilang saat penerima sibuk. Uji dengan menahan ready=0 selama 5 siklus acak.",
+          "title": "Latihan Mandiri: Kontrol Stall Pipeline (Valid/Ready)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D5",
+          "instructions": "Perbaiki 1 bug umum di mana sinyal stall membekukan tahap 2 dan 3 tetapi tahap 1 tetap menimpa data lama. Buktikan di waveform bahwa 0 transaksi hilang saat stall.",
+          "title": "Perbaikan Bug: Data Tertimpa Saat Pipeline Stall"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D6",
+          "instructions": "Jalankan suite uji lengkap 200 vektor (normal, NaN, Inf, overflow, underflow, dan stall acak) di Verilator. Pastikan 100% pass tanpa warning.",
+          "title": "Mini-Check: Uji Ketahanan 200 Vektor & Stall"
         }
       ],
-      "id": "M03",
+      "id": "M04",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "The 4-way set-associative cache simulation passes 100% of at least 20 test scenarios (cold miss, read/write hit, dirty eviction, conflict miss) with 0 lint warnings.",
-          "id": "M03-G1"
+          "criterion": "Melewati 100% dari 200 vektor uji (termasuk NaN, Inf, overflow, dan underflow) dengan kecocokan bit-exact terhadap referensi Python.",
+          "id": "M04-G1"
         },
         {
-          "criterion": "Waveforms confirm that `victim_way` and the 3-bit `plru_state` update exactly 1 clock cycle after `is_hit` or `is_miss_fill` with 0 X-propagation.",
-          "id": "M03-G2"
-        },
-        {
-          "criterion": "RTL synthesis creates 0 inferred latches, and the critical path from tag comparator to hit mux meets a target frequency >= 100 MHz.",
-          "id": "M03-G3"
+          "criterion": "Menahan sinyal ready=0 selama 50 siklus acak di testbench dengan 0 data hilang dan 0 data ganda pada output.",
+          "id": "M04-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Cache size and layout: 4-way set-associative, 64 sets, 32-byte cache line (8 KB total), 32-bit addresses.",
-          "Write hardware-ready (synthesizable) SystemVerilog that passes lint with 0 warnings."
+          "Wajib menangani NaN, +Inf/-Inf, overflow, dan underflow sesuai aturan BF16.",
+          "Wajib mendukung sinyal stall valid/ready tanpa kehilangan transaksi."
         ],
-        "description": "Combine your Tag/Data/Valid/Dirty tables, parallel 4-way comparator, and Tree-PLRU controller into one `l1_cache_set_assoc` module. Make sure it handles read/write hits, spots modified (dirty) lines before evicting them, and allocates fresh lines on a miss.",
-        "title": "4-Way Set-Associative Cache Controller with Tree-PLRU"
+        "description": "Perkuat unit BF16 FMA dari M03 dengan deteksi kasus khusus dan kontrol backpressure valid/ready agar siap disambungkan ke subsistem memori.",
+        "title": "BF16 FMA Tahan Banting dengan Kontrol Stall"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 starts with a quick warmup on address slicing and indexing from M01 before you build the parallel 4-way comparator (Drill 2) and Tree-PLRU picker (Drill 3). That keeps the jump into multi-way caches comfortable within your 60-minute sessions.",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Modul debug ini melatih insting menangkap kasus pinggiran (corner case) dan bug stall sebelum integrasi sistem di Tier 3.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "note": "Official Verilator guide covering compile flags (--Wall, --trace), linting, and C++/Cocotb testbench integration.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        },
+        {
+          "note": "Quick overview of the BF16 bit layout (1-8-7) and how it compares to standard IEEE-754 32-bit floats.",
+          "title": "Bfloat16 floating-point format",
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Bfloat16_floating-point_format",
+          "verified": true
+        }
+      ],
+      "summary": "Latih insting debugging hardware dengan menangani kasus pinggiran BF16 (NaN, Infinity, overflow, underflow) serta mencegah kehilangan data saat pipeline stall.",
+      "theory": {
+        "core_concepts": [
+          "Bayangkan backpressure seperti ban berjalan kasir: jika kasir berhenti memindai, seluruh sabuk harus ikut berhenti agar barang tidak jatuh.",
+          "Kasus khusus seperti NaN dan Infinity harus dideteksi di awal pipeline agar tidak menghasilkan angka acak yang merusak perhitungan AI."
+        ],
+        "key_takeaway": "Unit aritmetika yang siap pakai bukan hanya benar untuk angka biasa, tetapi juga aman saat menghadapi angka ekstrem dan kemacetan aliran data."
+      },
+      "tier_id": "T1",
+      "title": "BF16 Pipeline Timing & Corner-Case Debugging"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M05-D1",
+          "instructions": "Pelajari contoh jadi pemecahan alamat 32-bit menjadi Tag, Index, dan Byte Offset untuk cache 4-way set-associative. Hitung manual alamat uji pada 4 set berbeda.",
+          "title": "Contoh Jadi: Memecah Alamat Tag, Index, Offset"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D2",
+          "instructions": "Bangun tabel Tag, Valid, dan Dirty untuk 4 way menggunakan array packed struct. Pastikan reset mengosongkan semua bit Valid menjadi 0.",
+          "title": "Latihan Terpandu: Tabel Tag, Valid & Dirty 4-Way"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D3",
+          "instructions": "Implementasikan komparator paralel 4-way yang mengecek Tag dan Valid secara bersamaan dalam 1 siklus. Keluarkan sinyal hit dan nomor way yang cocok.",
+          "title": "Latihan Mandiri: Pengecekan Hit Paralel 4-Way"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D4",
+          "instructions": "Bangun logika Tree-PLRU 3-bit per set untuk memilih way korban (victim) saat semua 4 way penuh. Uji urutan pembalikan bit pohon pada 6 akses berturut-turut.",
+          "title": "Latihan Mandiri: Pemilih Korban Tree-PLRU 3-Bit"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D5",
+          "instructions": "Perbaiki 1 bug umum di mana bit Tree-PLRU lupa diperbarui saat terjadi cache hit, sehingga way yang sering dipakai malah tergusur. Buktikan way aktif tidak tergusur.",
+          "title": "Perbaikan Bug: Lupa Update PLRU Saat Cache Hit"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M05-D6",
+          "instructions": "Jalankan simulasi 40 akses baca (hit dan miss) dan pastikan antarmuka paket cache memakai interface bermodport yang rapi. Cek tingkat hit sesuai prediksi skrip referensi.",
+          "spaced_review_of": [
+            "M01"
+          ],
+          "title": "Mini-Check: Simulasi Lookup 4-Way & Review Interface"
+        }
+      ],
+      "id": "M05",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Mendeteksi hit dan nomor way secara akurat pada 100% dari 40 akses uji 4-way set-associative dalam 1 siklus lookup.",
+          "id": "M05-G1"
+        },
+        {
+          "criterion": "Memilih victim way melalui Tree-PLRU 3-bit dengan 100% kecocokan urutan eviksi terhadap model referensi pada 20 skenario penuh.",
+          "id": "M05-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib menggunakan 4 way dengan Tree-PLRU 3-bit per set.",
+          "Wajib membungkus port request/response memakai interface dari pola M01."
+        ],
+        "description": "Bangun modul lookup cache 4-way set-associative lengkap dengan tabel Tag/Valid/Dirty, komparator paralel, dan pemilih eviksi Tree-PLRU.",
+        "title": "Mesin Lookup Cache 4-Way & Tree-PLRU"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mulai dari analogi rak buku bernomor agar pemula mudah memahami pembagian Tag, Index, dan Offset sebelum menulis RTL.",
+        "session_minutes": 60,
+        "sessions_count": 10
       },
       "prerequisites": [
         "M01"
@@ -298,14 +543,14 @@
           "verified": true
         }
       ],
-      "summary": "Build a fast 4-way lookup cache from scratch—complete with Tag/Data/Valid/Dirty tables, parallel tag checks, and a lightweight Tree-PLRU eviction picker.",
+      "summary": "Bangun cache 4-way set-associative dari nol lengkap dengan tabel Tag/Data/Valid/Dirty, pengecekan tag paralel, dan pemilih eviksi Tree-PLRU yang ringan.",
       "theory": {
         "core_concepts": [
-          "Address Slicing (`[Tag | Index | Offset]`): Splits every memory address into three parts—picking one specific cache shelf (set) while letting a data block sit in any of its N slots (ways).",
-          "Parallel Tag Checker (Way Comparator): Checks the incoming Tag against all N ways at the exact same time in one clock cycle to produce a single `hit_way` match signal.",
-          "Lightweight Eviction Picker (Tree-PLRU): Uses just `(N-1)` bits per set as a tiny binary signpost tree to pick which old block to replace (victim way) and flips signs away from the slot you just used."
+          "Bayangkan cache 4-way seperti lemari dengan banyak laci (Index), di mana tiap laci punya 4 slot (Way) berlabel nama (Tag).",
+          "Pengecekan paralel memeriksa keempat label sekaligus dalam 1 siklus sehingga pencarian data jauh lebih cepat.",
+          "Tree-PLRU hanya memakai 3 bit penunjuk arah per laci untuk menebak slot mana yang paling jarang dipakai tanpa biaya hardware mahal."
         ],
-        "key_takeaway": "Checking multiple slots per set in parallel cuts down on traffic-jam misses (conflict misses), while Tree-PLRU tracks replacement order almost as well as full LRU using only N-1 bits per set."
+        "key_takeaway": "Seperti lemari berlaci 4 slot dengan penanda arah sederhana, cache 4-way dan Tree-PLRU mengurangi bentrokan alamat dengan biaya gerbang logika yang kecil."
       },
       "tier_id": "T2",
       "title": "Multi-Way Cache Design & Smart Replacement (Set-Associative & PLRU)"
@@ -318,61 +563,75 @@
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M04-D1",
-          "instructions": "Re-run your cache testbench from M03 to verify tag/way lookup and hit/miss signals across 50 random read requests. Note the request-to-data cycle latency and confirm 0 lint warnings.",
+          "duration_minutes": 50,
+          "id": "M06-D1",
+          "instructions": "Pelajari contoh jadi makro SRAM single-port (1RW) dari SKY130 dan perhatikan aturan waktu baca 1 siklus sinkron. Uji baca-tulis 8 alamat di testbench.",
+          "title": "Contoh Jadi: Simulasi Makro SRAM Single-Port"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D2",
+          "instructions": "Implementasikan aturan Write-Back dengan Write-Allocate: saat write hit, tulis ke data array dan nyalakan bit Dirty menjadi 1. Cek bahwa memori utama belum diakses.",
+          "title": "Latihan Terpandu: Aturan Write-Back & Bit Dirty"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D3",
+          "instructions": "Pecah array data cache menjadi 4 bank SRAM terpisah berdasarkan bit alamat bawah (bank interleaving). Pastikan akses ke bank berbeda bisa berjalan bersamaan.",
+          "title": "Latihan Mandiri: Memecah Memori ke 4 Bank SRAM"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D4",
+          "instructions": "Tambahkan arbiter konflik bank sederhana yang mendeteksi jika dua permintaan menuju bank yang sama dan menunda salah satunya 1 siklus. Uji konflik pada bank 0.",
+          "title": "Latihan Mandiri: Deteksi & Arbiter Konflik Bank"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D5",
+          "instructions": "Perbaiki 1 bug umum di mana byte-enable (write strobe) diabaikan sehingga penulisan 1 byte menimpa seluruh 32-bit word. Buktikan 3 byte lain tetap utuh.",
+          "title": "Perbaikan Bug: Byte-Enable Menimpa Word Penuh"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D6",
+          "instructions": "Jalankan 50 transaksi baca-tulis campuran pada cache 4-way multi-bank dan verifikasi bit Dirty serta pemilihan victim PLRU tetap konsisten. Pastikan 0 korupsi data.",
           "spaced_review_of": [
-            "M03"
+            "M05"
           ],
-          "title": "Quick Warmup: M03 Tag Lookup & Hit/Miss Check"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D2",
-          "instructions": "Add a 1-bit-per-line dirty array and a Write-Back + Write-Allocate state machine (FSM) to your cache. Simulate a write hit followed by an eviction in the same set, then check the waveform to confirm the dirty line writes out to memory before the new line fills in—with 0 data mismatches.",
-          "title": "Build the Write-Back State Machine & Dirty-Bit Eviction"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D3",
-          "instructions": "Split your cache data array into 4 single-port SRAM (`1rw`) banks interleaved by lower address bits (`bank_sel`). Send burst reads and writes to different banks, then check your waveform to measure how many port-conflict stalls you eliminated compared to a 1-bank design.",
-          "title": "4-Bank Single-Port SRAM Setup to Avoid Port Stalls"
+          "title": "Mini-Check: Uji Baca-Tulis Multi-Bank & Review PLRU"
         }
       ],
-      "id": "M04",
+      "id": "M06",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulation of 200 mixed read/write transactions (including write-misses and dirty evictions) achieves a 100% data match against the golden model with 0 lint warnings.",
-          "id": "M04-G1"
+          "criterion": "Menjalankan 50 operasi baca-tulis acak pada 4 bank SRAM dengan 100% akurasi byte-enable dan status bit Dirty.",
+          "id": "M06-G1"
         },
         {
-          "criterion": "The 4-bank `1rw` SRAM design serves at least 90% of sequential burst accesses to different addresses with 0 port-contention stalls visible in the waveform.",
-          "id": "M04-G2"
-        },
-        {
-          "criterion": "Synthesis of the banked cache module produces 0 accidental latches and meets the target clock frequency >= 100 MHz in the timing report.",
-          "id": "M04-G3"
+          "criterion": "Menangani 100% dari 15 skenario konflik bank dengan menunda permintaan kedua tepat 1 siklus tanpa kehilangan transaksi.",
+          "id": "M06-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use a behavioral single-port (`1rw`) SRAM model (`clk`, `csb`, `web`, `addr`, `din`, `dout`)—no dual-port SRAM.",
-          "Keep all RTL hardware-ready (synthesizable) and pass lint with 0 warnings."
+          "Wajib memakai 4 bank SRAM terpisah dengan dukungan byte-enable.",
+          "Wajib menerapkan kebijakan Write-Back + Write-Allocate."
         ],
-        "description": "Build and verify a 4 KB, 2-way set-associative L1 Data Cache using Write-Back and Write-Allocate rules. Split storage across 4 interleaved single-port (`1rw`) SRAM banks so simultaneous stores and refills rarely collide.",
-        "title": "2-Way Write-Back L1 Data Cache with 4-Bank SRAM Interleaving"
+        "description": "Gabungkan array data multi-bank SRAM 4-bank dengan kontroler tulis Write-Back, byte-enable, dan arbiter konflik bank.",
+        "title": "Subsistem Data Cache 4-Bank Write-Back"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start in Drill 1 with the working tag/way lookup frame you already built in M03. From there, layer in the dirty-bit table and multi-bank SRAM wiring one piece at a time.",
+        "scaffolding_note": "Analogi loket bank membantu pemula melihat mengapa memecah satu SRAM besar menjadi 4 bank mengurangi antrean.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M03"
+        "M05"
       ],
       "resources": [
         {
@@ -397,14 +656,14 @@
           "verified": true
         }
       ],
-      "summary": "Master how caches handle writes (write-back vs. write-through and write-allocate), and split single-port SRAM memory into parallel banks to stop traffic jams.",
+      "summary": "Kuasai aturan tulis cache (Write-Back vs Write-Through, Write-Allocate) dan pecah memori SRAM single-port menjadi 4 bank paralel untuk mencegah kemacetan akses.",
       "theory": {
         "core_concepts": [
-          "Write-Back vs. Write-Through: Write-Back marks a modified block with a dirty bit and waits until eviction to write to main memory, saving bus traffic.",
-          "Write-Allocate (Fetch-on-Write): When a write misses the cache, pull the whole block into the cache first so follow-up writes hit locally.",
-          "Multi-Bank SRAM Interleaving: Split single-port memory (1rw) into separate independent banks using lower address bits so reads and writes can happen in parallel without waiting (port contention)."
+          "Bayangkan 1 loket bank yang ramai: memecahnya menjadi 4 loket (bank SRAM) memungkinkan 4 nasabah dilayani paralel selama tujuannya berbeda.",
+          "Write-Back menandai data yang diubah dengan bit Dirty dan baru menyimpannya ke memori utama saat slot tergusur, sehingga menghemat bandwidth.",
+          "Byte-enable memastikan kita bisa mengubah 1 byte tertentu di dalam word 32-bit tanpa merusak 3 byte tetangganya."
         ],
-        "key_takeaway": "Pairing Write-Back and Write-Allocate with multi-bank SRAM keeps main-memory traffic low while letting single-port SRAMs handle parallel accesses without stalling."
+        "key_takeaway": "Dengan kebijakan Write-Back dan 4 bank SRAM paralel, cache bisa melayani lalu lintas tulis-baca padat tanpa sering memacetkan jalur memori utama."
       },
       "tier_id": "T2",
       "title": "Cache Write Rules & Multi-Bank SRAM Layout"
@@ -417,157 +676,287 @@
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M05-D1",
-          "instructions": "Run a quick simulation on your M03 set-associative cache paired with an AXI4 read burst. Confirm 100% basic hit/miss accuracy and 0 lint warnings before adding MSHR logic.",
+          "duration_minutes": 50,
+          "id": "M07-D1",
+          "instructions": "Pelajari contoh jadi tabel MSHR 4-entri yang menyimpan alamat baris (line address), status valid, dan daftar sub-permintaan. Telusuri alur alokasi saat 1 miss terjadi.",
+          "title": "Contoh Jadi: Struktur Tabel MSHR 4-Entri"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D2",
+          "instructions": "Bangun logika alokasi MSHR untuk primary miss (miss pertama pada alamat baris baru) dan sinyal mshr_full saat keempat entri terisi. Uji alokasi 4 miss beruntun.",
+          "title": "Latihan Terpandu: Alokasi Primary Miss & Sinyal Full"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D3",
+          "instructions": "Tambahkan pembanding alamat pada MSHR untuk mendeteksi secondary miss (permintaan baru ke baris yang sedang diambil) dan menggabungkannya tanpa membuat fetch baru. Uji 2 miss ke baris sama.",
+          "title": "Latihan Mandiri: Penggabungan Secondary Miss (Merge)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D4",
+          "instructions": "Implementasikan jalur hit-under-miss agar permintaan yang hit di cache tetap dilayani langsung meskipun 1 sampai 3 entri MSHR sedang menunggu data dari memori utama.",
+          "title": "Latihan Mandiri: Melayani Hit Saat Miss Sedang Antre"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D5",
+          "instructions": "Perbaiki 1 bug umum di mana entri MSHR tidak langsung dibebaskan (valid=0) setelah data refill tiba, menyebabkan MSHR cepat penuh permanen. Verifikasi entri kembali kosong.",
+          "title": "Perbaikan Bug: Entri MSHR Bocor Tidak Dibebaskan"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D6",
+          "instructions": "Simulasikan urutan 1 primary miss, 2 hit-under-miss, dan 1 secondary miss pada cache multi-bank. Pastikan total permintaan ke memori utama hanya 1 kali.",
           "spaced_review_of": [
-            "M03"
+            "M06"
           ],
-          "title": "Quick Warmup: Set-Associative Lookup & AXI4 Read"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M05-D2",
-          "instructions": "Create `mshr_controller.sv` with 4 MSHR slots (`valid`, `block_addr`, `state`, `requester_id`), slot allocation, parallel lookup (CAM matching) to merge secondary misses, and a `mshr_full` flag. Test up to 4 outstanding misses and verify merged requests never get dropped.",
-          "title": "Build the MSHR Table & Secondary-Miss Merging"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M05-D3",
-          "instructions": "Add a port arbiter for your Tag and Data SRAMs to settle conflicts between a CPU hit and an AXI4 refill write. Simulate a hit-under-miss scenario and inspect the waveform in Surfer to prove the CPU hit finishes immediately while the miss is still waiting on AXI4.",
-          "title": "Hit-Under-Miss Arbiter & Surfer Waveform Check"
+          "title": "Mini-Check: Uji Hit-Under-Miss & Review Bank SRAM"
         }
       ],
-      "id": "M05",
+      "id": "M07",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulation passes 100% across at least 3 scenarios: hit-under-miss, miss-under-miss (4 outstanding misses), and secondary-miss merging to the same cache line.",
-          "id": "M05-G1"
+          "criterion": "Melayani 100% dari 10 transaksi hit-under-miss tanpa stall saat 1 hingga 3 entri MSHR sedang aktif menunggu refill.",
+          "id": "M07-G1"
         },
         {
-          "criterion": "RTL compilation finishes with 0 warnings and 0 errors, and the waveform proves CPU hits complete with zero stall while an AXI4 refill is in progress.",
-          "id": "M05-G2"
+          "criterion": "Menggabungkan 100% secondary miss ke alamat baris yang sama sehingga hanya memicu tepat 1 permintaan fetch ke memori utama.",
+          "id": "M07-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Support up to 4 active MSHR entries at once; assert backpressure (`cpu_ready = 0`) whenever all 4 MSHR slots are full.",
-          "Pass lint with 0 warnings and 0 errors."
+          "Wajib memiliki 4 entri MSHR dengan deteksi secondary miss.",
+          "Wajib mendukung hit-under-miss tanpa membekukan pipeline cache."
         ],
-        "description": "Wire `mshr_controller.sv` into your set-associative L1 Data Cache and AXI4 read/write interface. Verify non-blocking behavior across hit-under-miss, miss-under-miss, and secondary-miss merging tests with zero deadlocks.",
-        "title": "Non-Blocking L1 Data Cache Controller (4-Entry MSHR)"
+        "description": "Bangun modul Miss Status Holding Register (MSHR) 4-entri yang melacak miss aktif, menggabungkan secondary miss, dan membiarkan hit tetap lewat.",
+        "title": "Modul MSHR 4-Entri Non-Blocking"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 4,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "First, watch how a regular blocking cache stalls in the Surfer waveform viewer. Once you see that traffic jam firsthand, adding MSHR tracking and secondary-miss merging will make total sense.",
+        "scaffolding_note": "Analogi nomor antrean restoran membuat konsep primary miss, secondary miss, dan hit-under-miss jauh lebih konkret bagi pemula.",
         "session_minutes": 60,
-        "sessions_count": 4
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M03"
+        "M06"
       ],
       "resources": [
         {
-          "author": "John L. Hennessy & David A. Patterson",
-          "note": "Memory Hierarchy Design chapter explaining non-blocking caches, hit-under-miss, and handling multiple misses at once.",
+          "author": "John L. Hennessy, David A. Patterson",
+          "note": "Memory Hierarchy Design chapter covers the real trade-offs between Write-Back vs. Write-Through, Write-Allocate, and write buffers.",
           "title": "Computer Architecture: A Quantitative Approach",
           "type": "book",
           "verified": true
+        },
+        {
+          "note": "Official Verilator guide covering compile flags (--Wall, --trace), linting, and C++/Cocotb testbench integration.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
         }
       ],
-      "summary": "Upgrade your cache so it doesn't freeze on a miss—using Miss Status Holding Registers (MSHR) to track pending fetches while still serving hits.",
+      "summary": "Tingkatkan cache agar tidak membeku saat terjadi miss dengan memakai Miss Status Holding Registers (MSHR) untuk melacak permintaan tertunda sambil tetap melayani hit.",
       "theory": {
         "core_concepts": [
-          "Lockup-Free Non-Blocking Flow: Separate the CPU request path from slow main-memory waits so your cache keeps serving hits even while a miss is being fetched.",
-          "MSHR Table & Secondary-Miss Merging: Track up to N pending misses at once, and merge new requests for the same missing block so you don't send duplicate AXI4 fetches.",
-          "Memory Port Arbiter (Hazard Control): Decide who gets SRAM access first when a CPU hit and an incoming AXI4 refill arrive on the same cycle, preventing port collisions."
+          "Bayangkan MSHR seperti papan nomor pesanan kafe: pelanggan yang pesanannya lama diberi nomor tunggu agar pelanggan berikutnya yang beli air mineral bisa langsung dilayani (hit-under-miss).",
+          "Primary miss membuka nomor pesanan baru ke dapur (memori utama), sedangkan secondary miss untuk alamat baris yang sama cukup menumpang pada nomor yang sudah ada.",
+          "Jika papan MSHR penuh (4 pesanan aktif), barulah cache menahan permintaan miss baru sampai ada satu pesanan yang selesai."
         ],
-        "key_takeaway": "A non-blocking cache hides slow memory waits by letting CPU hits breeze right through while MSHRs quietly track and merge any pending misses in the background."
+        "key_takeaway": "Seperti sistem nomor antrean kafe, MSHR membuat cache tetap produktif melayani hit sambil menunggu data miss datang dari memori utama."
       },
       "tier_id": "T2",
       "title": "Non-Blocking Caches & Miss Tracking (MSHR Design)"
     },
     {
       "dimensions": [
-        "mental_model",
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M06-D1",
-          "instructions": "Rebuild a 1-entry skid buffer for AXI4 R/W channels from memory (no peeking at notes!) to lock in the `VALID/READY` independence rule. Test it against 10 cycles of random backpressure.",
+          "duration_minutes": 50,
+          "id": "M08-D1",
+          "instructions": "Pelajari contoh jadi skenario hazard: sebuah read datang untuk alamat yang baru saja ditulis 1 siklus sebelumnya (Read-After-Write). Amati sinyal forwarding di waveform.",
+          "title": "Contoh Jadi: Hazard Read-After-Write di Cache"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D2",
+          "instructions": "Tambahkan logika store-to-load forwarding atau stall 1 siklus saat alamat baca cocok dengan alamat tulis yang sedang dalam proses. Uji 10 pasangan RAW beruntun.",
+          "title": "Latihan Terpandu: Mencegah Data Basi (RAW Hazard)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D3",
+          "instructions": "Uji skenario di mana data refill tiba di siklus yang sama dengan permintaan baca baru ke baris tersebut. Pastikan data terbaru diteruskan dengan benar.",
+          "title": "Latihan Mandiri: Sinkronisasi Refill & Permintaan Baru"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D4",
+          "instructions": "Buat skrip pengecek urutan (scoreboard sederhana di testbench) yang membandingkan setiap respons baca cache terhadap array memori referensi. Jalankan 100 akses acak.",
+          "title": "Latihan Mandiri: Scoreboard Otomatis 100 Akses Acak"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D5",
+          "instructions": "Perbaiki 1 bug umum di mana secondary write miss menimpa data refill dengan urutan terbalik (data lama dari memori menimpa data tulis baru). Buktikan byte tulis baru tetap menang.",
+          "title": "Perbaikan Bug: Urutan Merge Write Pada Secondary Miss"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M08-D6",
+          "instructions": "Jalankan stress-test 200 transaksi acak (hit, miss, merge, eviksi PLRU dirty) dan pastikan scoreboard melaporkan 0 mismatch dan 0 deadlock.",
           "spaced_review_of": [
-            "M04",
-            "M05"
+            "M05",
+            "M07"
           ],
-          "title": "Quick Warmup: Scratch-Build an AXI4 Skid Buffer"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M06-D2",
-          "instructions": "Implement the `REFILL` path in your Cache Controller FSM (`IDLE -> REFILL_AR -> REFILL_R -> UPDATE`) using an 8-beat AXI4 `INCR` burst (`ARLEN = 7`). Inspect the waveform to verify `RLAST` arrives cleanly on beat 8 before updating the tag and valid bits.",
-          "title": "Build the AXI4 Burst Refill State Machine"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D3",
-          "instructions": "Add the `WRITEBACK` path for dirty evictions (`WRITEBACK_AW -> WRITEBACK_W -> WRITEBACK_B`) running ahead of `REFILL_AR`. Confirm `WLAST` fires on the exact final beat and that the FSM waits for `BVALID && BREADY` before starting the refill.",
-          "title": "Build the Dirty Line Write-Back Engine"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M06-D4",
-          "instructions": "Stress-test your FSM with random stalls on `ARREADY`, `AWREADY`, `WREADY`, and `RVALID`. Run Verilator lint and fix every combinational loop or bit-width warning.",
-          "title": "Backpressure Stress Test & Verilator Lint Clean-Up"
+          "title": "Mini-Check: Stress-Test 200 Transaksi & Review PLRU/MSHR"
         }
       ],
-      "id": "M06",
+      "id": "M08",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Simulation completes 100 random read-miss and dirty write-back transactions with a 100% data match against the golden memory model and 0 errors.",
-          "id": "M06-G1"
+          "criterion": "Melewati 100% dari 200 transaksi stress-test acak pada scoreboard referensi dengan 0 data salah dan 0 deadlock.",
+          "id": "M08-G1"
         },
         {
-          "criterion": "RTL compilation passes with 0 warnings and 0 errors.",
-          "id": "M06-G2"
-        },
-        {
-          "criterion": "Waveforms show clean `WRITEBACK -> REFILL -> IDLE` transitions with zero AXI4 protocol violations (`VALID` never drops before `READY`) across 50 random backpressure cycles.",
-          "id": "M06-G3"
+          "criterion": "Menyelesaikan 100% dari 10 skenario secondary write-miss merge tanpa kehilangan byte yang baru ditulis.",
+          "id": "M08-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Support 64-byte cache lines (8 beats × 64-bit) using AXI4 bursts (`ARLEN = 7`, `AWLEN = 7`).",
-          "Pass lint with 0 warnings and 0 errors."
+          "Wajib memverifikasi 200 transaksi acak termasuk RAW hazard dan secondary write merge.",
+          "Wajib memakai scoreboard otomatis yang membandingkan hasil dengan memori emas (golden memory)."
         ],
-        "description": "Build and verify an AXI4 Cache Controller FSM that connects your M04 cache arrays to an AXI4 slave memory model. Your controller should handle burst refills and dirty write-backs predictably every time.",
-        "title": "AXI4 Cache Controller & Refill/Write-Back Engine"
+        "description": "Bangun testbench stress-test otomatis dan perbaiki seluruh hazard baca-tulis serta penggabungan MSHR pada subsistem cache non-blocking.",
+        "title": "Audit Hazard & Stress-Test Cache Non-Blocking"
       },
       "pedagogy": {
-        "cognitive_load": "berat",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Start with a clear, structured state machine skeleton (`IDLE`, `WRITEBACK_AW`, `WRITEBACK_W`, `WRITEBACK_B`, `REFILL_AR`, `REFILL_R`) and a simple AXI4 memory model before turning on random backpressure stalls.",
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Modul debug ini memastikan cache non-blocking benar-benar bersih dari bug urutan data sebelum dihubungkan ke bus AXI4.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M04",
-        "M05"
+        "M07"
       ],
       "resources": [
         {
-          "author": "John L. Hennessy & David A. Patterson",
-          "note": "Authoritative reference on memory hierarchy design, write-back vs. write-through policies, and cache-line refill flow.",
-          "title": "Computer Architecture: A Quantitative Approach",
-          "type": "book",
+          "note": "Official Verilator guide covering compile flags (--Wall, --trace), linting, and C++/Cocotb testbench integration.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Latih kemampuan diagnostik dengan mendeteksi dan memperbaiki hazard Read-After-Write, tabrakan refill, serta bug urutan merge MSHR memakai scoreboard otomatis.",
+      "theory": {
+        "core_concepts": [
+          "Bayangkan dua orang mengedit dokumen bersama tanpa aturan urutan: jika versi lama menimpa editan baru, data akan rusak.",
+          "Scoreboard di testbench bertindak seperti catatan akuntansi emas yang otomatis mengecek apakah setiap data yang keluar dari cache sama persis dengan memori ideal."
+        ],
+        "key_takeaway": "Cache non-blocking yang cepat tidak berguna jika datanya basi; stress-test dengan scoreboard memastikan urutan baca-tulis dan merge MSHR selalu akurat."
+      },
+      "tier_id": "T2",
+      "title": "Cache Hazard & MSHR Merge Debugging"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M09-D1",
+          "instructions": "Pelajari contoh jadi 5 kanal AXI4 (AW, W, B, AR, R) dan aturan handshake VALID/READY. Tandai pada waveform tepat di siklus mana transfer data terjadi.",
+          "title": "Contoh Jadi: 5 Kanal AXI4 & Handshake VALID/READY"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D2",
+          "instructions": "Tulis modul pembaca AXI4 sederhana yang mengirim 1 permintaan AR burst INCR sepanjang 4 beat (ARLEN=3) dan menerima 4 beat data hingga RLAST=1.",
+          "title": "Latihan Terpandu: Membaca Burst 4-Beat (AR & R)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D3",
+          "instructions": "Tulis modul penulis AXI4 sederhana yang mengirim 1 permintaan AW burst INCR 4 beat, mengalirkan 4 beat data W dengan WLAST=1 di beat terakhir, lalu menunggu BVALID.",
+          "title": "Latihan Mandiri: Menulis Burst 4-Beat (AW, W & B)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D4",
+          "instructions": "Bangun model memori utama AXI4 sederhana di testbench dengan latensi acak (1–8 siklus) untuk menguji ketahanan handshake. Pastikan semua beat diterima utuh.",
+          "title": "Latihan Mandiri: Model Memori AXI4 Berlatensi Acak"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D5",
+          "instructions": "Perbaiki 1 bug pelanggaran protokol AXI4 di mana sinyal VALID diturunkan sebelum READY bernilai 1. Buktikan lewat assertion bahwa VALID selalu stabil hingga handshake selesai.",
+          "title": "Perbaikan Bug: Sinyal VALID Turun Sebelum READY"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M09-D6",
+          "instructions": "Bungkus sinyal 5 kanal AXI4 ke dalam interface bermodport dan jalankan 20 transaksi burst baca-tulis campuran terhadap memori berlatensi acak. Pastikan 0 pelanggaran protokol.",
+          "spaced_review_of": [
+            "M01",
+            "M08"
+          ],
+          "title": "Mini-Check: Uji 20 Burst AXI4 & Review Interface"
+        }
+      ],
+      "id": "M09",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menyelesaikan 20 transaksi burst baca dan tulis INCR 4-beat terhadap memori berlatensi acak dengan 100% data cocok dan 0 pelanggaran aturan VALID/READY.",
+          "id": "M09-G1"
+        },
+        {
+          "criterion": "Memverifikasi sinyal RLAST dan WLAST tepat pada beat ke-4 di 100% transaksi burst tanpa deadlock.",
+          "id": "M09-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib menggunakan 5 kanal AXI4 (AR, R, AW, W, B) dalam interface bermodport.",
+          "Wajib lulus uji latensi acak 1–8 siklus tanpa menurunkan VALID sebelum READY."
+        ],
+        "description": "Bangun master burst AXI4 mini dan model memori AXI4 berlatensi acak untuk menguji transfer baris cache 4-beat secara mandiri.",
+        "title": "Master Burst AXI4 4-Beat & Memori Uji Acak"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Modul jembatan ini memisahkan pembelajaran protokol AXI4 dari kerumitan FSM cache agar pemula menguasai handshake terlebih dahulu.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M08"
+      ],
+      "resources": [
+        {
+          "author": "Arm Limited",
+          "note": "Official ARM specification for AXI4 channel signals, ordering rules, and burst handshakes (ARM IHI 0022).",
+          "title": "AMBA AXI and ACE Protocol Specification",
+          "type": "docs",
+          "url": "https://developer.arm.com/documentation/ihi0022/latest",
           "verified": true
         },
         {
@@ -579,14 +968,122 @@
           "verified": false
         }
       ],
-      "summary": "Build a rock-solid AXI4 Cache Controller state machine (FSM) that fetches fresh cache lines on a miss and safely writes dirty evicted lines back to main memory.",
+      "summary": "Jembatan praktis menguasai protokol bus AXI4—mulai dari 5 kanal terpisah, aturan handshake VALID/READY, hingga transfer burst INCR untuk mengambil dan menulis baris cache.",
       "theory": {
         "core_concepts": [
-          "AXI4 Burst Refill (AR/R Channels): Use `ARLEN` with `INCR` or `WRAP` bursts to stream an entire cache line from main memory beat by beat.",
-          "Write-Back Eviction (AW/W/B Channels): Send a dirty line out to memory ending with `WLAST`, and wait for the write confirmation (`BRESP`) before starting the next refill.",
-          "Independent VALID/READY Handshakes: Never make `VALID` depend combinationally on `READY`—breaking that rule can freeze your AXI4 bus in a deadlock when a slave stalls."
+          "Bayangkan handshake VALID/READY seperti serah terima paket kurir: kurir mengangkat paket (VALID=1) dan tidak boleh menariknya kembali sampai penerima siap menerima (READY=1).",
+          "AXI4 memisahkan jalur alamat baca (AR), data baca (R), alamat tulis (AW), data tulis (W), dan bukti terima tulis (B) agar baca dan tulis bisa berjalan paralel.",
+          "Mode burst INCR mengirim satu alamat awal lalu mengalirkan 4 beat data beruntun untuk mengisi satu baris cache sekaligus."
         ],
-        "key_takeaway": "Finishing the dirty write-back before starting the refill—and keeping AXI4 VALID signals independent of READY—protects your data integrity and keeps your bus deadlock-free."
+        "key_takeaway": "Menguasai aturan ketat VALID/READY dan burst 4-beat adalah kunci agar kontroler cache bisa berbicara lancar dengan memori utama tanpa macet."
+      },
+      "tier_id": "T3",
+      "title": "AXI4 Burst Handshakes & Refill Protocol Basics"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M10-D1",
+          "instructions": "Pelajari contoh jadi diagram state FSM kontroler cache: IDLE, SEND_AR, RECV_R, SEND_AW, SEND_W, WAIT_B. Cocokkan tiap transisi state dengan sinyal AXI4.",
+          "title": "Contoh Jadi: Diagram State FSM Refill & Writeback"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D2",
+          "instructions": "Implementasikan jalur refill di FSM: saat MSHR memicu miss, kirim AR burst 4-beat, kumpulkan 4 beat R, lalu tulis baris utuh ke bank SRAM cache.",
+          "title": "Latihan Terpandu: Jalur Refill Cache Line via AXI4"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D3",
+          "instructions": "Implementasikan jalur eviksi writeback: jika victim way berstatus Dirty=1, salin baris lama ke buffer eviksi lalu kirim AW/W burst 4-beat ke memori utama.",
+          "title": "Latihan Mandiri: Jalur Writeback Baris Dirty"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D4",
+          "instructions": "Hubungkan FSM dengan MSHR sehingga setelah RLAST tiba, entri MSHR langsung dibebaskan dan permintaan yang menunggu segera menerima respons data.",
+          "title": "Latihan Mandiri: Integrasi FSM dengan Pembebasan MSHR"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D5",
+          "instructions": "Perbaiki 1 bug umum di mana baris baru dari refill langsung menimpa baris Dirty di SRAM sebelum baris Dirty selesai disalin ke writeback buffer. Buktikan data Dirty tersimpan utuh di memori utama.",
+          "title": "Perbaikan Bug: Baris Dirty Tertimpa Sebelum Writeback"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M10-D6",
+          "instructions": "Jalankan 100 transaksi baca-tulis yang memicu minimal 15 refill dan 10 eviksi dirty terhadap memori AXI4 berlatensi acak. Pastikan 100% isi memori akhir cocok dengan referensi.",
+          "spaced_review_of": [
+            "M08",
+            "M09"
+          ],
+          "title": "Mini-Check: Uji 100 Transaksi Refill & Eviksi Dirty"
+        }
+      ],
+      "id": "M10",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menyelesaikan minimal 15 refill miss dan 10 eviksi writeback dirty melalui AXI4 dengan 100% kecocokan data pada memori utama.",
+          "id": "M10-G1"
+        },
+        {
+          "criterion": "Menjaga 0 pelanggaran protokol AXI4 dan 0 deadlock sepanjang 100 transaksi uji dengan latensi memori acak 1–8 siklus.",
+          "id": "M10-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib mendukung refill INCR 4-beat dan writeback buffer untuk baris Dirty.",
+          "Wajib terhubung penuh dengan tabel MSHR 4-entri dan 4 bank SRAM."
+        ],
+        "description": "Bangun AXI4 Cache Controller FSM lengkap yang mengelola pengambilan baris baru saat miss dan penulisan balik baris Dirty secara aman.",
+        "title": "Kontroler Cache AXI4 Lengkap (Refill + Writeback)"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Pisahkan pengujian jalur refill bersih terlebih dahulu sebelum mengaktifkan jalur eviksi dirty agar sumber bug selalu terisolasi.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M09"
+      ],
+      "resources": [
+        {
+          "author": "Arm Limited",
+          "note": "Official ARM specification for AXI4 channel signals, ordering rules, and burst handshakes (ARM IHI 0022).",
+          "title": "AMBA AXI and ACE Protocol Specification",
+          "type": "docs",
+          "url": "https://developer.arm.com/documentation/ihi0022/latest",
+          "verified": true
+        },
+        {
+          "note": "Official Verilator guide covering compile flags (--Wall, --trace), linting, and C++/Cocotb testbench integration.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Bangun state machine (FSM) AXI4 Cache Controller yang mengambil baris cache baru saat miss dan menulis balik baris Dirty yang tergusur ke memori utama secara aman.",
+      "theory": {
+        "core_concepts": [
+          "Bayangkan FSM kontroler cache seperti manajer gudang: sebelum menaruh barang baru di rak penuh, ia memindahkan barang lama yang sudah diubah ke truk pengiriman (writeback buffer).",
+          "Writeback buffer memisahkan proses eviksi dari refill sehingga cache tidak kehilangan data yang belum tersimpan ke memori utama.",
+          "Setiap state FSM harus memiliki kondisi keluar berbasis handshake AXI4 agar mesin tidak pernah macet selamanya."
+        ],
+        "key_takeaway": "Seperti manajer gudang yang disiplin, FSM AXI4 memastikan baris Dirty selalu diamankan sebelum baris baru mengisi slot cache."
       },
       "tier_id": "T3",
       "title": "AXI4 Cache Controller & Refill State Machine"
@@ -599,76 +1096,89 @@
       ],
       "drills": [
         {
-          "duration_minutes": 45,
-          "id": "M07-D1",
-          "instructions": "Build and simulate an AXI4 Read/Write Burst Controller FSM for 64-byte cache-line refills (16 beats × 32-bit). Verify 0 warnings and 100% burst completion with zero deadlocks under random backpressure.",
+          "duration_minutes": 50,
+          "id": "M11-D1",
+          "instructions": "Pelajari contoh jadi blok top-level integrasi yang menghubungkan L1 Data Cache AXI4 dengan unit BF16 FMA melalui interface valid/ready. Petakan seluruh jalur data dan kontrol.",
+          "title": "Contoh Jadi: Arsitektur Top-Level Cache + BF16 FMA"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D2",
+          "instructions": "Sambungkan port baca L1 Data Cache ke input operand A, B, dan C pada unit BF16 FMA, lalu arahkan hasil FMA kembali ke port tulis cache. Pastikan lebar bit 16-bit BF16 terkemas rapi.",
+          "title": "Latihan Terpandu: Menyambungkan Cache ke Unit BF16 FMA"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D3",
+          "instructions": "Tulis sekuenser mini (DMA/engine sederhana) untuk menjalankan operasi dot-product 16 elemen vektor BF16 dari memori utama melewati L1 Cache dan unit FMA.",
+          "title": "Latihan Mandiri: Sekuenser Dot-Product 16 Elemen BF16"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D4",
+          "instructions": "Tambahkan penghitung performa (performance counters) untuk mencatat jumlah cache hit, miss, MSHR merge, dan total siklus eksekusi. Bandingkan hasil eksekusi dingin (cold) dan hangat (warm).",
+          "title": "Latihan Mandiri: Penghitung Performa Hit, Miss & Siklus"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D5",
+          "instructions": "Perbaiki 1 bug integrasi umum berupa deadlock saat unit FMA menunggu operand dari cache sementara cache menunggu FMA mengosongkan output. Buktikan simulasi selesai tanpa hang.",
+          "title": "Perbaikan Bug: Deadlock Backpressure Cache-FMA"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M11-D6",
+          "instructions": "Jalankan verifikasi penuh sistem pada 3 beban kerja BF16 (dot-product, pembaruan bobot, dan kasus pinggiran NaN/Inf) lalu periksa laporan Verilator --Wall 0 warning.",
           "spaced_review_of": [
-            "M02",
-            "M06"
+            "M04",
+            "M10"
           ],
-          "title": "Quick Warmup: AXI4 Burst Refill & Backpressure FSM"
-        },
-        {
-          "duration_minutes": 60,
-          "id": "M07-D2",
-          "instructions": "Build a 2-way set-associative L1 Data Cache with tag/data SRAM arrays and a 2-entry MSHR (handling primary allocation and secondary coalescing). Test it with 500 mixed access vectors until you hit 0 data mismatches and 0 X-propagation.",
-          "title": "Pipelined L1 Data Cache & MSHR Request Merging"
-        },
-        {
-          "duration_minutes": 60,
-          "id": "M07-D3",
-          "instructions": "Build your BF16 FMA unit (`a * b + c`) with BF16 fraction multiplication and full FP32 accumulation, including normalization and RNE rounding. Validate against 1,000 random vectors plus edge cases (NaN, Inf, subnormal, zero) with a 100% bit-exact match.",
-          "title": "BF16 FMA Math Unit & IEEE-754 Corner Cases"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M07-D4",
-          "instructions": "Run Yosys synthesis and OpenSTA static timing analysis on the combined L1 Data Cache + BF16 FMA block to spot the slowest path (critical path). Do 1 round of pipeline balancing if setup slack is still negative.",
-          "title": "Yosys Synthesis & OpenSTA Speed Audit"
+          "title": "Mini-Check: Verifikasi Akhir Subsistem L7A"
         }
       ],
-      "id": "M07",
+      "id": "M11",
       "is_capstone": true,
       "mastery_gates": [
         {
-          "criterion": "Top-level simulation of the L1 Data Cache + BF16 FMA passes 100% of at least 1,000 mixed test transactions (hit, miss, MSHR secondary miss, FMA) with 0 errors and 0 lint warnings.",
-          "id": "M07-G1"
+          "criterion": "Menyelesaikan komputasi dot-product 16 elemen BF16 end-to-end (Memori AXI4 -> L1 Cache -> BF16 FMA -> L1 Cache -> Memori AXI4) dengan akurasi bit-exact 100% terhadap referensi Python.",
+          "id": "M11-G1"
         },
         {
-          "criterion": "The BF16 FMA unit achieves a 100% bit-exact match against the FP32/BF16 reference across at least 1,000 test vectors, including NaN, Infinity, and zero.",
-          "id": "M07-G2"
+          "criterion": "Mencatat minimal 1 MSHR merge, 1 hit-under-miss, dan 1 eviksi writeback dirty pada counter performa dalam satu sesi simulasi tanpa deadlock.",
+          "id": "M11-G2"
         },
         {
-          "criterion": "The combined design passes synthesis with 0 inferred latches, and the timing report shows setup slack >= 0 ns at the target clock.",
-          "id": "M07-G3"
+          "criterion": "Lolos kompilasi Verilator --Wall dengan 0 error dan 0 warning pada seluruh berkas top-level dan submodul.",
+          "id": "M11-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Write all RTL in hardware-ready (synthesizable) SystemVerilog and pass lint with 0 warnings.",
-          "Run all simulations and synthesis checks with Verilator, Cocotb/Python, Yosys, and OpenSTA."
+          "Wajib mengintegrasikan L1 Data Cache 4-way non-blocking, AXI4 Controller, dan BF16 FMA 3-tahap dalam 1 top-level SystemVerilog.",
+          "Wajib menyertakan counter performa (hit, miss, merge, siklus) dan verifikasi bit-exact terhadap Python."
         ],
-        "description": "Connect your Pipelined L1 Data Cache (2-way set-associative + MSHR + AXI4 controller) to your BF16 FMA Compute Unit. Your math unit should fetch operands straight from cache, compute `d = a * b + c`, and store results back through the write-back/AXI4 path without unnecessary stalls.",
-        "title": "Capstone: AXI4-Connected L1 Data Cache + BF16 Math Unit"
+        "description": "Integrasikan L1 Data Cache non-blocking, kontroler burst AXI4, dan unit matematika BF16 FMA menjadi satu subsistem akselerator mini yang terverifikasi penuh.",
+        "title": "Capstone L7A: Subsistem L1 Data Cache + Akselerator BF16 FMA"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 8,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Start with pieces you already know well—the AXI4 state machine from M06 and pipeline control from M02—using a quick spaced-review drill before tying the MSHR cache and BF16 math datapath together across your 60-minute sessions.",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Capstone ini tidak menambah teori baru yang berat, melainkan memfokuskan tenaga pada integrasi antarmuka, penghitung performa, dan pembuktian end-to-end.",
         "session_minutes": 60,
-        "sessions_count": 8
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M02",
-        "M06"
+        "M04",
+        "M10"
       ],
       "resources": [
         {
-          "author": "John L. Hennessy, David A. Patterson",
-          "note": "Memory Hierarchy Design chapter covering hit time, miss penalty, and non-blocking MSHR cache tradeoffs.",
-          "title": "Computer Architecture: A Quantitative Approach",
-          "type": "book",
+          "author": "Verilator Contributors",
+          "note": "Official Verilator docs covering IEEE 1800 SystemVerilog support (packages, interfaces, modports, and file compilation order).",
+          "title": "Verilator Input Languages Documentation",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/languages.html",
           "verified": true
         },
         {
@@ -687,14 +1197,13 @@
           "verified": true
         }
       ],
-      "summary": "Connect your non-blocking L1 Data Cache, AXI4 burst controller, and BF16 FMA math unit into one working chip subsystem—verified for cache hits, MSHR merges, math precision, and timing.",
+      "summary": "Integrasikan L1 Data Cache non-blocking, kontroler burst AXI4, dan unit matematika BF16 FMA menjadi satu subsistem chip utuh yang terverifikasi untuk hit, MSHR merge, presisi matematika, dan timing.",
       "theory": {
         "core_concepts": [
-          "Set-Associative Cache & MSHR: Splits first-time misses from follow-up misses to the same line so your cache keeps feeding hits while an AXI4 refill runs.",
-          "Mixed-Precision BF16 FMA (`BF16 × BF16 + FP32`): Preserves wide 8-bit exponent range while keeping full 32-bit accumulation precision and handling IEEE-754 edge cases cleanly.",
-          "AXI4 Burst Refill & Stall Control: Coordinates AR/R/AW/W/B channels so cache-line transfers never deadlock even when memory or the math unit pauses."
+          "Bayangkan subsistem ini seperti dapur restoran cepat saji: L1 Cache adalah kulkas dekat kompor, AXI4 adalah truk pemasok bahan, dan BF16 FMA adalah koki yang memasak pesanan.",
+          "Penghitung performa (hit, miss, merge, siklus) memberi bukti angka nyata seberapa besar percepatan yang dihasilkan cache pada beban kerja berulang."
         ],
-        "key_takeaway": "Pairing a non-blocking MSHR cache and AXI4 controller with your BF16 math unit keeps data flowing at top speed by hiding memory refill delays behind active hits."
+        "key_takeaway": "Menggabungkan cache non-blocking, bus AXI4, dan unit BF16 FMA membuktikan bahwa seluruh blok modular Anda bekerja harmonis sebagai satu subsistem chip nyata."
       },
       "tier_id": "T3",
       "title": "Level 7A Capstone: L1 Data Cache + BF16 Math Unit"

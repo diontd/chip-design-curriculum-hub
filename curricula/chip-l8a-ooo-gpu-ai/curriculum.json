@@ -46,61 +46,73 @@
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 35,
+          "duration_minutes": 50,
           "id": "M01-D1",
-          "instructions": "Write a SystemVerilog module named `bht_btb_basic` with a 256-entry 2-bit branch history table (BHT) and a 64-entry direct-mapped target buffer (BTB). Run 200 loop instructions in Verilator and check the counter steps (`00->01->10->11`) plus BTB hits and misses in your waveform.",
-          "title": "Build a 2-Bit Counter Table & Target Lookup"
+          "instructions": "Pelajari contoh jadi tabel BHT 2-bit saturating counter yang menebak loop 10 iterasi. Amati bagaimana status berubah dari Weakly Taken ke Strongly Taken setelah 1 tebakan benar.",
+          "title": "Contoh Jadi: Tabel Tebakan 2-Bit BHT"
         },
         {
-          "duration_minutes": 45,
+          "duration_minutes": 55,
           "id": "M01-D2",
-          "instructions": "Build a `gshare_pht` predictor (`GHR_WIDTH=8`) that XORs `pc[9:2]` with `ghr[7:0]` to index a 256-entry pattern table (PHT). Test it on linked branch patterns and compare its miss rate against the plain 2-bit BHT.",
-          "title": "Mix History with Gshare XOR & Check Collisions"
+          "instructions": "Bangun modul BHT 64-entry di SystemVerilog menggunakan indeks PC[7:2]. Pastikan setiap entry dimulai pada nilai 2'b01 (Weakly Not Taken) saat reset.",
+          "title": "Implementasi BHT 64-Entry Dasar"
         },
         {
-          "duration_minutes": 40,
+          "duration_minutes": 60,
           "id": "M01-D3",
-          "instructions": "Add early GHR updates in the fetch stage along with a checkpoint register to roll back whenever `mispredict_i` goes high. Simulate 3 speculative branches in a row where the first guess is wrong, and confirm `ghr_q` recovers within <= 1 cycle.",
-          "title": "Save Speculative History & Recover Fast"
+          "instructions": "Tambahkan Branch Target Buffer (BTB) 32-entry yang menyimpan alamat tujuan lompatan dan bit valid. Uji apakah PC langsung melompat di siklus Fetch saat tag BTB cocok.",
+          "title": "Menambah Branch Target Buffer (BTB)"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M01-D4",
+          "instructions": "Hubungkan Global History Register (GHR) 6-bit dengan operasi XOR terhadap PC[7:2] untuk membuat prediktor Gshare. Jalankan pola cabang bergantian (T-NT-T-NT) dan catat akurasinya.",
+          "title": "Merakit Indeks Gshare dengan GHR"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D5",
+          "instructions": "Perbaiki 1 bug umum: GHR terlanjur tergeser saat tebakan salah tanpa dikembalikan. Tambahkan snapshot GHR agar riwayat kembali ke nilai sebelum cabang salah dalam 1 siklus.",
+          "title": "Perbaikan Bug: Rollback GHR Saat Mispredict"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M01-D6",
+          "instructions": "Jalankan testbench 100 cabang campuran (loop dan if-else) di Verilator. Catat persentase akurasi dan pastikan tidak ada latch tersembunyi di waveform.",
+          "title": "Cek Mandiri: Evaluasi Akurasi Gshare"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Your 1,000-branch trace simulation reaches >= 85% accuracy with Gshare on correlated patterns (compared to <= 70% with the plain bimodal table).",
+          "criterion": "Simulasi Verilator mencapai akurasi tebakan cabang >= 85% pada benchmark 100 cabang campuran.",
           "id": "M01-G1"
         },
         {
-          "criterion": "Waveform checks show 0 cycles of corrupted history on the GHR, with full recovery to the saved checkpoint within <= 1 cycle after `mispredict_i` triggers.",
+          "criterion": "Sinyal rollback mengembalikan nilai GHR ke snapshot yang tepat dalam <= 1 siklus setelah mispredict terdeteksi.",
           "id": "M01-G2"
-        },
-        {
-          "criterion": "Your RTL passes Verilator lint and Yosys elaboration with 0 errors and 0 inferred latches.",
-          "id": "M01-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Write synthesis-ready SystemVerilog RTL with 0 inferred latches.",
-          "Keep lookup latency to 1 cycle and GHR recovery to <= 1 cycle on a wrong guess.",
-          "Test with a synthetic trace of at least 1,000 branches (loops, correlated branches, and alternating paths)."
+          "Ukuran BHT maksimal 64 entry dan BTB 32 entry.",
+          "Wajib memiliki mekanisme rollback GHR 1 siklus."
         ],
-        "description": "Combine your target buffer (BTB), Gshare pattern table (PHT), and GHR checkpoint recovery into one SystemVerilog front-end branch predictor. Test it with a synthetic branch trace and inspect the state-recovery waveforms in Surfer.",
-        "title": "Front-End Branch Predictor Unit (Gshare + BTB + Recovery)"
+        "description": "Rakit unit Fetch dengan prediktor Gshare + BTB yang mampu menebak loop dan membatalkan tebakan salah secara bersih.",
+        "title": "Unit Fetch Prediktif Gshare Mini"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start Drill 1 by looking at a 2-bit counter state diagram and a sample BTB hit/miss waveform in Surfer before you write any Gshare code.",
+        "scaffolding_note": "Mulai dari counter 2-bit sederhana sebelum menggabungkan GHR dan BTB agar beban kognitif tetap terkendali.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [],
       "resources": [
@@ -117,89 +129,315 @@
           "title": "Digital Design and Computer Architecture: RISC-V Edition",
           "type": "book",
           "verified": false
+        },
+        {
+          "note": "Official guide for compiling SystemVerilog to C++ simulations, dumping waveforms, and tuning speed on Linux/WSL2.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
         }
       ],
-      "summary": "Guess which way branches will go before they finish (BHT, BTB, Gshare/TAGE) and roll back speculative history cleanly when a guess is wrong.",
+      "summary": "Ajari prosesor menebak arah cabang (BHT, BTB, Gshare) dan mengembalikan riwayat spekulatif secara bersih saat tebakan meleset.",
       "theory": {
         "core_concepts": [
-          "Branch Target Buffer (BTB) & 2-Bit Counter: A BTB remembers where a jump goes, while a 2-bit saturating counter ignores a single surprise flip inside a loop.",
-          "Global History Correlation (Gshare & TAGE): Gshare mixes the program counter (PC) with a Global History Register (GHR) using XOR to spot patterns across nearby branches; TAGE scales this idea across multiple history lengths.",
-          "Speculative Checkpoints & Rollback: Updating the GHR early during fetch needs saved checkpoints so your pipeline can rewind to its clean state in <= 1 cycle after a wrong guess."
+          "BHT (Branch History Table) bekerja seperti pengingat otomatis apakah sebuah persimpangan biasanya belok kiri atau lurus.",
+          "BTB (Branch Target Buffer) menyimpan alamat tujuan lompatan layaknya bookmark di browser agar tidak perlu menghitung ulang.",
+          "Gshare menggabungkan riwayat cabang terakhir (GHR) dengan alamat PC memakai XOR agar pola cabang yang saling terkait mudah ditebak."
         ],
-        "key_takeaway": "Accurate branch guessing pairs recent global branch history (Gshare/TAGE) with fast history checkpoints so your processor recovers in 1 cycle when a guess misses."
+        "key_takeaway": "Seperti GPS yang sudah menyiapkan rute belok sebelum mobil sampai di persimpangan, prediktor cabang menjaga pipeline tetap penuh dan langsung putar balik jika tebakan salah."
       },
       "tier_id": "T1",
       "title": "Smart Branch Guessing & Fast Rollback (Gshare/TAGE)"
     },
     {
       "dimensions": [
-        "mental_model",
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 45,
+          "duration_minutes": 50,
           "id": "M02-D1",
-          "instructions": "Write a Python script to step through 10 RISC-V instructions containing 2 RAW, 2 WAR, and 2 WAW hazards. Log every cycle of the RAT and Free List (mapping 8 architectural names to 16 physical slots) to confirm 0 WAR or WAW stalls.",
-          "title": "Trace Register Renaming Step by Step in Python"
+          "instructions": "Buka waveform contoh jadi pipeline 4-tahap yang mengalami mispredict pada siklus ke-12. Amati bagaimana instruksi spekulatif di tahap Fetch dan Decode diubah menjadi NOP (bubble).",
+          "title": "Contoh Jadi: Membaca Waveform Flush Pipeline"
         },
         {
-          "duration_minutes": 60,
+          "duration_minutes": 55,
           "id": "M02-D2",
-          "instructions": "Create `rat_rename.sv` (32 architectural registers with `x0` wired to 0) and `free_list_fifo.sv` (a 64-entry circular buffer). Test allocating 16 registers back-to-back and returning freed slots at retire without losing pointer sync.",
-          "title": "Build the RAT & Free List in SystemVerilog"
+          "instructions": "Tambahkan sinyal `flush_if_id` dan `redirect_pc` pada antarmuka prediktor cabang dari M01. Pastikan PC langsung beralih ke alamat cabang yang benar pada siklus berikutnya.",
+          "title": "Menyambung Sinyal Flush dan Redirect PC"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D3",
+          "instructions": "Buat tabel pelacakan manual untuk 10 siklus eksekusi saat terjadi 2 mispredict berurutan. Cocokkan hasil tabel dengan log simulasi Verilator.",
+          "title": "Pelacakan Siklus Mispredict Berurutan"
         },
         {
           "duration_minutes": 60,
-          "id": "M02-D3",
-          "instructions": "Simulate back-to-back writes (WAW) and read-before-write cases (WAR), then check `old_pd_o` plus `head_ptr` and `tail_ptr` on the waveform. Run Yosys synthesis to confirm 0 inferred latches and inspect the flip-flop count.",
-          "title": "Verify Waveforms in Surfer & Synthesize in Yosys"
+          "id": "M02-D4",
+          "instructions": "Tulis assertion sederhana di testbench untuk memastikan instruksi yang sudah di-flush tidak pernah menulis ke register file. Jalankan simulasi 500 siklus acak.",
+          "title": "Assertion Perlindungan Register Saat Flush"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D5",
+          "instructions": "Perbaiki 1 bug umum: sinyal stall dan flush aktif bersamaan sehingga instruksi salah malah tertahan di Decode. Beri prioritas lebih tinggi pada flush dibanding stall.",
+          "title": "Perbaikan Bug: Konflik Prioritas Flush vs Stall"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M02-D6",
+          "instructions": "Uji pipeline dengan skenario 20 cabang salah berturut-turut. Verifikasi bahwa jumlah instruksi yang pensiun (retired) cocok 100% dengan referensi model C++.",
+          "title": "Cek Mandiri: Audit Integritas Flush"
         }
       ],
       "id": "M02",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Both `rat_rename.sv` and `free_list_fifo.sv` pass Verilator lint (0 errors, 0 warnings) and synthesize cleanly in Yosys.",
+          "criterion": "0 instruksi spekulatif yang di-flush berhasil menulis ke register file selama 500 siklus uji acak.",
           "id": "M02-G1"
         },
         {
-          "criterion": "A 50-instruction random simulation shows 0 WAR/WAW stalls and 100% of physical registers return to the Free List after retire (0 leaks).",
+          "criterion": "Penalti pemulihan mispredict tercatat tepat <= 2 siklus pada seluruh 20 skenario uji cabang salah.",
           "id": "M02-G2"
-        },
-        {
-          "criterion": "Your technical notes record at least 2 measured trade-offs comparing Scoreboarding with Register Renaming (such as PRF chip area vs. stall cycles).",
-          "id": "M02-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Write synthesis-ready SystemVerilog RTL with no non-synthesizable constructs.",
-          "Verify functionality using a C++ Verilator testbench and waveform inspection.",
-          "Complete the build within one focused 60-minute session."
+          "Wajib memisahkan sinyal stall dan flush dengan prioritas flush > stall.",
+          "Seluruh uji dijalankan otomatis lewat testbench Verilator."
         ],
-        "description": "Connect `rat_rename.sv` and `free_list_fifo.sv` into a single `rename_unit.sv` block that accepts 1 instruction per cycle alongside retire signals. Test it with 100 back-to-back instruction vectors to prove allocation and register recycling never deadlock.",
-        "title": "Register Rename Subsystem (RAT + Free List)"
+        "description": "Bangun kerangka uji dan pengendali flush pipeline yang menjamin tidak ada instruksi spekulatif bocor saat cabang meleset.",
+        "title": "Pengendali Flush & Auditor Hazard Pipeline"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Walk through the concrete Python trace first (M02-D1) before writing SystemVerilog RTL (M02-D2), so you can see the name-to-physical mapping clearly before tackling hardware pointers.",
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Modul jembatan ini melatih keterampilan debugging waveform sebelum masuk ke kompleksitas Register Renaming.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
         "M01"
       ],
       "resources": [
         {
-          "author": "John L. Hennessy, David A. Patterson",
-          "note": "Instruction-Level Parallelism chapter: classic walkthrough of CDC 6600 Scoreboarding, Tomasulo's algorithm, and clearing WAR/WAW hazards.",
-          "title": "Computer Architecture: A Quantitative Approach",
+          "author": "Sarah L. Harris & David Money Harris",
+          "note": "Practical guide to RISC-V pipeline design and plugging branch prediction into the fetch and decode stages.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
           "type": "book",
           "verified": false
+        },
+        {
+          "note": "Official guide for compiling SystemVerilog to C++ simulations, dumping waveforms, and tuning speed on Linux/WSL2.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
+        }
+      ],
+      "summary": "Latih cara melacak hazard pipeline, membuang instruksi spekulatif secara aman, dan memverifikasi integritas flush lewat waveform.",
+      "theory": {
+        "core_concepts": [
+          "Pipeline flush bekerja seperti membatalkan pesanan makanan yang salah sebelum koki menyajikannya ke meja pelanggan.",
+          "Prioritas flush di atas stall mencegah instruksi usang membeku di tengah jalan saat cabang terbukti salah."
+        ],
+        "key_takeaway": "Menebak cabang dengan cepat tidak ada gunanya jika sisa tebakan yang salah bocor ke state prosesor; flush yang bersih adalah jaring pengaman utama eksekusi spekulatif."
+      },
+      "tier_id": "T1",
+      "title": "Bridge & Debug: Speculative Pipeline Flush & Hazard Tracing"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M03-D1",
+          "instructions": "Pelajari contoh jadi pemetaan 4 instruksi yang memakai ulang register `x1` (WAR dan WAW hazard). Amati bagaimana RAT memetakan `x1` ke register fisik `p12` lalu `p13`.",
+          "title": "Contoh Jadi: Memetakan Ulang Hazard WAR/WAW"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D2",
+          "instructions": "Bangun Free List berbasis FIFO untuk 32 register fisik (p0..p31) di SystemVerilog. Pastikan alokasi register baru langsung menggeser head pointer dalam 1 siklus.",
+          "title": "Implementasi Free List Register Fisik"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M03-D3",
+          "instructions": "Implementasi Register Alias Table (RAT) yang memetakan 16 register arsitektural ke 32 register fisik. Hubungkan lookup sumber (rs1, rs2) dan pembaruan tujuan (rd) pada tahap Rename.",
+          "title": "Merakit Register Alias Table (RAT)"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M03-D4",
+          "instructions": "Tambahkan mekanisme pengembalian register fisik lama ke Free List saat instruksi selesai (retire). Uji 40 instruksi beruntun agar Free List tidak kehabisan slot.",
+          "title": "Daur Ulang Register Fisik Saat Retire"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D5",
+          "instructions": "Perbaiki 1 bug umum: instruksi `ADD x1, x1, x2` membaca tag baru `x1` alih-alih tag lama `x1`. Pisahkan pembacaan sumber sebelum penulisan RAT tujuan di siklus yang sama.",
+          "title": "Perbaikan Bug: Urutan Baca-Tulis RAT Sama Siklus"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M03-D6",
+          "instructions": "Jalankan uji kebocoran register selama 200 instruksi acak. Pastikan jumlah register bebas di Free List kembali tepat ke 16 setelah semua instruksi selesai.",
+          "title": "Cek Mandiri: Audit Kebocoran Free List"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "0 hazard WAR dan WAW tersisa pada rangkaian 50 instruksi uji yang memakai ulang register arsitektural sama.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Jumlah entry Free List kembali tepat 100% (16 register bebas) setelah 200 instruksi selesai dieksekusi tanpa kebocoran.",
+          "id": "M03-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "16 register arsitektural dipetakan ke 32 register fisik.",
+          "Wajib menangani kasus sumber dan tujuan memakai register arsitektural identik."
+        ],
+        "description": "Bangun tahap Rename lengkap berisi RAT dan Free List yang menghapus ketergantungan palsu WAR/WAW dan mendaur ulang register fisik.",
+        "title": "Modul Rename RAT + Free List 32-PRF"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Fokus dulu pada alur 1 instruksi per siklus agar pemetaan tag fisik dan Free List terasa alami.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "UC Berkeley Architecture Research",
+          "note": "Real-world architectural guide showing how the RAT, Free List, and Physical Register File (PRF) work inside an Out-of-Order RISC-V core.",
+          "title": "UC Berkeley BOOM Documentation - Rename Stage",
+          "type": "docs",
+          "url": "https://docs.boom-core.org/",
+          "verified": true
+        },
+        {
+          "note": "Official guide for compiling SystemVerilog to C++ simulations, dumping waveforms, and tuning speed on Linux/WSL2.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
+        }
+      ],
+      "summary": "Gunakan Scoreboarding dan Register Renaming (RAT serta Free List) agar instruksi berhenti saling menghalangi karena pemakaian ulang nama register.",
+      "theory": {
+        "core_concepts": [
+          "Register Renaming seperti memberi nomor antrean unik di kafe sehingga dua pelanggan bernama sama ('Budi') tidak tertukar pesanannya.",
+          "RAT (Register Alias Table) adalah buku catatan yang menunjuk register fisik terbaru untuk setiap nama register program.",
+          "Free List adalah tumpukan nomor antrean kosong yang dipinjam saat instruksi masuk dan dikembalikan saat instruksi selesai."
+        ],
+        "key_takeaway": "Dengan memisahkan nama register di kode dari lokasi fisik di hardware, prosesor menghapus kemacetan palsu (WAR/WAW) sehingga instruksi independen bisa berjalan paralel."
+      },
+      "tier_id": "T1",
+      "title": "Removing False Register Bottlenecks (Scoreboarding & Renaming)"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M04-D1",
+          "instructions": "Pelajari contoh jadi tabel Tomasulo berisi 4 instruksi (MUL lambat diikuti ADD independen). Amati bagaimana ADD selesai duluan di Reservation Station namun menunggu giliran commit di ROB.",
+          "title": "Contoh Jadi: Eksekusi Out-of-Order & Commit In-Order"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M04-D2",
+          "instructions": "Bangun Reservation Station (RS) 4-entry dengan bit kesiapan operan (`ready1`, `ready2`) dan tag fisik (`tag1`, `tag2`). Uji logika pemilihan (Select) untuk mengeluarkan 1 instruksi siap per siklus.",
+          "title": "Implementasi Reservation Station 4-Entry"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M04-D3",
+          "instructions": "Tambahkan Common Data Bus (CDB) yang menyiarkan tag hasil dan nilai dari ALU/MUL ke semua entry RS. Verifikasi bahwa operan yang menunggu langsung berubah menjadi siap di siklus broadcast.",
+          "title": "Menyiarkan Hasil Lewat Common Data Bus (CDB)"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M04-D4",
+          "instructions": "Bangun Reorder Buffer (ROB) 8-entry berbentuk circular buffer dengan pointer head dan tail. Pastikan instruksi hanya boleh commit dari posisi head saat bit `done` aktif.",
+          "title": "Implementasi Reorder Buffer (ROB) 8-Entry"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D5",
+          "instructions": "Perbaiki 1 bug umum: RS gagal menangkap hasil CDB jika broadcast terjadi di siklus yang sama saat instruksi baru masuk (dispatch). Tambahkan jalur bypass CDB-ke-dispatch.",
+          "title": "Perbaikan Bug: Race Condition Dispatch vs CDB"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D6",
+          "instructions": "Tinjau ulang integrasi Rename (M03) dengan RS dan ROB pada 20 instruksi campuran MUL dan ADD. Catat IPC (Instructions Per Cycle) dan pastikan hasil akhir identik dengan urutan program.",
+          "spaced_review_of": [
+            "M03"
+          ],
+          "title": "Cek Mandiri & Review: Alur Rename ke ROB"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Instruksi ADD independen di belakang MUL (latensi 4 siklus) berhasil dieksekusi lebih dulu minimal 2 siklus sebelum MUL selesai.",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "100% hasil register arsitektural dari 50 instruksi uji acak cocok tepat dengan model referensi in-order.",
+          "id": "M04-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Minimal 4 entry RS, 8 entry ROB, 1 ALU 1-siklus, dan 1 MUL 4-siklus.",
+          "Commit wajib ketat secara in-order dari head ROB."
+        ],
+        "description": "Bangun inti eksekusi Out-of-Order mini berbasis Tomasulo dengan RS, CDB, dan ROB yang mengeksekusi instruksi siap lebih dulu lalu commit berurutan.",
+        "title": "Mini Out-of-Order Execution Engine (RS + CDB + ROB)"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Pisahkan pengujian RS, CDB, dan ROB satu per satu sebelum menggabungkannya agar bug mudah diisolasi.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "note": "Clear overview of Reservation Stations, the Common Data Bus, and the Issue, Execute, and Write Result stages in Tomasulo's algorithm.",
+          "title": "Tomasulo's Algorithm",
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Tomasulo%27s_algorithm",
+          "verified": true
         },
         {
           "author": "UC Berkeley Architecture Research",
@@ -210,175 +448,202 @@
           "verified": true
         }
       ],
-      "summary": "Use Scoreboarding and Register Renaming (RAT and Free List) so instructions stop blocking each other over reused register names (WAR and WAW hazards).",
+      "summary": "Bangun inti eksekusi Out-of-Order memakai algoritma Tomasulo, Reservation Stations (RS), dan Reorder Buffer (ROB) agar instruksi jalan begitu datanya siap namun tetap commit berurutan.",
       "theory": {
         "core_concepts": [
-          "True vs. False Dependencies: A true dependency (RAW) follows real data flow, while WAR and WAW bottlenecks happen only because code reuses a small set of architectural register names.",
-          "Scoreboarding: A central scoreboard watches every instruction in flight, pausing WAW conflicts at Issue and WAR conflicts at Write-Back.",
-          "Register Renaming (RAT & Free List): Renaming maps architectural register names onto a larger Physical Register File (PRF) using a Register Alias Table (RAT) and a Free List, removing WAR and WAW stalls altogether."
+          "Reservation Station (RS) seperti ruang tunggu bengkel: mobil yang suku cadangnya sudah datang langsung dikerjakan tanpa menunggu mobil di depannya.",
+          "Common Data Bus (CDB) bekerja seperti pengeras suara yang mengumumkan nomor tag hasil yang baru selesai agar semua instruksi penunggu langsung bangun.",
+          "Reorder Buffer (ROB) menjaga hasil akhir keluar sesuai urutan antrean asli sehingga program tetap terasa berurutan meski dikerjakan acak."
         ],
-        "key_takeaway": "Register renaming wipes out false name conflicts (WAR and WAW) by handing each new write a fresh physical slot from a Free List tracked in a Register Alias Table (RAT)."
-      },
-      "tier_id": "T1",
-      "title": "Removing False Register Bottlenecks (Scoreboarding & Renaming)"
-    },
-    {
-      "dimensions": [
-        "mental_model",
-        "mechanics",
-        "judgment"
-      ],
-      "drills": [
-        {
-          "duration_minutes": 30,
-          "id": "M03-D1",
-          "instructions": "Walk back through 4 hazard cases from M02, then fill out a cycle-by-cycle trace table for 6 instructions (1-cycle ADD and 4-cycle MUL) on Tomasulo + a 4-entry ROB. Record the exact Issue, Execute, CDB Write, and Commit cycles.",
-          "spaced_review_of": [
-            "M02"
-          ],
-          "title": "Quick M02 Hazard Recap & Tomasulo-ROB Trace Table"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M03-D2",
-          "instructions": "Implement a 4-entry Reservation Station (`Busy`, `Op`, `Vj`, `Vk`, `Qj`, `Qk`, `Dest_ROB_Tag`) and a 1-port CDB arbiter in SystemVerilog. Test wakeup when a broadcast tag matches `Qj` or `Qk` and make sure execution starts only when both inputs are ready.",
-          "title": "Build the Reservation Station & CDB Wakeup in Verilator"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M03-D3",
-          "instructions": "Build an 8-entry circular Reorder Buffer that allocates on Issue, updates on CDB broadcast, and commits in order from the head pointer. Add a `flush_i` signal to rewind the tail on a wrong branch guess and check in the waveform that speculative state clears cleanly.",
-          "title": "Build the Reorder Buffer, In-Order Commit & Flush Recovery"
-        }
-      ],
-      "id": "M03",
-      "is_capstone": false,
-      "mastery_gates": [
-        {
-          "criterion": "Running 20+ instructions with at least 2 RAW/WAR/WAW dependencies gives 0 register mismatches against your Python golden model.",
-          "id": "M03-G1"
-        },
-        {
-          "criterion": "Injecting 1 branch misprediction or exception flushes all speculative ROB entries within <= 2 cycles without corrupting any architectural register.",
-          "id": "M03-G2"
-        },
-        {
-          "criterion": "Both the RS and ROB modules pass Verilator lint (0 errors, 0 warnings) and Yosys synthesis with 0 inferred latches.",
-          "id": "M03-G3"
-        }
-      ],
-      "mini_project": {
-        "constraints": [
-          "Write synthesis-ready SystemVerilog RTL (0 lint warnings and 0 inferred latches).",
-          "Split the build across three 60-minute sessions (RS+CDB, ROB+Commit, Integration+Flush).",
-          "Verify wakeup, CDB broadcast, and ROB pointers directly in waveform traces."
-        ],
-        "description": "Connect your 4-entry Reservation Station, Common Data Bus (CDB), and 8-entry Reorder Buffer (ROB) into a working Mini Out-of-Order Engine for 1-cycle ALU and 4-cycle MUL ops. Your engine should run instructions out of order, commit in order, and recover cleanly from a bad branch guess.",
-        "title": "Mini Out-of-Order Execution Engine (4-Entry RS & 8-Entry ROB)"
-      },
-      "pedagogy": {
-        "cognitive_load": "berat",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Begin with the worked cycle-by-cycle trace table (M03-D1) before writing any RTL, so you lock in the data flow first without fighting SystemVerilog syntax at the same time.",
-        "session_minutes": 60,
-        "sessions_count": 3
-      },
-      "prerequisites": [
-        "M02"
-      ],
-      "resources": [
-        {
-          "author": "John L. Hennessy, David A. Patterson",
-          "note": "Chapter 3 (Instruction-Level Parallelism and Its Exploitation): covers dynamic scheduling with Tomasulo's Algorithm and hardware speculation using a Reorder Buffer.",
-          "title": "Computer Architecture: A Quantitative Approach",
-          "type": "book",
-          "verified": true
-        },
-        {
-          "note": "Clear overview of Reservation Stations, the Common Data Bus, and the Issue, Execute, and Write Result stages in Tomasulo's algorithm.",
-          "title": "Tomasulo's Algorithm",
-          "type": "article",
-          "url": "https://en.wikipedia.org/wiki/Tomasulo%27s_algorithm",
-          "verified": true
-        }
-      ],
-      "summary": "Build an Out-of-Order execution core using Tomasulo's algorithm, Reservation Stations (RS), and a Reorder Buffer (ROB) so instructions run as soon as inputs arrive while still committing in order.",
-      "theory": {
-        "core_concepts": [
-          "Reservation Stations (RS): Holding slots that keep waiting instructions along with their ready values or producer tags so work fires based on data readiness.",
-          "Common Data Bus (CDB): A broadcast wire that shares each finished result and its tag with every waiting RS slot and the ROB at the same time to wake up dependent work.",
-          "Reorder Buffer (ROB): A circular queue that stores out-of-order results and writes them to architectural registers strictly in program order so exceptions stay precise."
-        ],
-        "key_takeaway": "Tomasulo's engine lets instructions run the moment their data lands on the Common Data Bus, while the Reorder Buffer keeps final commits strictly in program order for clean recovery."
+        "key_takeaway": "Out-of-Order execution memisahkan waktu pengerjaan (saat data siap) dari waktu pengesahan (sesuai urutan program) untuk memeras kinerja maksimal dari unit eksekusi."
       },
       "tier_id": "T2",
       "title": "Run Ready Work First (Tomasulo, RS & Reorder Buffer)"
     },
     {
       "dimensions": [
-        "mental_model",
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 30,
-          "id": "M04-D1",
-          "instructions": "Build `warp_scheduler.sv` for 4 warps using `ready_mask` and `stall_reason` signals. Pause 1 warp for 8 cycles and verify the scheduler picks the next ready warp with 0 cycles of delay.",
+          "duration_minutes": 50,
+          "id": "M05-D1",
+          "instructions": "Buka contoh jadi trace eksekusi Out-of-Order yang mengalami deadlock karena RS penuh saat ROB belum kosong. Identifikasi titik kemacetan pada sinyal `rs_full` dan `rob_full`.",
+          "title": "Contoh Jadi: Diagnosis Deadlock RS & ROB"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D2",
+          "instructions": "Tambahkan logika backpressure di tahap Rename agar dispatch berhenti bersih saat RS atau ROB penuh. Uji skenario 16 instruksi MUL beruntun tanpa kehilangan satu pun instruksi.",
+          "title": "Implementasi Backpressure RS/ROB Penuh"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M05-D3",
+          "instructions": "Implementasi pemulihan ROB saat mispredict cabang terjadi di tengah antrean Out-of-Order. Pastikan hanya entry ROB setelah cabang salah yang dibatalkan (squash).",
+          "title": "Squash Selektif ROB Saat Mispredict"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D4",
+          "instructions": "Hubungkan pemulihan RAT dan Free List saat ROB melakukan squash cabang. Verifikasi bahwa register fisik milik instruksi spekulatif kembali utuh ke Free List.",
+          "title": "Pemulihan RAT & Free List Pasca-Squash"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D5",
+          "instructions": "Perbaiki 1 bug umum: pointer tail ROB mundur melewati head saat squash pada kondisi wrap-around circular buffer. Gunakan bit wrap ekstra pada perbandingan pointer.",
+          "title": "Perbaikan Bug: Wrap-Around Pointer ROB"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M05-D6",
+          "instructions": "Tinjau kembali prediktor cabang (M01) dan flush (M02) yang kini terhubung ke inti OoO. Jalankan 300 siklus acak dengan cabang mispredict dan pastikan 0 deadlock.",
           "spaced_review_of": [
-            "M01"
+            "M02"
           ],
-          "title": "M01 Recap: Build a Zero-Overhead Warp Ready-Mask Scheduler"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D2",
-          "instructions": "Write `simt_stack.sv` (8 entries deep) for an 8-lane warp storing `(reconv_pc, active_mask, next_pc)`. Test a 2-level nested `if-else` branch and confirm all 8 lanes return to `8'hFF` when execution reaches `reconv_pc`.",
-          "title": "Build the SIMT Divergence & Reconvergence Stack"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D3",
-          "instructions": "Build `shared_mem_banked.sv` with 8 independent 32-bit SRAM banks and a conflict arbiter. Compare conflict-free stride-1 reads against an 8-way collision on bank 0, confirming the 8-way collision takes exactly 8 cycles.",
-          "title": "Build an 8-Bank Shared Memory & Conflict Arbiter"
+          "title": "Cek Mandiri & Review: Uji Ketahanan OoO + Flush"
         }
       ],
-      "id": "M04",
+      "id": "M05",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "A 2-level nested branch divergence simulation produces 0 mismatches in `active_mask` and `reconv_pc` across all 8 lanes.",
-          "id": "M04-G1"
+          "criterion": "0 deadlock dan 0 instruksi hilang selama 300 siklus uji stres dengan 16 instruksi MUL beruntun dan mispredict acak.",
+          "id": "M05-G1"
         },
         {
-          "criterion": "Stride-1 shared memory reads complete in 1 cycle (0 conflicts), while an 8-way conflict serializes cleanly in exactly 8 cycles.",
-          "id": "M04-G2"
-        },
-        {
-          "criterion": "Your 4-warp latency-hiding benchmark sustains >= 85% ALU utilization while 1 warp stalls on memory for 8 cycles.",
-          "id": "M04-G3"
+          "criterion": "100% register fisik dari instruksi yang di-squash kembali ke Free List dalam <= 2 siklus setelah mispredict.",
+          "id": "M05-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use a fixed setup: 4 active warps x 8 lanes with a SIMT stack at least 8 entries deep.",
-          "Support 1-cycle broadcast and automatic conflict serialization across 8 shared memory banks.",
-          "Simulate in Verilator and calculate ALU utilization with a Python script."
+          "Wajib menyertakan uji stres RS penuh, ROB penuh, dan mispredict wrap-around.",
+          "Semua pengecekan dijalankan lewat assertion otomatis di Verilator."
         ],
-        "description": "Combine `warp_scheduler`, `simt_stack`, and `shared_mem_banked` into a mini SystemVerilog SIMT execution core. Run a parallel test kernel with diverging branches and shared memory reads, then measure ALU utilization.",
-        "title": "Mini 4-Warp 8-Lane SIMT Core & Banked Shared Memory"
+        "description": "Perkuat inti OoO dari M04 dengan mekanisme backpressure dan pemulihan ROB/RAT yang tahan terhadap mispredict dan antrean penuh.",
+        "title": "Audit & Penguatan Pemulihan Inti OoO"
       },
       "pedagogy": {
-        "cognitive_load": "berat",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Start by linking your M01 status tracking to a warp ready-mask, then trace a small 4-lane SIMT stack by hand before scaling up to 8-lane SystemVerilog RTL.",
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Modul jembatan ini memastikan inti OoO benar-benar stabil sebelum bercabang ke arsitektur GPU dan AI.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M01"
+        "M04"
+      ],
+      "resources": [
+        {
+          "note": "Clear overview of Reservation Stations, the Common Data Bus, and the Issue, Execute, and Write Result stages in Tomasulo's algorithm.",
+          "title": "Tomasulo's Algorithm",
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Tomasulo%27s_algorithm",
+          "verified": true
+        },
+        {
+          "note": "Official guide for compiling SystemVerilog to C++ simulations, dumping waveforms, and tuning speed on Linux/WSL2.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
+        }
+      ],
+      "summary": "Verifikasi wakeup, bypass, backpressure, dan pemulihan state ROB saat mispredict agar inti Out-of-Order bebas deadlock.",
+      "theory": {
+        "core_concepts": [
+          "Backpressure seperti lampu lalu lintas di gerbang tol yang menahan mobil masuk saat jalur di dalam penuh agar tidak terjadi macet total.",
+          "Squash selektif di ROB membuang instruksi setelah titik cabang salah tanpa mengganggu instruksi lebih tua yang masih berjalan."
+        ],
+        "key_takeaway": "Inti Out-of-Order yang cepat baru layak dipakai jika mampu mengerem dengan rapi saat penuh dan mundur ke state presisi saat tebakan cabang meleset."
+      },
+      "tier_id": "T2",
+      "title": "Bridge & Debug: Out-of-Order Wakeup, Bypass & ROB Commit Verification"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M06-D1",
+          "instructions": "Pelajari contoh jadi 4 warp GPU (masing-masing 4 lane) yang bergantian memakai ALU saat warp lain menunggu memori. Amati bagaimana 0-cycle switching menghilangkan bubble pipeline.",
+          "title": "Contoh Jadi: 0-Cycle Warp Switching"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D2",
+          "instructions": "Bangun Round-Robin Warp Scheduler untuk 4 warp dengan tabel PC dan status (`READY`, `STALLED`) masing-masing. Pastikan scheduler memilih warp siap berikutnya dalam 1 siklus.",
+          "title": "Implementasi Round-Robin Warp Scheduler"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M06-D3",
+          "instructions": "Implementasi SIMT Reconvergence Stack (entry: `reconv_pc`, `active_mask`) untuk menangani percabangan `if-else` di dalam 1 warp. Uji skenario 2 lane ambil `if` dan 2 lane ambil `else`.",
+          "title": "Merakit SIMT Stack untuk Branch Divergence"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M06-D4",
+          "instructions": "Bangun model Shared Memory 4-bank dengan pemetaan alamat `bank_id = addr[3:2]`. Hitung jumlah siklus serialisasi saat 4 lane mengakses alamat dengan stride 1 versus stride 4.",
+          "title": "Pemodelan Shared Memory 4-Bank & Bank Conflict"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D5",
+          "instructions": "Perbaiki 1 bug umum: mask lane tidak kembali penuh (4'b1111) setelah keluar dari blok `if-else` karena lupa pop entry reconvergence. Tambahkan kondisi pop saat PC menyentuh `reconv_pc`.",
+          "title": "Perbaikan Bug: Lupa Pop Reconvergence Mask"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D6",
+          "instructions": "Bandingkan strategi penyembunyian latensi GPU (warp switching) dengan OoO CPU (M04) pada beban latensi memori 8 siklus. Catat utilisasi ALU pada kedua skenario.",
+          "spaced_review_of": [
+            "M04"
+          ],
+          "title": "Cek Mandiri & Review: Utilisasi ALU GPU vs OoO"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Warp scheduler mencapai utilisasi ALU >= 90% saat 4 warp menjalankan beban memori berlatensi 4 siklus.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "SIMT stack mengembalikan active_mask ke 4'b1111 pada 100% kasus uji if-else bersarang (nested).",
+          "id": "M06-G2"
+        },
+        {
+          "criterion": "Detektor bank conflict membedakan akses stride-1 (1 siklus) dan stride-4 (4 siklus) dengan akurasi 100%.",
+          "id": "M06-G3"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "4 warp, 4 lane per warp, dan Shared Memory 4-bank.",
+          "Wajib mendukung minimal 2 tingkat percabangan if-else bersarang."
+        ],
+        "description": "Bangun mini-core SIMT GPU dengan Round-Robin Warp Scheduler, SIMT Stack, dan detektor konflik bank Shared Memory.",
+        "title": "Mini SIMT Warp Scheduler & Banked Shared Memory"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Gunakan 4 lane (bukan 32 lane) agar waveform dan bitmask mudah dibaca dengan mata telanjang.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M04"
       ],
       "resources": [
         {
@@ -404,14 +669,14 @@
           "verified": true
         }
       ],
-      "summary": "Hide slow memory waits with 0-cycle GPU warp switching, handle diverging if-else branches with a SIMT stack, and avoid shared memory bank traffic jams.",
+      "summary": "Sembunyikan waktu tunggu memori dengan perpindahan warp 0-siklus, tangani cabang if-else yang terpecah memakai SIMT stack, dan hindari kemacetan bank memori.",
       "theory": {
         "core_concepts": [
-          "Zero-Cycle Warp Scheduling: Instead of waiting on slow memory, a warp scheduler swaps in another ready thread group (warp) with 0 cycles of switching overhead.",
-          "SIMT Divergence Stack: When threads in a warp take different `if-else` paths, a stack saves each active mask and rejoin address (`reconv_pc`) so paths run one after another and merge back together.",
-          "Banked Shared Memory: Splitting fast local memory into N separate banks lets all lanes read in 1 cycle when addresses spread out, and queues conflicting accesses one by one when lanes hit the same bank."
+          "Warp switching seperti kasir supermarket yang langsung melayani pelanggan lain saat pelanggan pertama masih mencari uang di dompet.",
+          "SIMT Stack mencatat kelompok lane mana yang jalan duluan di cabang if dan di titik mana mereka wajib berkumpul lagi.",
+          "Bank Conflict terjadi saat beberapa lane antre di loket memori yang sama padahal loket bank lain sedang kosong."
         ],
-        "key_takeaway": "GPUs stay fast by switching to another ready warp in 0 cycles, keeping branching threads organized with a SIMT stack, and spreading memory across multiple independent banks."
+        "key_takeaway": "Alih-alih membuat satu thread super rumit seperti CPU, GPU memaksimalkan throughput dengan mengganti kelompok thread secara instan dan menjaga akses memori tetap tersebar antar bank."
       },
       "tier_id": "T2",
       "title": "Parallel GPU Execution: Warps, SIMT Stacks & Banked Memory"
@@ -419,69 +684,79 @@
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 20,
-          "id": "M05-D1",
-          "instructions": "Write a valid-ready stream wrapper (INT8 or BF16) for 1 PE column in SystemVerilog. Drop `ready` low for 3 cycles to test backpressure and confirm 0 items are lost or duplicated.",
+          "duration_minutes": 50,
+          "id": "M07-D1",
+          "instructions": "Pelajari contoh jadi perkalian matriks 2x2 pada grid Systolic Array Weight-Stationary. Lacak perpindahan angka aktivasi ke kanan dan hasil jumlah parsial (psum) ke bawah tiap siklus.",
+          "title": "Contoh Jadi: Aliran Data Grid Systolic 2x2"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D2",
+          "instructions": "Bangun 1 modul Processing Element (PE) INT8 MAC (`psum_out <= psum_in + act_in * weight_reg`) dengan mode muat bobot (`load_weight`). Uji 10 pasangan angka di Verilator.",
+          "title": "Implementasi 1 Processing Element (PE) INT8 MAC"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M07-D3",
+          "instructions": "Rakit grid 4x4 PE dengan kabel horizontal untuk aktivasi dan vertikal untuk psum. Pastikan setiap jalur antar-PE dipisahkan oleh 1 register pipeline.",
+          "title": "Merakit Grid Systolic Array 4x4"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M07-D4",
+          "instructions": "Tambahkan Skew Buffer (barisan register tunda 0, 1, 2, 3 siklus) di sisi kiri grid agar baris aktivasi masuk miring tepat waktu. Verifikasi hasil perkalian matriks 4x4 terhadap referensi Python/C++.",
+          "title": "Menambah Skew Buffer Input Matriks"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D5",
+          "instructions": "Perbaiki 1 bug umum: hasil matriks 4x4 bergeser 1 kolom karena baris ke-0 ikut diberi delay 1 siklus. Pastikan baris ke-0 masuk tanpa delay (0 siklus).",
+          "title": "Perbaikan Bug: Pergeseran Timing Skew Buffer"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D6",
+          "instructions": "Tambahkan Ping-Pong Double Buffer (Bank A/B) agar data matriks berikutnya bisa dimuat sambil grid menghitung. Tinjau ulang konsep register/buffer pipeline dari M05.",
           "spaced_review_of": [
-            "M02"
+            "M05"
           ],
-          "title": "M02 Recap: Valid-Ready Data Stream into a PE Column"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M05-D2",
-          "instructions": "Implement 1 Weight-Stationary Processing Element (PE) with weight preload, a horizontal activation path, and a vertical partial-sum path (1 cycle per hop). Check 4 back-to-back MAC operations in the waveform.",
-          "title": "Build & Simulate One Weight-Stationary PE"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M05-D3",
-          "instructions": "Instantiate a 4x4 PE grid and add triangular input-skewing shift registers along the west and north edges. Run a 4x4 matrix multiply and check every output against a NumPy golden model.",
-          "title": "Wire a 4x4 Systolic Grid & Input-Skewing Wavefront"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M05-D4",
-          "instructions": "Create a Bank A / Bank B ping-pong scratchpad controller that switches smoothly between feeding the array and loading new DMA data without pausing. Measure total cycles and MACs per cycle across 4 matrix tiles.",
-          "title": "Build a Ping-Pong Double-Buffered Scratchpad Controller"
+          "title": "Cek Mandiri & Review: Ping-Pong Double Buffering"
         }
       ],
-      "id": "M05",
+      "id": "M07",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Your 4x4 GEMM Core achieves a 100% bit-exact match against a Python golden model across at least 10 random matrix pairs with >= 80% MAC/cycle utilization.",
-          "id": "M05-G1"
+          "criterion": "Grid Systolic 4x4 menghasilkan 16 elemen matriks keluaran yang 100% cocok (0 error) dengan perkalian matriks referensi INT8.",
+          "id": "M07-G1"
         },
         {
-          "criterion": "Ping-pong scratchpad swaps show 0 idle bubbles between tiles, and Yosys synthesis finishes with 0 errors and 0 inferred latches.",
-          "id": "M05-G2"
+          "criterion": "Ping-Pong Buffer mencapai 0 siklus jeda (stall) saat berpindah dari matriks ke-1 ke matriks ke-2.",
+          "id": "M07-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Split the work into four 60-minute sessions (1 PE, 4x4 Array, Ping-Pong Controller, Integration & Yosys).",
-          "Write synthesis-ready SystemVerilog RTL with no non-synthesizable constructs.",
-          "Verify results using Verilator, waveform traces, and Python 3."
+          "Grid 4x4 PE INT8 Weight-Stationary dengan akumulasi 32-bit.",
+          "Wajib memakai Skew Buffer input dan Ping-Pong Double Buffer."
         ],
-        "description": "Combine your 4x4 Weight-Stationary Systolic GEMM Core, input-skewing shift registers, and Ping-Pong Double-Buffered Scratchpad. Check numerical accuracy against a Python golden model and run an initial synthesis pass in Yosys.",
-        "title": "4x4 Weight-Stationary Systolic GEMM Core with Ping-Pong Scratchpad"
+        "description": "Bangun akselerator perkalian matriks 4x4 berbasis Systolic Array yang mengalirkan data tanpa henti memakai ping-pong buffer.",
+        "title": "Akselerator Matriks Systolic 4x4 Ping-Pong"
       },
       "pedagogy": {
-        "cognitive_load": "berat",
-        "estimated_hours": 4,
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 brings your valid-ready handshakes from M02 into a single PE column; Drills 2 and 3 grow that into a 4x4 grid before Drill 4 adds double buffering.",
+        "scaffolding_note": "Mulai dari 1 PE lalu 2x2 di kertas sebelum meng-generate grid 4x4 di SystemVerilog.",
         "session_minutes": 60,
-        "sessions_count": 4
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M02"
+        "M05"
       ],
       "resources": [
         {
@@ -498,90 +773,211 @@
           "title": "Efficient Processing of Deep Neural Networks",
           "type": "book",
           "verified": false
+        },
+        {
+          "author": "UC Berkeley BAR",
+          "note": "Reference generator for systolic arrays, double-buffered scratchpads, and both output-stationary and weight-stationary dataflows.",
+          "title": "Gemmini: Agile Systolic Array Generator (ucb-bar/gemmini)",
+          "type": "tool",
+          "url": "https://github.com/ucb-bar/gemmini",
+          "verified": true
         }
       ],
-      "summary": "Stream AI matrix math smoothly through a grid of Processing Elements using weight-stationary dataflow, skewed input timing, and ping-pong double buffering.",
+      "summary": "Alirkan perkalian matriks AI secara mulus melewati grid Processing Element memakai dataflow weight-stationary, input skewing, dan ping-pong double buffering.",
       "theory": {
         "core_concepts": [
-          "Weight-Stationary (WS) Dataflow: Each Processing Element (PE) holds its weight in a local register so the array reuses weights heavily and cuts down slow SRAM reads.",
-          "Triangular Input Skewing: Staggered shift registers delay each row and column so activations and partial sums meet inside every PE on the exact right clock cycle.",
-          "Ping-Pong Double Buffering: Two separate scratchpad banks swap roles—while the array reads Bank A, DMA fills Bank B—so matrix tiles run back to back with no pauses."
+          "Systolic Array seperti ban berjalan pabrik perakitan: tiap pekerja (PE) melakukan 1 hitungan kecil lalu mengoper hasilnya ke tetangga di sebelah tiap detak jam.",
+          "Input Skewing menunda baris bawah secara bertahap agar angka aktivasi bertemu hasil parsial di persimpangan PE pada siklus yang tepat.",
+          "Ping-Pong Buffer memakai dua meja kerja: saat meja A sedang dipakai menghitung, meja B diisi bahan baku untuk gelombang berikutnya."
         ],
-        "key_takeaway": "Systolic arrays reach high math density by passing activations and partial sums directly from neighbor to neighbor using skewed input timing and non-stop ping-pong buffers."
+        "key_takeaway": "Dengan menggunakan ulang data berulang kali antar tetangga PE tanpa bolak-balik ke memori utama, Systolic Array menghasilkan performa komputasi AI yang sangat efisien."
       },
       "tier_id": "T2",
       "title": "AI Matrix Engines: Systolic Arrays & Ping-Pong Buffers"
     },
     {
       "dimensions": [
-        "mental_model",
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M06-D1",
-          "instructions": "Reopen your M03 ROB and run a branch misprediction test while 2 stores are still in flight. Confirm the ROB tail pointer rewinds to its checkpoint in <= 1 cycle without leaking speculative writes.",
+          "duration_minutes": 50,
+          "id": "M08-D1",
+          "instructions": "Pelajari contoh jadi log profiler yang membandingkan throughput GPU (M06) dan Systolic Array (M07) pada perkalian matriks 4x4. Amati sumber utama siklus terbuang di masing-masing arsitektur.",
+          "title": "Contoh Jadi: Membaca Profil Throughput GPU vs AI"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D2",
+          "instructions": "Tambahkan hardware performance counter (`cycle_cnt`, `active_mac_cnt`, `bank_conflict_cnt`) pada modul M06 dan M07. Cetak ringkasan otomatis di akhir simulasi Verilator.",
+          "title": "Menambah Performance Counter Otomatis"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M08-D3",
+          "instructions": "Uji modul GPU (M06) dengan pola akses memori yang memicu konflik bank, lalu ubah tata letak alamat (padding +1) agar konflik turun ke 0. Catat penurunan jumlah siklus.",
+          "title": "Eksperimen Menghilangkan Bank Conflict dengan Padding"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D4",
+          "instructions": "Uji modul Systolic 4x4 (M07) dengan 3 matriks beruntun menggunakan Ping-Pong Buffer. Hitung efisiensi aktual MAC/cycle dibandingkan batas teoritis 16 MAC/cycle.",
+          "title": "Audit Efisiensi MAC/Cycle Matriks Beruntun"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D5",
+          "instructions": "Perbaiki 1 bug umum: sinyal `valid_out` di kolom terakhir Systolic Array terlalu cepat aktif sebelum gelombang skew selesai. Tambahkan deskew/valid-delay sesuai indeks kolom.",
+          "title": "Perbaikan Bug: Sinkronisasi Sinyal Valid Keluaran Systolic"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M08-D6",
+          "instructions": "Tinjau ulang SIMT Stack (M06) dan Skew Buffer (M07) lewat checklist debugging 5 poin. Pastikan seluruh testbench lolos tanpa warning Verilator.",
           "spaced_review_of": [
-            "M03"
+            "M06",
+            "M07"
           ],
-          "title": "M03 Recap: ROB Flush with Stores In Flight"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D2",
-          "instructions": "Implement an 8-entry Store Queue (STQ) with age-ordered lookup (CAM). Test 2 back-to-back stores to the same address followed by a younger load, and confirm the load receives data from the youngest older store in 1 cycle.",
-          "title": "Build Age-Ordered Store-to-Load Forwarding"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D3",
-          "instructions": "Add a 4-bit byte-enable mask and partial-overlap detection to the STQ. Test a full-word store feeding a byte load, a half-word partial overlap (which must stall or replay), and an older store with an unknown address; confirm 0 data corruption.",
-          "title": "Handle Partial Byte Overlaps & Unresolved Addresses"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D4",
-          "instructions": "Build an 8-entry Load Queue (LDQ) that detects memory ordering conflicts. Run a speculative load that jumps ahead of an older store to the same address, and verify `violation_flush` replays the load with the fresh store data.",
-          "title": "Catch Speculative Load Violations & Replay"
+          "title": "Cek Mandiri & Review: Checklist Debug Paralelisme"
         }
       ],
-      "id": "M06",
+      "id": "M08",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Store-to-Load Forwarding simulations achieve a 100% data match across at least 50 random memory transactions compared to a Python golden model (0 mismatches).",
-          "id": "M06-G1"
+          "criterion": "Padding alamat menurunkan jumlah bank conflict pada uji GPU dari >= 3 menjadi 0 konflik.",
+          "id": "M08-G1"
         },
         {
-          "criterion": "A speculative load violation triggers a flush/replay within <= 2 cycles after the store address resolves, producing final values 100% identical to in-order execution.",
-          "id": "M06-G2"
-        },
-        {
-          "criterion": "Your LSQ synthesizes cleanly in Yosys with 0 inferred latches, and the full testbench completes in <= 10 seconds.",
-          "id": "M06-G3"
+          "criterion": "Efisiensi steady-state Systolic Array 4x4 pada 3 matriks beruntun mencapai >= 85% dari 16 MAC/cycle.",
+          "id": "M08-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Build an 8-entry LDQ and 8-entry STQ in synthesis-ready SystemVerilog (0 inferred latches).",
-          "Support a 4-bit byte-enable mask and safe stall/replay on partial byte overlaps.",
-          "Split the build across three 60-minute sessions (STQ+Forwarding, LDQ+Violations, ROB Integration)."
+          "Wajib melampirkan log counter otomatis dari Verilator untuk kedua arsitektur.",
+          "0 warning lint saat kompilasi Verilator (`--lint-only`)."
         ],
-        "description": "Build an 8-entry Load Queue and 8-entry Store Queue supporting byte-masked Store-to-Load Forwarding, early speculative loads, and clean flush/replay. Connect the module to your M03 ROB interface.",
-        "title": "8-Entry Out-of-Order LSQ with Forwarding & Replay"
+        "description": "Bangun suite benchmarking dan debugging untuk mengukur serta mengoptimalkan bottleneck pada inti GPU dan Systolic Array.",
+        "title": "Profiler & Debugger Bottleneck GPU-AI"
+      },
+      "pedagogy": {
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Modul jembatan ini mengasah insting diagnostik performa sebelum masuk ke Tier 3 (Memory Ordering & Capstone).",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M06",
+        "M07"
+      ],
+      "resources": [
+        {
+          "author": "NVIDIA Corporation",
+          "note": "The Hardware Implementation and Shared Memory Bank Conflicts sections explain address-to-32-bank mapping, broadcasts, and conflict serialization.",
+          "title": "NVIDIA CUDA C++ Programming Guide",
+          "type": "docs",
+          "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html",
+          "verified": true
+        },
+        {
+          "note": "Official guide for compiling SystemVerilog to C++ simulations, dumping waveforms, and tuning speed on Linux/WSL2.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
+        }
+      ],
+      "summary": "Ukur dan perbaiki bottleneck nyata pada percabangan GPU, konflik bank memori, dan sinkronisasi skew Systolic Array menggunakan performance counter.",
+      "theory": {
+        "core_concepts": [
+          "Hardware performance counter seperti speedometer dan indikator bensin di dasbor yang menunjukkan di mana persisnya waktu terbuang.",
+          "Padding memori menggeser posisi data sebesar 1 slot agar akses kolom tidak lagi menumpuk di bank yang sama."
+        ],
+        "key_takeaway": "Mengukur langsung lewat counter selalu mengalahkan tebakan; satu perbaikan kecil seperti padding atau sinkronisasi valid bisa melesatkan efisiensi hardware secara drastis."
+      },
+      "tier_id": "T2",
+      "title": "Bridge & Debug: GPU Divergence & Systolic Skew Timing Check"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M09-D1",
+          "instructions": "Pelajari contoh jadi antrean Store Queue (SQ) dan Load Queue (LQ) saat instruksi `LD` membaca alamat yang baru saja ditulis `ST` yang belum masuk memori utama. Amati bagaimana Store-to-Load Forwarding mengirim data langsung.",
+          "title": "Contoh Jadi: Store-to-Load Forwarding di LSQ"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M09-D2",
+          "instructions": "Bangun Store Queue (SQ) 4-entry berurutan usia (age-ordered) yang menyimpan alamat, data, dan byte-mask 4-bit. Pastikan data hanya dikirim ke memori utama saat instruksi ST mencapai head ROB.",
+          "title": "Implementasi Age-Ordered Store Queue (SQ)"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M09-D3",
+          "instructions": "Tambahkan komparator alamat pada Load Queue (LQ) untuk mencocokkan alamat Load terhadap semua Store yang lebih tua di SQ. Pilih entry Store paling muda (youngest older store) jika ada beberapa yang cocok.",
+          "title": "Logika Pencarian Youngest Older Store"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M09-D4",
+          "instructions": "Implementasi Store-to-Load Forwarding per-byte memakai byte-mask 4-bit. Jika hanya sebagian byte yang cocok (partial overlap), picu stall sementara sampai Store selesai ke memori.",
+          "title": "Forwarding Per-Byte & Penanganan Partial Overlap"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D5",
+          "instructions": "Perbaiki 1 bug umum: Load mengambil data dari Store yang lebih muda darinya karena lupa membandingkan usia ROB. Tambahkan pemeriksaan usia berbasis ROB index.",
+          "title": "Perbaikan Bug: Filter Usia ROB pada Forwarding"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M09-D6",
+          "instructions": "Tinjau ulang integrasi ROB (M05) dengan LSQ pada 30 pasangan acak Store dan Load ke alamat yang sama. Verifikasi bahwa 100% nilai Load cocok dengan urutan program.",
+          "spaced_review_of": [
+            "M05"
+          ],
+          "title": "Cek Mandiri & Review: Konsistensi Memori LSQ + ROB"
+        }
+      ],
+      "id": "M09",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "100% dari 30 skenario uji Store-to-Load (termasuk 2 Store ke alamat sama) mengembalikan data dari Store paling muda yang lebih tua.",
+          "id": "M09-G1"
+        },
+        {
+          "criterion": "0 Store spekulatif pernah menulis ke memori utama sebelum mencapai status commit di head ROB.",
+          "id": "M09-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "4-entry LQ dan 4-entry SQ dengan dukungan byte-mask 4-bit.",
+          "Wajib mendukung forwarding penuh dan stall aman untuk partial overlap."
+        ],
+        "description": "Bangun Load/Store Queue (LSQ) berurutan usia yang menjaga akurasi pembacaan dan penulisan memori pada eksekusi Out-of-Order.",
+        "title": "Age-Ordered Load/Store Queue (LSQ) 4-Entry"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 3,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Use your ROB tail-pointer rollback from M03 as a quick 15-minute warm-up in Drill 1 before building age-ordered CAM lookups in the Store Queue and violation checks in the Load Queue.",
+        "scaffolding_note": "Fokus pada 4 entry saja agar logika prioritas 'youngest older store' mudah digambar dan diverifikasi.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M03"
+        "M05"
       ],
       "resources": [
         {
@@ -593,24 +989,130 @@
         },
         {
           "author": "UC Berkeley Architecture Research",
-          "note": "Official RISC-V BOOM core docs; check The Load/Store Unit (LSU) section for real LDQ, STQ, disambiguation, and forwarding hardware details.",
-          "title": "RISCV-BOOM Documentation",
+          "note": "Real-world architectural guide showing how the RAT, Free List, and Physical Register File (PRF) work inside an Out-of-Order RISC-V core.",
+          "title": "UC Berkeley BOOM Documentation - Rename Stage",
           "type": "docs",
           "url": "https://docs.boom-core.org/",
           "verified": true
         }
       ],
-      "summary": "Keep out-of-order memory loads and stores accurate using an age-ordered Load/Store Queue (LSQ), byte-masked Store-to-Load Forwarding, and speculative replay.",
+      "summary": "Jaga urutan baca dan tulis memori Out-of-Order tetap akurat memakai Load/Store Queue (LSQ) berurutan usia, Store-to-Load Forwarding, dan replay spekulatif.",
       "theory": {
         "core_concepts": [
-          "Age-Ordered Load/Store Queue (LDQ/STQ): Age tags (ROB indices) track original program order so memory operations can run out of order without scrambling results.",
-          "Byte-Masked Store-to-Load Forwarding: A load pulls data straight from the youngest older store in the STQ using a byte-enable mask instead of waiting for a slow cache write.",
-          "Speculative Load Bypassing & Replay: A load can read memory early before older store addresses finish computing, triggering a fast replay or flush if an address turns out to match."
+          "Load/Store Queue (LSQ) seperti buku nota kasir sementara: sebelum uang disetor ke brankas (memori), kasir mengecek nota terbaru dulu jika ada yang bertanya saldo.",
+          "Store-to-Load Forwarding mengirim data langsung dari Store yang belum commit ke Load yang lebih muda di alamat sama.",
+          "Memory Disambiguation mencegah Load membaca data basi jika alamat Store yang lebih tua belum selesai dihitung."
         ],
-        "key_takeaway": "A Load/Store Queue preserves program order for out-of-order memory ops by forwarding data from the youngest older store and replaying loads if an earlier store's address resolves late."
+        "key_takeaway": "Register mudah dinamai ulang karena jumlahnya sedikit, tetapi memori diakses lewat alamat dinamis sehingga LSQ wajib menjaga urutan baca-tulis tetap konsisten."
       },
       "tier_id": "T3",
       "title": "Keeping Memory in Order (Load/Store Queue & Forwarding)"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M10-D1",
+          "instructions": "Pelajari contoh jadi skenario Memory Ordering Violation: Load spekulatif jalan duluan sebelum alamat Store yang lebih tua diketahui, lalu ternyata alamatnya sama. Amati sinyal replay yang memicu pengulangan Load.",
+          "title": "Contoh Jadi: Deteksi Pelanggaran Urutan Memori"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D2",
+          "instructions": "Tambahkan detektor Memory Ordering Violation pada LSQ (M09) saat alamat Store akhirnya terhitung. Pastikan sinyal `replay_req` aktif jika ada Load lebih muda yang sudah telanjur selesai di alamat sama.",
+          "title": "Implementasi Detektor & Sinyal Replay LSQ"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M10-D3",
+          "instructions": "Jalankan sintesis struktural dengan Yosys (`read_verilog -sv; synth; stat`) pada modul LSQ dan Systolic 4x4. Periksa laporan agar tidak ada inferred latch atau combinational loop.",
+          "title": "Pemeriksaan Netlist & Latch dengan Yosys"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D4",
+          "instructions": "Rancang peta integrasi antarmuka (valid/ready handshake) untuk menggabungkan Scratchpad Double-Buffer dengan grid Systolic 8x8 persiapan Capstone. Validasi lebar bit alamat dan data.",
+          "title": "Desain Kontrak Antarmuka Capstone 8x8"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D5",
+          "instructions": "Perbaiki 1 bug umum: blok `always_comb` di detektor replay tidak menetapkan nilai default `replay_req = 1'b0` sehingga Yosys melaporkan inferred latch. Tambahkan nilai default di baris pertama.",
+          "title": "Perbaikan Bug: Menghapus Inferred Latch di Yosys"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M10-D6",
+          "instructions": "Tinjau ulang checklist counter (M08) dan LSQ (M09) dalam 1 sesi regresi otomatis. Pastikan seluruh modul lolos Verilator lint dan Yosys tanpa error.",
+          "spaced_review_of": [
+            "M08",
+            "M09"
+          ],
+          "title": "Cek Mandiri & Review: Regresi Pra-Capstone"
+        }
+      ],
+      "id": "M10",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Detektor replay menangkap 100% (10/10) kasus uji Memory Ordering Violation dan menghasilkan data akhir akurat.",
+          "id": "M10-G1"
+        },
+        {
+          "criterion": "Laporan sintesis Yosys menunjukkan 0 inferred latch dan 0 combinational loop pada modul LSQ dan Systolic.",
+          "id": "M10-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib lulus uji sintesis Yosys (`0 latch`) dan lint Verilator (`0 warning`).",
+          "Menghasilkan diagram/dokumen kontrak sinyal valid/ready untuk Capstone M11."
+        ],
+        "description": "Lengkapi LSQ dengan mekanisme replay spekulatif dan jalankan audit sintesis Yosys sebagai gerbang kesiapan menuju Capstone 8x8.",
+        "title": "Audit Replay LSQ & Sintesis Yosys Pra-Capstone"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Modul jembatan terakhir ini memastikan semua blok bangunan bersih secara sintesis sebelum dirakit menjadi sistem 8x8.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M08",
+        "M09"
+      ],
+      "resources": [
+        {
+          "note": "Official open-source RTL synthesis docs for checking structural netlists and catching latches or combinational loops.",
+          "title": "YosysHQ: Yosys Open SYnthesis Suite",
+          "type": "docs",
+          "url": "https://yosyshq.net/yosys/",
+          "verified": true
+        },
+        {
+          "note": "Official guide for compiling SystemVerilog to C++ simulations, dumping waveforms, and tuning speed on Linux/WSL2.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/index.html",
+          "verified": true
+        }
+      ],
+      "summary": "Tangani pelanggaran urutan memori lewat replay spekulatif dan audit kebersihan RTL dengan Yosys sebelum merakit Capstone 8x8.",
+      "theory": {
+        "core_concepts": [
+          "Memory replay seperti mengulang baca satu paragraf buku setelah sadar ada catatan revisi penting di halaman sebelumnya.",
+          "Sintesis Yosys memeriksa apakah kode RTL bisa diubah menjadi gerbang logika nyata tanpa rangkaian aneh seperti latch tak sengaja."
+        ],
+        "key_takeaway": "Kode yang lolos simulasi belum tentu sehat sebagai chip; pemeriksaan replay dan sintesis struktural memastikan desain siap diintegrasikan dalam skala penuh."
+      },
+      "tier_id": "T3",
+      "title": "Bridge & Debug: Memory Replay, LSQ Aliasing & Synthesis Check"
     },
     {
       "dimensions": [
@@ -620,72 +1122,79 @@
       ],
       "drills": [
         {
-          "duration_minutes": 45,
-          "id": "M07-D1",
-          "instructions": "Test a 1x8 pipelined MAC lane using BF16 fused multiply-add (FMA) units fed from a scratchpad bank. Check the waveform to confirm steady latency and 0 idle bubbles for 64 consecutive cycles while `valid=1`.",
-          "spaced_review_of": [
-            "M04",
-            "M05",
-            "M06"
-          ],
-          "title": "M04–M06 Recap: Verify a 1x8 BF16 MAC Lane"
-        },
-        {
-          "duration_minutes": 60,
-          "id": "M07-D2",
-          "instructions": "Build an 8x8 Output-Stationary Systolic Array with skewed input FIFOs/registers along the left (A) and top (B) edges. Simulate an 8x8 matrix multiply and verify all 64 PEs compute together during steady state.",
-          "title": "Build the 8x8 Systolic Grid & Skewed Input Feeders"
-        },
-        {
-          "duration_minutes": 60,
-          "id": "M07-D3",
-          "instructions": "Build a 2-bank double-buffered ping-pong scratchpad with a read/write arbiter. Test swapping banks smoothly as the feeder fills Bank B while the array reads Bank A with 0 stall cycles.",
-          "title": "Add the 2-Bank Ping-Pong Scratchpad"
-        },
-        {
           "duration_minutes": 50,
-          "id": "M07-D4",
-          "instructions": "Add pipeline checkpoint and flush control for clean state recovery when an abort occurs mid-tile. Run Yosys synthesis to log cell counts and confirm 0 inferred latches and 0 combinational loops.",
-          "title": "Add Precise State Recovery & Run Yosys Checks"
+          "id": "M11-D1",
+          "instructions": "Pelajari contoh jadi arsitektur top-level 8x8 Systolic GEMM Core beserta blok Ping-Pong Scratchpad, Skew Buffer, dan Control FSM. Peta seluruh sinyal kontrol antar modul.",
+          "title": "Contoh Jadi: Blueprint Top-Level 8x8 GEMM Core"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D2",
+          "instructions": "Skalakan grid Systolic Array dari 4x4 (M07) menjadi 8x8 (64 PE INT8 MAC) menggunakan `generate for`. Verifikasi koneksi horizontal aktivasi dan vertikal psum di Verilator.",
+          "title": "Ekspansi Grid Systolic 8x8 (64 PE)"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D3",
+          "instructions": "Hubungkan Skew Buffer 8-baris dan Ping-Pong Double-Buffered Scratchpad ke grid 8x8. Uji pemuatan bobot dan aliran 2 matriks 8x8 secara beruntun.",
+          "title": "Integrasi Skew Buffer & Ping-Pong Scratchpad 8x8"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D4",
+          "instructions": "Tambahkan Control FSM dengan kemampuan pemulihan state presisi (clean abort/reset saat error) dan live counter MAC/cycle. Cetak laporan throughput otomatis di akhir simulasi.",
+          "title": "Control FSM, Live MAC Counter & Clean Recovery"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D5",
+          "instructions": "Perbaiki 1 bug umum: akumulator 16-bit meluap (overflow) saat menjumlahkan 8 perkalian INT8 ekstrem (-128 x -128). Pastikan jalur psum memakai lebar minimal 24-bit atau 32-bit signed.",
+          "title": "Perbaikan Bug: Overflow Akumulator Signed 8x8"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D6",
+          "instructions": "Jalankan uji penuh 5 matriks 8x8 acak di Verilator dan audit sintesis akhir di Yosys. Tinjau ulang seluruh pilar L8A (M10) dan dokumentasikan hasil benchmark akhir.",
+          "spaced_review_of": [
+            "M10"
+          ],
+          "title": "Cek Mandiri & Review: Verifikasi Akhir & Sintesis Capstone"
         }
       ],
-      "id": "M07",
+      "id": "M11",
       "is_capstone": true,
       "mastery_gates": [
         {
-          "criterion": "Your 8x8 matrix multiply simulation (at least 4 tiles) reaches steady-state throughput >= 56 MAC/cycle (>= 87.5% of peak) with 0 mismatches against a Python golden model.",
-          "id": "M07-G1"
+          "criterion": "100% dari 320 elemen keluaran (5 matriks 8x8 acak) cocok tepat (0 error) dengan model referensi GEMM INT8.",
+          "id": "M11-G1"
         },
         {
-          "criterion": "Injecting an abort or exception on a random cycle triggers precise state recovery within <= 4 cycles with 0 data corruption on completed tiles.",
-          "id": "M07-G2"
+          "criterion": "Live performance counter mencatat throughput steady-state >= 54 MAC/cycle (>= 84% dari puncak 64 MAC/cycle).",
+          "id": "M11-G2"
         },
         {
-          "criterion": "Full RTL synthesis in Yosys finishes with exit code 0, 0 inferred latches, and 0 combinational loops.",
-          "id": "M07-G3"
+          "criterion": "Sintesis Yosys pada top-level 8x8 GEMM Core selesai dengan 0 inferred latch dan 0 combinational loop.",
+          "id": "M11-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Split the capstone across six 60-minute sessions (Interface, 8x8 Array, Skewed Feeder, Ping-Pong, Recovery, Yosys).",
-          "Simulate and synthesize using Verilator, Yosys, Surfer, and Python 3.",
-          "Use a procedural C++ or Python-driven testbench paired with a Python golden model."
+          "64 PE INT8 Weight-Stationary dengan akumulator 32-bit signed.",
+          "Wajib menyertakan Ping-Pong Scratchpad, Skew Buffer 8-baris, live MAC/cycle counter, dan lolos Yosys 0-latch."
         ],
-        "description": "Build and verify a complete 8x8 Pipelined Systolic GEMM Core featuring a double-buffered scratchpad, skewed input feeders, a live MAC/cycle throughput counter, and precise state recovery. Check numerical accuracy against a NumPy golden model and synthesize cleanly in Yosys.",
-        "title": "8x8 Pipelined Systolic GEMM Core with Double-Buffered Scratchpad"
+        "description": "Rakit dan verifikasi 8x8 Pipelined Systolic GEMM Core lengkap sebagai proyek puncak Level 8A.",
+        "title": "Level 8A Capstone: 8x8 Pipelined Systolic GEMM Core"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 6,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Scale your 1x8 MAC lane up to a full 8x8 grid in Drills 1 and 2 before adding the ping-pong scratchpad in Drill 3 and abort recovery in Drill 4.",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Gunakan modul-modul teruji dari M07, M08, dan M10 sebagai fondasi sehingga fokus Capstone ada pada integrasi dan verifikasi sistem penuh.",
         "session_minutes": 60,
-        "sessions_count": 6
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M04",
-        "M05",
-        "M06"
+        "M10"
       ],
       "resources": [
         {
@@ -697,7 +1206,6 @@
           "verified": true
         },
         {
-          "author": "Verilator Project",
           "note": "Official guide for compiling SystemVerilog to C++ simulations, dumping waveforms, and tuning speed on Linux/WSL2.",
           "title": "Verilator User's Guide",
           "type": "docs",
@@ -705,7 +1213,6 @@
           "verified": true
         },
         {
-          "author": "YosysHQ",
           "note": "Official open-source RTL synthesis docs for checking structural netlists and catching latches or combinational loops.",
           "title": "YosysHQ: Yosys Open SYnthesis Suite",
           "type": "docs",
@@ -713,14 +1220,13 @@
           "verified": true
         }
       ],
-      "summary": "Bring everything together in an 8x8 Pipelined Systolic GEMM Core featuring a double-buffered scratchpad, skewed input feeding, live MAC/cycle counting, and precise state recovery.",
+      "summary": "Satukan seluruh teknik Level 8A dalam 8x8 Pipelined Systolic GEMM Core dengan scratchpad double-buffered, input skewing, penghitung MAC/cycle langsung, dan pemulihan state presisi.",
       "theory": {
         "core_concepts": [
-          "Output-Stationary 8x8 Dataflow: Accumulating partial sums inside each PE while streaming skewed A and B inputs keeps all 64 PEs busy in parallel without stalling.",
-          "Ping-Pong Scratchpad Arbitration: Separating array reads from DMA fills across two banks hides memory wait times so tile computation never stops.",
-          "Precise Tile Recovery: Checkpoint and flush control restores clean architectural state if an abort or exception hits mid-tile."
+          "Integrasi sistem 8x8 seperti memimpin orkestra: memori, skew buffer, 64 PE, dan FSM kontrol harus bergerak dalam satu ketukan jam yang serempak.",
+          "Sizing lebar bit akumulator mencegah hasil penjumlahan angka besar terpotong dan merusak akurasi inferensi AI."
         ],
-        "key_takeaway": "An 8x8 systolic engine hits peak math speed only when skewed input streams, ping-pong scratchpads, and recovery checkpoints work together with zero idle bubbles between tiles."
+        "key_takeaway": "Dengan menggabungkan pipelining, buffering ganda, counter performa, dan sintesis bersih, kamu telah membangun akselerator matriks AI yang siap diuji layaknya desain industri."
       },
       "tier_id": "T3",
       "title": "Level 8A Capstone: 8x8 Systolic GEMM / Mini OoO Core"

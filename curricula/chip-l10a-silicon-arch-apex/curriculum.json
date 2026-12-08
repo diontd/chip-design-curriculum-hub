@@ -46,61 +46,73 @@
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 45,
+          "duration_minutes": 50,
           "id": "M01-D1",
-          "instructions": "Pick one target block (a Matrix-Multiply Tile or a Coherent Cache Controller). Build a stage-by-stage delay table (Latency Breakdown in clock cycles) and calculate both peak and steady data flow (Sustained Bandwidth at 75% bus efficiency). Check that your steady bandwidth meets your speed goal with zero 'TBD' placeholders left.",
-          "title": "Build Your Speed & Data-Flow Budget Table"
+          "instructions": "Pelajari contoh jadi dokumen Arch Spec 2 halaman untuk modul antrean data sederhana. Tandai 4 bagian wajib: target kecepatan, antarmuka port, anggaran daya, dan kasus batas.",
+          "title": "Contoh Jadi: Bedah Blueprint Arch Spec Sederhana"
         },
         {
-          "duration_minutes": 45,
+          "duration_minutes": 55,
           "id": "M01-D2",
-          "instructions": "List at least 8 core interface wires (clock, reset, valid/ready or credit-based signals, data, and status). Add clear pause rules (backpressure) for when ready=0 lasts 10 cycles in a row, and tag every wire with its exact clock and reset domain.",
-          "title": "Define Wire Connections & Pause Rules"
+          "instructions": "Tulis ulang daftar port input-output subsistem flagship Anda dalam tabel 5 kolom. Sertakan lebar bit dan arah sinyal untuk setiap port.",
+          "title": "Memetakan Tabel Port Input-Output Subsistem"
         },
         {
-          "duration_minutes": 45,
+          "duration_minutes": 55,
           "id": "M01-D3",
-          "instructions": "Build a trap table (Hazard & Corner-Case Matrix) with at least 5 risky scenarios—such as reading and writing the same spot at once, full buffers, mid-task clears (flush), blocked traffic (starvation), and active reset. Include Trigger, Impact, and Resolution columns you can test later with assertions (SVA) or simulation.",
-          "title": "Map Out Edge-Case Traps (Hazard Matrix)"
+          "instructions": "Gambar diagram blok tingkat atas yang menghubungkan 3 hingga 4 sub-blok utama chip Anda. Beri label jalur data utama dan sinyal kontrol di setiap panah.",
+          "title": "Menggambar Diagram Blok & Aliran Data Utama"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M01-D4",
+          "instructions": "Susun tabel 5 kasus batas ekstrem seperti antrean penuh, reset mendadak, dan paket data kosong. Tentukan respons keluaran yang diharapkan pada setiap kondisi.",
+          "title": "Mendaftar 5 Kasus Batas (Edge-Case Traps)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D5",
+          "instructions": "Perbaiki 1 bug spesifikasi umum pada draf contoh yang lupa mendefinisikan perilaku sinyal valid saat reset aktif. Tambahkan aturan reset sinkron yang tegas ke dokumen.",
+          "title": "Bug-Fix: Menutup Celah Perilaku Reset pada Spec"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M01-D6",
+          "instructions": "Periksa ulang seluruh dokumen Arch Spec Anda menggunakan daftar periksa 6 poin kelengkapan. Pastikan tidak ada port tanpa lebar bit atau target angka yang kosong.",
+          "title": "Mini-Check: Audit Kelengkapan Blueprint Arch Spec"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Blueprint document includes >= 3 quantitative tables (Latency, Bandwidth, Power Budget) with 0 'TBD' entries.",
+          "criterion": "Dokumen Arch Spec selesai dengan minimal 4 bagian inti (blok diagram, tabel port lengkap, target kecepatan dalam MHz, dan minimal 5 kasus batas) tanpa satu pun kolom kosong.",
           "id": "M01-G1"
         },
         {
-          "criterion": "Hazard Matrix documents >= 5 corner-case scenarios, each with a verifiable Trigger, Impact, and Resolution.",
+          "criterion": "Semua port pada diagram blok cocok 100% (0 selisih nama atau lebar bit) dengan tabel antarmuka di dokumen spesifikasi.",
           "id": "M01-G2"
-        },
-        {
-          "criterion": "100% of main interface ports define direction, bit width, clock/reset domain, and handshake rules.",
-          "id": "M01-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Save in clean Markdown format, ready to commit to your project repo.",
-          "Complete across 3 focused 60-minute sessions.",
-          "Keep all speed and power math consistent (bus width x clock speed = peak bandwidth)."
+          "Maksimal 3 halaman ringkas agar mudah ditinjau tim.",
+          "Wajib mencantumkan target frekuensi 500 MHz dan minimal 5 skenario kasus batas."
         ],
-        "description": "Write a complete Microarchitectural Specification (uArch Spec v1.0) for one core tile in your final project. Include an Executive Summary, Block Diagram, Interface List, Latency/Bandwidth/Power Budgets, and Hazard Matrix.",
-        "title": "Microarchitectural Spec v1.0 for Your Flagship Tile"
+        "description": "Susun versi pertama dokumen Microarchitectural Spec untuk subsistem chip flagship Anda lengkap dengan diagram blok dan tabel port.",
+        "title": "Draf v1 Blueprint Arsitektur Subsistem Flagship"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start with an industry-style blueprint template (Overview, Interface, Datapath, Performance/Power Budgets, and Hazard Matrix). That way you can dive straight into filling in real numbers and rules instead of staring at a blank page.",
+        "scaffolding_note": "Mulai dari contoh spesifikasi pendek agar pemula melihat bentuk nyata dokumen arsitektur sebelum menulis sendiri.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [],
       "resources": [
@@ -112,79 +124,289 @@
           "verified": true
         }
       ],
-      "summary": "Write an industry-style architecture blueprint (Microarchitectural Spec) covering speed, data flow, power budgets, and edge-case traps.",
+      "summary": "Menulis blueprint arsitektur chip (Microarchitectural Spec) yang menetapkan target kecepatan, aliran data, anggaran daya, dan jebakan kasus batas.",
       "theory": {
         "core_concepts": [
-          "Speed, Data Flow & Power Budgets (Latency, Bandwidth & Power): Set clear number limits for delay (cycles), peak vs. steady data flow, and power caps before writing a single line of chip code (RTL).",
-          "Connection Rules & Traffic Pauses (Interface & Backpressure Contracts): Spell out how blocks shake hands (valid/ready or credit-based), which clock and reset each wire uses, and what happens when traffic pauses or clears out (stall and flush).",
-          "Edge-Case Trap Table (Hazard & Corner-Case Matrix): Map out tricky moments—like reading and writing at the same time, gridlock (deadlock), or mid-task resets—along with how your design safely handles each one."
+          "Analogi perangkat lunak: Arch Spec seperti dokumen desain API sebelum menulis kode backend agar semua tim sepakat pada kontrak data.",
+          "Diagram blok memisahkan jalur data (datapath) dari jalur kendali (control path) sehingga alur sinyal mudah dilacak.",
+          "Kasus batas (edge cases) seperti antrean penuh atau reset mendadak harus dikunci di awal sebelum menulis satu baris RTL pun."
         ],
-        "key_takeaway": "A crisp architecture blueprint locks in your speed, power, and safety rules early, keeping your logic, tests, and physical layout aligned without costly do-overs."
+        "key_takeaway": "Blueprint arsitektur yang jelas mencegah perubahan desain mahal di tahap akhir karena semua angka target dan kasus batas sudah dikunci sejak hari pertama."
       },
       "tier_id": "T1",
-      "title": "Writing Your Chip's Architecture Blueprint"
+      "title": "Menulis Blueprint Arsitektur Chip (Arch Spec)"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 45,
+          "duration_minutes": 50,
           "id": "M02-D1",
-          "instructions": "Build a 2-flop synchronizer and a Gray-code Async FIFO (depth 8, 32-bit wide) between clk_core (500 MHz) and clk_noc (250 MHz). Run 10,000 random transfers in simulation and prove 0 corrupted data and 0 rule failures in formal verification (BMC depth 30).",
-          "title": "Build & Check a Clock-Crossing Buffer (CDC & Async FIFO)"
+          "instructions": "Pelajari contoh jadi lembar hitung throughput dan latensi untuk pipa pemrosesan 3 tahap. Perhatikan cara menghitung jumlah siklus clock dari input masuk hingga output keluar.",
+          "title": "Contoh Jadi: Hitung Throughput & Latensi 3 Tahap"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D2",
+          "instructions": "Hitung target throughput subsistem Anda dalam satuan transaksi per siklus pada frekuensi 500 MHz. Catat batas latensi maksimum dalam nanodetik (ns).",
+          "title": "Menghitung Target Throughput & Batas Latensi"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D3",
+          "instructions": "Bagi total anggaran daya dinamis subsistem ke 3 blok terbesar dalam bentuk persentase. Pastikan total alokasi seluruh blok tepat 100%.",
+          "title": "Membagi Anggaran Daya Dinamis per Blok"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M02-D4",
+          "instructions": "Tentukan ukuran buffer antrean minimum agar aliran data tidak tersendat saat konsumen berhenti selama 4 siklus. Tuliskan rumus perhitungannya di Arch Spec.",
+          "title": "Menentukan Ukuran Buffer Antrean Minimum"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D5",
+          "instructions": "Perbaiki 1 bug perencanaan umum di mana ukuran buffer terlalu kecil sehingga memicu backpressure setiap 2 siklus. Naikkan kedalaman buffer sesuai rumus bandwidth-delay.",
+          "title": "Bug-Fix: Memperbaiki Buffer Kekecilan Pemicu Macet"
         },
         {
           "duration_minutes": 50,
-          "id": "M02-D2",
-          "instructions": "Add latch-based Integrated Clock Gating (ICG) to idle 64-bit pipeline register groups. Synthesize your code with Yosys and check in OpenSTA that setup/hold timing margin (slack) on the ICG enable path is >= 0.0 ns and ungated registers drop by >= 70%.",
-          "title": "Add Smart Clock Shutoff (ICG) with Yosys & OpenSTA"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M02-D3",
-          "instructions": "Add input clamping (AND/MUX operand isolation) to a 32-bit ALU/multiplier datapath when idle. Compare signal toggle activity (.vcd recording) on a 50% idle workload, aiming for a >= 25% toggle drop with <= 5% extra chip area.",
-          "title": "Freeze Idle Inputs (Operand Isolation) & Measure Power Savings"
+          "id": "M02-D6",
+          "instructions": "Cocokkan kembali tabel anggaran daya dan throughput dengan diagram blok dari M01. Pastikan setiap blok yang memproses data punya alokasi siklus dan daya yang masuk akal.",
+          "title": "Mini-Check: Konsistensi Angka PPA di Blueprint"
         }
       ],
       "id": "M02",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Async FIFO (500 MHz <-> 250 MHz) passes 10,000 simulated transactions with 0 errors and a formal proof with 0 counterexamples (BMC depth >= 30).",
+          "criterion": "Lembar anggaran kuantitatif memuat angka throughput (transaksi/siklus), latensi maksimum (ns), dan pembagian daya total tepat 100% across semua sub-blok.",
           "id": "M02-G1"
         },
         {
-          "criterion": "Yosys synthesis and OpenSTA report >= 70% of registers clock-gated via ICG with WNS >= 0.0 ns on enable paths.",
+          "criterion": "Ukuran buffer antrean terhitung secara matematis dan mampu menampung jeda konsumen minimal 4 siklus tanpa kehilangan data (0 drop).",
           "id": "M02-G2"
-        },
-        {
-          "criterion": "Operand isolation reduces switching activity by >= 25% on a 50% idle workload with <= 5% area overhead.",
-          "id": "M02-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Complete across 3 focused 60-minute sessions on WSL2 Ubuntu (16 GB RAM).",
-          "Include at least 2 independent clock domains bridged by an Async FIFO.",
-          "Include a before-and-after report comparing area, timing, and signal switching activity."
+          "Gunakan tabel sederhana dengan satuan jelas (MHz, ns, mW, dan persentase).",
+          "Semua angka harus konsisten dengan diagram blok M01."
         ],
-        "description": "Wrap your M01 compute tile inside a dual-clock SoC shell (500 MHz and 250 MHz). Wire in an Async FIFO clock crossing, architectural clock gating (ICG), and datapath operand isolation.",
-        "title": "Dual-Clock Low-Power Compute Tile Wrapper"
+        "description": "Lengkapi dokumen Arch Spec dengan bab anggaran kuantitatif yang mencakup throughput, latensi, kedalaman buffer, dan alokasi daya per blok.",
+        "title": "Bab Anggaran Kuantitatif PPA & Buffer Subsistem"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "cognitive_load": "ringan",
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start from your working single-clock M01 module in Verilator/SymbiYosys. Add one clock-crossing boundary first in Drill 1, then layer in clock gating and input clamping one step at a time.",
+        "scaffolding_note": "Jembatan antara spesifikasi konseptual dan penulisan RTL agar pemula terbiasa memakai angka nyata sebelum mengode.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
         "M01"
+      ],
+      "resources": [
+        {
+          "author": "John L. Hennessy, David A. Patterson",
+          "note": "Classic go-to guide for using hard numbers to plan delay, data-flow budgets, and power-vs-speed trade-offs.",
+          "title": "Computer Architecture: A Quantitative Approach",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "author": "Michael Keating, David Flynn, Robert Aitken, Alan Gibbons, Kaijian Shi",
+          "note": "Industry-standard playbook for cutting active chip power with clock gating and operand isolation.",
+          "title": "Low Power Methodology Manual (LPMM): For System-on-Chip Design",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Menerjemahkan blueprint menjadi angka konkret: target throughput, batas latensi, kedalaman buffer, dan pembagian anggaran daya per blok.",
+      "theory": {
+        "core_concepts": [
+          "Analogi dunia nyata: Throughput seperti jumlah mobil yang lewat gerbang tol per menit, sedangkan latensi adalah waktu tempuh 1 mobil dari masuk hingga keluar.",
+          "Buffer berfungsi sebagai ruang tunggu sementara agar perbedaan kecepatan pengirim dan penerima tidak membuang data.",
+          "Anggaran daya sejak awal mencegah desain yang cepat di atas kertas tetapi terlalu panas saat dijalankan."
+        ],
+        "key_takeaway": "Keputusan arsitektur yang baik selalu bertumpu pada angka terukur untuk kecepatan, ruang tunggu data, dan batas daya."
+      },
+      "tier_id": "T1",
+      "title": "Memetakan Throughput, Latensi & Anggaran Daya"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M03-D1",
+          "instructions": "Pelajari contoh jadi modul 2-flop synchronizer dalam SystemVerilog untuk sinyal 1-bit antar dua clock berbeda. Amati urutan dua register berantai yang menstabilkan sinyal.",
+          "title": "Contoh Jadi: Bedah Modul 2-Flop Synchronizer"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D2",
+          "instructions": "Tulis modul 2-flop synchronizer sendiri untuk sinyal kontrol 1-bit yang berpindah dari domain clock A ke clock B. Tambahkan komentar penanda domain clock pada setiap sinyal.",
+          "title": "Menulis 2-Flop Synchronizer untuk Sinyal Kontrol"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M03-D3",
+          "instructions": "Implementasikan antarmuka handshake req-ack sederhana agar pulsa 1-siklus dari clock cepat tidak terlewat di clock lambat. Uji perilaku sinyal dengan tabel transisi status.",
+          "title": "Membangun Handshake Req-Ack Antar Clock"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M03-D4",
+          "instructions": "Hubungkan FIFO asinkron berbasis kode Gray untuk memindahkan bus data multi-bit antar dua domain clock. Pastikan pointer baca dan tulis hanya berubah 1 bit per langkah.",
+          "title": "Menyambungkan Bus Multi-Bit dengan Gray-Code FIFO"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D5",
+          "instructions": "Perbaiki 1 bug CDC umum di mana bus data 8-bit dilewatkan langsung ke 2-flop synchronizer tanpa kode Gray. Ganti jalur tersebut menggunakan antarmuka handshake atau FIFO asinkron.",
+          "title": "Bug-Fix: Menghapus Sinkronisasi Bus Multi-Bit Berbahaya"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M03-D6",
+          "instructions": "Audit seluruh sinyal lintas-clock pada kode RTL Anda memakai daftar periksa 4 aturan CDC. Pastikan 0 sinyal lintas-clock yang tidak disinkronkan.",
+          "title": "Mini-Check: Audit 4 Aturan Sinyal Lintas-Clock"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "100% sinyal kontrol 1-bit lintas domain clock melewati minimal 2-flop synchronizer dan 0 bus multi-bit disinkronkan langsung tanpa kode Gray atau handshake.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Simulasi perpindahan 100 paket data antara dua clock berbeda frekuensi menghasilkan 0 paket korup dan 0 paket hilang.",
+          "id": "M03-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Gunakan penamaan sinyal yang jelas dengan akhiran nama domain clock (misal _clk_a dan _clk_b).",
+          "Wajib memisahkan jalur kontrol 1-bit dan jalur data multi-bit."
+        ],
+        "description": "Bangun jembatan lintas-clock (CDC bridge) lengkap yang memindahkan paket data dan sinyal kontrol secara aman antara dua domain clock pada subsistem Anda.",
+        "title": "Jembatan Multi-Clock Aman untuk Subsistem Flagship"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Fokus pada dua pola aman yang paling sering dipakai di industri: 2-flop synchronizer untuk 1-bit dan Gray-code FIFO untuk multi-bit.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "author": "Clifford E. Cummings",
+          "note": "Classic SNUG paper explaining synchronizers, signal wobble (metastability), and Clock Domain Crossing (CDC) checks in SystemVerilog.",
+          "title": "Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog",
+          "type": "article",
+          "url": "http://www.sunburst-design.com/papers/CummingsSNUG2008Boston_CDC.pdf",
+          "verified": true
+        }
+      ],
+      "summary": "Memindahkan sinyal kontrol dan data dengan aman melintasi dua domain clock berbeda kecepatan menggunakan synchronizer dan FIFO asinkron.",
+      "theory": {
+        "core_concepts": [
+          "Analogi dunia nyata: Memindahkan sinyal antar dua clock berbeda seperti mengoper tongkat estafet ke pelari dengan tempo langkah berbeda—jika waktunya pas-pasan, tongkat bisa goyah (metastability).",
+          "2-flop synchronizer memberi waktu 1 siklus tambahan agar sinyal 1-bit yang goyah kembali stabil ke 0 atau 1.",
+          "Bus data multi-bit tidak boleh memakai synchronizer biasa karena tiap bit bisa tiba di siklus berbeda; gunakan kode Gray atau FIFO asinkron."
+        ],
+        "key_takeaway": "Setiap sinyal yang menyeberang domain clock wajib melewati gerbang sinkronisasi yang tepat sesuai jumlah bitnya agar chip tidak mengalami error acak."
+      },
+      "tier_id": "T1",
+      "title": "Menghubungkan Multi-Clock Aman (CDC & Synchronizer)"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M04-D1",
+          "instructions": "Pelajari contoh jadi blok register dengan sinyal enable yang otomatis dikenali Yosys sebagai clock gating. Bandingkan pola kode yang bersih dengan pola yang memboroskan switching.",
+          "title": "Contoh Jadi: Pola RTL Ramah Clock Gating"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D2",
+          "instructions": "Tambahkan kondisi enable eksplisit pada kelompok register data di subsistem Anda agar tidak diperbarui saat mode idle. Verifikasi bahwa logika fungsional tidak berubah.",
+          "title": "Menulis Enable Register untuk Clock Gating"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M04-D3",
+          "instructions": "Terapkan operand isolation (input clamping) dengan menahan input blok aritmetika ke nilai 0 saat hasil hitung tidak dipakai. Catat blok mana saja yang kini berhenti berkedip saat idle.",
+          "title": "Menerapkan Input Clamping pada Blok Aritmetika"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D4",
+          "instructions": "Jalankan pass opt_dff di Yosys pada kode RTL Anda dan periksa log hasil optimasi flip-flop. Pastikan sinyal clock-enable berhasil dikenali oleh alat sintesis.",
+          "title": "Memeriksa Pengenalan Clock-Enable di Yosys opt_dff"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D5",
+          "instructions": "Perbaiki 1 bug daya umum berupa manual clock gating memakai gerbang AND langsung pada jalur clock yang memicu glitch. Ganti dengan pola enable register yang aman untuk sintesis.",
+          "title": "Bug-Fix: Menghapus Gerbang AND Manual di Jalur Clock"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D6",
+          "instructions": "Bandingkan aktivitas switching sinyal sebelum dan sesudah hemat daya pada simulasi 200 siklus idle. Catat persentase penurunan transisi sinyal.",
+          "title": "Mini-Check: Mengukur Penurunan Switching Saat Idle"
+        }
+      ],
+      "id": "M04",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Log Yosys opt_dff menunjukkan 100% register ber-enable berhasil dipetakan tanpa peringatan glitch clock manual (0 gerbang AND manual pada jalur clock).",
+          "id": "M04-G1"
+        },
+        {
+          "criterion": "Simulasi 200 siklus idle menunjukkan penurunan aktivitas switching pada blok aritmetika minimal 30% dibanding versi RTL tanpa clamping.",
+          "id": "M04-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dilarang membuat gerbang clock manual dengan operator AND langsung di RTL.",
+          "Perilaku output fungsional harus identik 100% dengan versi sebelum optimasi daya."
+        ],
+        "description": "Perbarui RTL subsistem Anda dengan clock gating berbasis enable dan input clamping pada jalur aritmetika untuk memangkas pemborosan daya saat idle.",
+        "title": "RTL Hemat Daya dengan Clock Gating & Input Clamping"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Menghubungkan kode RTL langsung ke pass opt_dff Yosys agar pemula melihat dampak nyata gaya koding terhadap gerbang hasil sintesis.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M03"
       ],
       "resources": [
         {
@@ -192,14 +414,6 @@
           "note": "Industry-standard playbook for cutting active chip power with clock gating and operand isolation.",
           "title": "Low Power Methodology Manual (LPMM): For System-on-Chip Design",
           "type": "book",
-          "verified": true
-        },
-        {
-          "author": "Clifford E. Cummings",
-          "note": "Classic SNUG paper explaining synchronizers, signal wobble (metastability), and Clock Domain Crossing (CDC) checks in SystemVerilog.",
-          "title": "Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog",
-          "type": "article",
-          "url": "http://www.sunburst-design.com/papers/CummingsSNUG2008Boston_CDC.pdf",
           "verified": true
         },
         {
@@ -211,88 +425,95 @@
           "verified": true
         }
       ],
-      "summary": "Safely pass signals between different clock speeds and cut wasted chip power using clock gating and input clamping.",
+      "summary": "Memangkas daya aktif chip langsung dari kode RTL menggunakan pola clock gating yang ramah sintesis dan input clamping (operand isolation).",
       "theory": {
         "core_concepts": [
-          "Safe Clock Crossings (Multi-Clock CDC): Keep separate clock zones from garbling signals by using a 2-step synchronizer (2-flop) for 1-bit controls and a Gray-code Async FIFO buffer for multi-bit data.",
-          "Smart Clock Shutoff (Architectural Clock Gating / ICG): Pause the clock tick to idle registers using a glitch-free latch-based clock gate (ICG) cell.",
-          "Quiet Idle Math Units (Operand Isolation): Freeze inputs to math units when their output is not needed so wires stop flipping needlessly and save active (dynamic) power."
+          "Analogi dunia nyata: Clock gating seperti mematikan lampu ruangan yang sedang kosong, sedangkan input clamping seperti mengunci pintu agar tidak ada lalu-lalang yang tidak perlu.",
+          "Daya dinamis chip terbuang setiap kali sinyal berubah dari 0 ke 1 atau 1 ke 0, meskipun hasilnya sedang tidak dipakai.",
+          "Jangan pernah menggabungkan sinyal clock dengan gerbang AND secara manual di RTL; gunakan pola enable register agar alat sintesis memasang sel clock-gating standar."
         ],
-        "key_takeaway": "You cut wasted chip power cleanly by guarding every clock crossing, pausing idle clocks with ICG cells, and quieting unused math paths."
+        "key_takeaway": "Menghentikan perubahan sinyal yang tidak perlu saat idle adalah cara paling efektif dan aman untuk memangkas daya aktif chip di level RTL."
       },
       "tier_id": "T1",
-      "title": "Connecting Multiple Clocks & Saving Power in RTL"
+      "title": "Menghemat Daya RTL dengan Clock Gating & Clamping"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M03-D1",
-          "instructions": "Run Verilator lint checks on your M02 subsystem RTL, focusing on valid/ready interfaces and credit counters. Note at least 2 interface assumptions that could cause gridlock (deadlock) during long traffic pauses.",
-          "spaced_review_of": [
-            "M02"
-          ],
-          "title": "Quick Refresher: Check M02 Wires & Rules"
+          "duration_minutes": 50,
+          "id": "M05-D1",
+          "instructions": "Pelajari contoh jadi file konfigurasi .sby dan 3 pernyataan assert/assume untuk modul FIFO sederhana. Jalankan SymbiYosys mode bmc dan amati status PASS di terminal.",
+          "title": "Contoh Jadi: Menjalankan File .sby Pertama di SymbiYosys"
         },
         {
-          "duration_minutes": 45,
-          "id": "M03-D2",
-          "instructions": "Set up a SymbiYosys config with bmc (depth 25) and prove (k-induction) tasks. Add at least 3 top-level assertions proving no buffer overflow, no lost transactions, and no deadlock until every check reports PASS.",
-          "title": "Prove Zero Lockups with SymbiYosys"
+          "duration_minutes": 55,
+          "id": "M05-D2",
+          "instructions": "Tulis 3 asumsi lingkungan (assume) untuk antarmuka subsistem Anda, termasuk perilaku reset awal dan aturan sinyal valid-ready. Jalankan mode bmc kedalaman 20 siklus.",
+          "title": "Menulis Asumsi Lingkungan & Reset di Formal"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M05-D3",
+          "instructions": "Tambahkan 3 properti keselamatan (assert) untuk membuktikan tidak ada overflow, tidak ada underflow, dan tidak ada status macet permanen pada antarmuka handshake. Jalankan mode bmc.",
+          "title": "Menulis Properti Anti-Macet & Anti-Overflow"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M05-D4",
+          "instructions": "Ubah mode SymbiYosys dari bmc ke prove (k-induction) dengan engine smtbmc untuk membuktikan properti berlaku tanpa batas waktu. Catat jumlah langkah induksi yang dibutuhkan.",
+          "title": "Membuktikan Properti Tanpa Batas dengan Mode Prove"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D5",
+          "instructions": "Perbaiki 1 bug formal umum berupa counterexample palsu akibat asumsi reset yang lupa dikunci pada siklus ke-0. Buka file .vcd hasil gagal, temukan penyebabnya, lalu perbaiki hingga PASS.",
+          "title": "Bug-Fix: Membaca Waveform .vcd & Memperbaiki Counterexample"
         },
         {
           "duration_minutes": 50,
-          "id": "M03-D3",
-          "instructions": "Build a Cocotb testbench on Verilator to push 10,000 random transactions with changing pause rates (0%–80% stall). Check every output against a Python scoreboard and measure your real throughput per cycle.",
-          "title": "Hammer Your Design with Cocotb Stress Tests"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M03-D4",
-          "instructions": "Combine SymbiYosys and Cocotb into a single Makefile test run. Plant 1 off-by-one bug in a credit counter, confirm your suite catches it in < 2 minutes, then fix it and verify peak RAM stays <= 12 GB.",
-          "title": "Catch Bugs Fast & Automate Your Test Suite"
+          "id": "M05-D6",
+          "instructions": "Tinjau ulang aturan sinyal lintas-clock dari M03 lalu verifikasi bahwa properti formal pada antarmuka handshake tetap lolos 100% di mode prove.",
+          "spaced_review_of": [
+            "M03"
+          ],
+          "title": "Mini-Check & Spaced Review: Bukti Formal Antarmuka CDC"
         }
       ],
-      "id": "M03",
+      "id": "M05",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "SymbiYosys bmc (depth >= 25) and prove tasks finish with PASS (0 assertion failures) for all deadlock-free properties.",
-          "id": "M03-G1"
+          "criterion": "SymbiYosys mode bmc (kedalaman >= 20 siklus) dan mode prove (k-induction) keluar dengan status PASS (0 counterexample) untuk minimal 3 properti keselamatan.",
+          "id": "M05-G1"
         },
         {
-          "criterion": "Cocotb simulation completes >= 10,000 random transactions (up to 80% stall) with 0 scoreboard mismatches and throughput >= 85% of target.",
-          "id": "M03-G2"
-        },
-        {
-          "criterion": "Combined regression script runs automatically in 1 command with peak RAM usage <= 12 GB.",
-          "id": "M03-G3"
+          "criterion": "Minimal 1 kasus gagal sengaja (bug injeksi) berhasil dilacak lewat file .vcd dan diperbaiki kembali hingga status PASS.",
+          "id": "M05-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "All RTL must be clean and compatible with Yosys and Verilator.",
-          "Run inside WSL2 Ubuntu with peak RAM usage <= 12 GB.",
-          "Document signoff results with PASS/FAIL logs and measured throughput numbers."
+          "Wajib menggunakan file konfigurasi .sby dengan engine smtbmc atau btor.",
+          "Sertakan minimal 3 properti assert dan 2 properti assume yang terdokumentasi."
         ],
-        "description": "Run a complete safety and speed check (formal + simulation) on your M02 subsystem by combining SymbiYosys and Cocotb + Verilator into one automated test suite. Output a short summary proving 0 deadlocks and showing measured throughput.",
-        "title": "Full-Subsystem Signoff Suite (SBY + Cocotb)"
+        "description": "Buat paket pembuktian formal SymbiYosys untuk subsistem Anda guna membuktikan secara matematis bahwa antarmuka utama bebas macet (zero lockup).",
+        "title": "Paket Bukti Formal Anti-Macet (SymbiYosys)"
       },
       "pedagogy": {
-        "cognitive_load": "berat",
-        "estimated_hours": 3,
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 kicks off with a quick 15-minute refresher check on your M02 wires before you write formal rules and Cocotb tests. Lean on the structured `.sby` and Python scoreboard templates so you spend your brainpower on sharp rules and speed analysis instead of setup boilerplate.",
+        "scaffolding_note": "Mulai dari mode bmc (pencarian bug terbatas) sebelum naik ke mode prove (induksi) agar pemula tidak kewalahan oleh konsep induksi formal.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M02"
+        "M03",
+        "M04"
       ],
       "resources": [
         {
@@ -303,6 +524,105 @@
           "verified": true
         },
         {
+          "note": "Official reference for `.sby` setup, `bmc`/`prove` (k-induction) modes, and debugging `.vcd` waveform traces.",
+          "title": "SymbiYosys (sby) Official Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/sby/",
+          "verified": true
+        }
+      ],
+      "summary": "Membuktikan secara matematis dengan SymbiYosys (bmc dan prove) bahwa subsistem chip tidak pernah macet atau melanggar aturan antarmuka.",
+      "theory": {
+        "core_concepts": [
+          "Analogi perangkat lunak: Jika unit test biasa hanya memeriksa beberapa contoh input, bukti formal seperti memeriksa seluruh kemungkinan kombinasi input sekaligus memakai matematika.",
+          "Mode bmc mencari bug hingga N siklus dari reset, sedangkan mode prove (k-induction) membuktikan aturan tetap benar selamanya.",
+          "Saat bukti gagal, SymbiYosys otomatis menghasilkan file gelombang .vcd (counterexample) yang menunjukkan urutan tepat penyebab bug."
+        ],
+        "key_takeaway": "Bukti formal menangkap skenario macet langka yang hampir mustahil ditemukan lewat simulasi manual biasa."
+      },
+      "tier_id": "T2",
+      "title": "Bukti Formal Anti-Macet dengan SymbiYosys (BMC & Prove)"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M06-D1",
+          "instructions": "Pelajari contoh jadi testbench Python Cocotb yang terhubung ke simulator Verilator untuk menguji modul antrean. Jalankan pytest/make dan amati log PASS di layar.",
+          "title": "Contoh Jadi: Menjalankan Testbench Cocotb + Verilator"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D2",
+          "instructions": "Tulis fungsi driver Python di Cocotb untuk mengirim 50 paket data terarah ke port input subsistem Anda. Pastikan sinyal clock dan reset berjalan mulus.",
+          "title": "Menulis Driver Python untuk Mengirim Paket Data"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M06-D3",
+          "instructions": "Bangun scoreboard sederhana di Python yang membandingkan output RTL dengan model referensi Python. Pastikan testbench otomatis gagal jika ada 1 bit saja yang meleset.",
+          "title": "Membangun Scoreboard & Model Referensi Python"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M06-D4",
+          "instructions": "Buat skenario stress-test acak sebanyak 1.000 transaksi dengan jeda backpressure acak pada port output. Ukur throughput rata-rata yang tercapai selama pengujian.",
+          "title": "Menjalankan Stress-Test 1.000 Transaksi Acak"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M06-D5",
+          "instructions": "Perbaiki 1 bug testbench umum berupa race condition pembacaan sinyal tepat di tepi clock yang sama dengan perubahan driver. Gunakan jeda ReadOnly atau RisingEdge secara konsisten.",
+          "title": "Bug-Fix: Memperbaiki Race Condition Pembacaan Sinyal Cocotb"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M06-D6",
+          "instructions": "Bandingkan hasil throughput stress-test dengan target angka di M02 dan pastikan pola hemat daya dari M04 tidak merusak 1 pun transaksi.",
+          "spaced_review_of": [
+            "M04"
+          ],
+          "title": "Mini-Check & Spaced Review: Throughput vs Target Daya"
+        }
+      ],
+      "id": "M06",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Stress-test Cocotb menjalankan minimal 1.000 transaksi acak dengan backpressure dan selesai dengan 0 mismatch pada scoreboard.",
+          "id": "M06-G1"
+        },
+        {
+          "criterion": "Throughput terukur di simulasi mencapai >= 95% dari target throughput yang ditetapkan pada dokumen Arch Spec M02.",
+          "id": "M06-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib menggunakan Python Cocotb + Verilator dengan driver dan scoreboard terpisah.",
+          "Sertakan minimal 1 skenario burst penuh dan 1 skenario backpressure acak."
+        ],
+        "description": "Bangun suite stress-test otomatis di Cocotb untuk menggempur subsistem Anda dengan 1.000 transaksi acak dan memverifikasi target throughput.",
+        "title": "Suite Stress-Test Cocotb & Scoreboard Subsistem"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Memanfaatkan Python yang akrab bagi pemula software untuk membangun testbench berkecepatan tinggi tanpa kerumitan bahasa verifikasi berat.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M04",
+        "M05"
+      ],
+      "resources": [
+        {
           "note": "Official docs for writing Python testbenches, wiring Cocotb to Verilator, and building drivers and scoreboards.",
           "title": "Cocotb Official Documentation",
           "type": "docs",
@@ -310,88 +630,94 @@
           "verified": true
         }
       ],
-      "summary": "Combine math-based formal proofs (SymbiYosys) and Python stress tests (Cocotb) to make sure your subsystem never locks up and hits its speed goal.",
+      "summary": "Menggempur subsistem dengan ribuan transaksi acak dan backpressure menggunakan testbench Python Cocotb dan scoreboard otomatis.",
       "theory": {
         "core_concepts": [
-          "Short vs. Unlimited Proofs (BMC vs. k-Induction): Use Bounded Model Checking (bmc) and k-induction (prove) in SymbiYosys to prove your safety rules hold forever, not just for a few cycles.",
-          "Python Testbenches (Cocotb Coroutines): Build a driver, monitor, reference model, and scoreboard in Python to test data accuracy under random traffic pauses.",
-          "Fixing Fails & Watching Memory (Signoff Triage & RAM Limits): Balance formal proof depth and test length so your runs avoid memory blowups and stay comfortably inside 16 GB RAM."
+          "Analogi perangkat lunak: Cocotb seperti pytest untuk hardware—Anda menulis skrip Python untuk mengirim data dan memeriksa hasil keluaran chip secara otomatis.",
+          "Driver bertugas menyuntikkan paket data ke port input, sedangkan scoreboard mencocokkan output chip dengan jawaban benar dari model Python.",
+          "Stress-test acak dengan backpressure meniru kondisi lalu lintas padat di dunia nyata untuk membuktikan kecepatan chip tidak anjlok."
         ],
-        "key_takeaway": "Pairing math-backed formal proofs for protocol safety with heavy random stress tests gives you high confidence before connecting your full chip."
+        "key_takeaway": "Kombinasi bukti formal (SymbiYosys) dan stress-test acak (Cocotb) memastikan chip Anda bebas macet sekaligus memenuhi target kecepatan data."
       },
       "tier_id": "T2",
-      "title": "Proving Zero Lockups & Stress-Testing Your Design"
+      "title": "Stress-Test Subsistem dengan Python Cocotb & Scoreboard"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 20,
-          "id": "M04-D1",
-          "instructions": "Run lint and a quick simulation on your M02 RTL to catch accidental latches (inferred latches), blocking assignments in always_ff blocks, or feedback loops. Fix every issue before moving to synthesis.",
-          "spaced_review_of": [
-            "M02"
-          ],
-          "title": "Hardware-Safe Code Check & M02 Refresher"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D2",
-          "instructions": "Synthesize your RTL in Yosys against a standard-cell Liberty (.lib) library. Print cell stats and confirm 0 latch cells and 0 unresolved modules.",
-          "title": "Turn RTL into Logic Gates with Yosys"
-        },
-        {
           "duration_minutes": 50,
-          "id": "M04-D3",
-          "instructions": "Write a timing rules file (SDC) targeting a 2.0 ns clock period (500 MHz), plus input and output delays. Run OpenSTA on your Yosys netlist and log WNS, TNS, and the top 3 critical paths.",
-          "title": "Find Your Slowest Paths in OpenSTA"
+          "id": "M07-D1",
+          "instructions": "Pelajari contoh jadi skrip sintesis Yosys (.ys) yang membaca file RTL, menjalankan optimasi, dan memetakan gerbang dengan ABC. Jalankan skrip dan baca tabel ringkasan jumlah sel (stat).",
+          "title": "Contoh Jadi: Menjalankan Skrip Sintesis Yosys + ABC"
         },
         {
           "duration_minutes": 55,
-          "id": "M04-D4",
-          "instructions": "Spot the slowest gates in your worst path from M04-D3, then apply register retiming or add a pipeline stage in RTL. Re-run synthesis and OpenSTA until WNS >= 0.0 ns at a 2.0 ns clock period.",
-          "title": "Speed Up Slow Paths with Retiming"
+          "id": "M07-D2",
+          "instructions": "Tulis skrip Yosys untuk subsistem Anda menggunakan pustaka sel standar (.lib) yang tersedia. Hasilkan file netlist gerbang berformat Verilog.",
+          "title": "Menyusun Skrip Sintesis & Menghasilkan Gate Netlist"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M07-D3",
+          "instructions": "Baca laporan stat dari Yosys dan catat jumlah flip-flop, gerbang kombinasional, serta estimasi luas area chip. Bandingkan porsi area antar sub-blok.",
+          "title": "Membaca Laporan Jumlah Sel & Estimasi Area Yosys"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D4",
+          "instructions": "Jalankan pemeriksaan sintesis untuk memastikan tidak ada latch tak disengaja yang terbentuk di netlist. Periksa log peringatan Yosys baris demi baris.",
+          "title": "Memastikan 0 Latch Tak Disengaja pada Netlist"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D5",
+          "instructions": "Perbaiki 1 bug sintesis umum berupa cabang if/else tidak lengkap pada blok kombinasional yang memicu terbentuknya latch. Tambahkan nilai default di awal blok lalu sintesis ulang.",
+          "title": "Bug-Fix: Menghapus Latch Tak Disengaja di RTL"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D6",
+          "instructions": "Verifikasi ulang bahwa pola clock gating dari M04 tetap terbaca bersih di laporan sel Yosys dan tidak merusak hasil uji fungsional M06.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Mini-Check & Spaced Review: Audit Netlist & Keluaran Yosys"
         }
       ],
-      "id": "M04",
+      "id": "M07",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Yosys gate-level netlist has 0 inferred latches and 0 combinational loops.",
-          "id": "M04-G1"
+          "criterion": "Skrip Yosys + ABC selesai tanpa error dan menghasilkan file gate netlist dengan 0 latch tak disengaja.",
+          "id": "M07-G1"
         },
         {
-          "criterion": "OpenSTA reports WNS >= 0.0 ns for setup and 0 hold violations at a clock period <= 2.0 ns (500 MHz).",
-          "id": "M04-G2"
-        },
-        {
-          "criterion": "Before-and-after critical path comparison documents >= 20% reduction in logic depth after retiming.",
-          "id": "M04-G3"
+          "criterion": "Laporan stat Yosys terdokumentasi lengkap memuat total sel standar, jumlah flip-flop, dan total estimasi area dalam mikrometer persegi.",
+          "id": "M07-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Run Yosys and OpenSTA in WSL2 Ubuntu within the 16 GB RAM limit.",
-          "Hit at least 500 MHz (period <= 2.0 ns) with WNS >= 0.0 ns and 0 hold violations.",
-          "Focus on RTL-to-gate synthesis and pre-layout timing checks."
+          "Skrip sintesis harus dapat dijalankan ulang dengan satu perintah terminal.",
+          "Wajib menyertakan laporan stat area dan jumlah sel."
         ],
-        "description": "Close timing on your M02 pipeline RTL using Yosys and OpenSTA. Write SDC timing rules, inspect the slowest critical paths, and apply retiming or pipelining until every path runs cleanly at 500 MHz.",
-        "title": "500 MHz Speed Signoff on Your Pipeline Module"
+        "description": "Buat skrip sintesis Yosys otomatis yang mengubah RTL subsistem Anda menjadi gate netlist bersih lengkap dengan laporan area dan jumlah sel.",
+        "title": "Pipeline Sintesis Yosys & Laporan Area Netlist"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Kick off the jump from M02 with a focused 20-minute code check for hardware-safe RTL, then run Yosys synthesis and OpenSTA timing checks separately so each 60-minute WSL2 session stays calm and manageable.",
+        "scaffolding_note": "Memisahkan tahap sintesis (Yosys) dari analisis kecepatan (OpenSTA) agar pemula paham bentuk netlist sebelum mengejar frekuensi 500 MHz.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M02"
+        "M06"
       ],
       "resources": [
         {
@@ -400,33 +726,19 @@
           "type": "docs",
           "url": "https://yosyshq.readthedocs.io/projects/yosys/",
           "verified": true
-        },
-        {
-          "note": "Official OpenSTA Tcl command reference for reading Liberty (.lib) files, SDC rules, and setup/hold timing reports.",
-          "title": "OpenSTA",
-          "type": "docs",
-          "url": "https://opensta.readthedocs.io/en/latest/",
-          "verified": true
-        },
-        {
-          "author": "J. Bhasker & Rakesh Chadha",
-          "note": "Classic book breaking down setup/hold margins, clock uncertainty, and critical-path analysis.",
-          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
-          "type": "book",
-          "verified": false
         }
       ],
-      "summary": "Translate your chip code into logic gates with Yosys and tune critical signal paths in OpenSTA until you hit 500 MHz.",
+      "summary": "Menerjemahkan kode RTL menjadi rangkaian gerbang logika nyata (gate netlist) menggunakan Yosys dan ABC serta mengaudit luas area dan kebersihan sel.",
       "theory": {
         "core_concepts": [
-          "Turning Code into Logic Gates (Logic Synthesis & Mapping): Translate your RTL into real standard-cell gates from a technology library (.lib) using Yosys and ABC.",
-          "Checking Signal Speed Without Simulation (Static Timing Analysis / STA): Measure worst timing slack (WNS), total slack (TNS), and setup/hold paths in OpenSTA without running test vectors.",
-          "Balancing Slow Paths (Register Retiming & Pipelining): Shift registers or split long logic chains with extra pipeline stages to shorten the slowest path and hit your target clock speed."
+          "Analogi perangkat lunak: Sintesis RTL dengan Yosys seperti kompilator C yang menerjemahkan kode tingkat tinggi menjadi instruksi mesin—bedanya, hasilnya adalah daftar gerbang logika fisik.",
+          "File pustaka Liberty (.lib) adalah katalog berisi ukuran fisik dan waktu tunda setiap gerbang logika standar.",
+          "Latch tak disengaja muncul saat kode kombinasional lupa memberi nilai pada salah satu cabang kondisi, sehingga menyulitkan analisis waktu."
         ],
-        "key_takeaway": "Your slowest signal chain (critical path) sets your chip's top speed—trimming its gate depth using STA reports gets you across the timing finish line."
+        "key_takeaway": "Netlist gerbang yang bersih tanpa latch tak disengaja adalah fondasi wajib sebelum mengukur kecepatan clock chip."
       },
       "tier_id": "T2",
-      "title": "Turning Code into Gates & Hitting Target Clock Speed"
+      "title": "Mengubah Kode RTL Menjadi Gerbang Logika di Yosys"
     },
     {
       "dimensions": [
@@ -436,71 +748,79 @@
       ],
       "drills": [
         {
-          "duration_minutes": 20,
-          "id": "M05-D1",
-          "instructions": "Synthesize your tile RTL with Yosys and record baseline area and WNS in OpenSTA. Confirm 0 unexpected latches before loading the design into OpenROAD.",
+          "duration_minutes": 50,
+          "id": "M08-D1",
+          "instructions": "Pelajari contoh jadi skrip Tcl OpenSTA yang membaca file .lib, gate netlist, dan file aturan clock (.sdc). Jalankan report_checks dan identifikasi angka slack di bagian bawah laporan.",
+          "title": "Contoh Jadi: Membaca Laporan Setup & Hold OpenSTA"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D2",
+          "instructions": "Tulis file aturan waktu (.sdc) untuk target clock 500 MHz (periode 2.0 ns) lengkap dengan batas input/output delay dan clock uncertainty. Jalankan OpenSTA pada netlist M07.",
+          "title": "Menulis Aturan SDC 500 MHz & Menjalankan OpenSTA"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M08-D3",
+          "instructions": "Bedah 3 jalur kritis teratas (critical paths) dari laporan OpenSTA untuk melihat gerbang mana yang menyumbang waktu tunda terbesar. Catat total delay dalam nanodetik.",
+          "title": "Membedah 3 Jalur Kritis Terlambat di OpenSTA"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M08-D4",
+          "instructions": "Tambahkan 1 tahap register pipeline pada jalur kombinasional terpanjang di RTL, lalu sintesis ulang dan ukur kenaikan slack di OpenSTA hingga mencapai >= 0 ns pada 500 MHz.",
+          "title": "Menambah Pipeline untuk Menutup Timing 500 MHz"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D5",
+          "instructions": "Perbaiki 1 bug SDC umum di mana satuan waktu clock salah tulis (misal 2000 alih-alih 2.0 ns) sehingga laporan tampak lolos palsu. Koreksi file .sdc dan verifikasi ulang angka slack.",
+          "title": "Bug-Fix: Memperbaiki Kesalahan Satuan Clock pada SDC"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M08-D6",
+          "instructions": "Pastikan penambahan tahap pipeline tidak merusak hasil uji fungsional Cocotb dari M06 dan jalankan ulang pemeriksaan setup serta hold di OpenSTA.",
           "spaced_review_of": [
-            "M03",
-            "M04"
+            "M07"
           ],
-          "title": "Refresher: Check Yosys Area & OpenSTA Baseline"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M05-D2",
-          "instructions": "Set floorplan density (utilization, e.g., 0.45) and macro spacing (halo) in OpenROAD, then run macro and global placement. Inspect the congestion heat map and placement density in the GUI to spot crowding near macro pins.",
-          "title": "Test Floorplan Density & Memory Spacing in OpenROAD"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M05-D3",
-          "instructions": "Run an OpenSTA timing check right after global placement to log WNS, TNS, and routing overflow. Rotate a macro or widen its halo, then compare chip density against cleaner wiring paths.",
-          "title": "Weigh Wiring Space vs. Early Speed"
+          "title": "Mini-Check & Spaced Review: Verifikasi Timing 500 MHz & Netlist"
         }
       ],
-      "id": "M05",
+      "id": "M08",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "OpenROAD floorplan has 0 macro overlaps and <= 2% global routing overflow on the congestion map.",
-          "id": "M05-G1"
+          "criterion": "Laporan OpenSTA pada periode clock 2.0 ns (500 MHz) menunjukkan Worst Negative Slack (WNS) >= 0.00 ns untuk setup dan hold.",
+          "id": "M08-G1"
         },
         {
-          "criterion": "Post-global-placement OpenSTA reports WNS >= -0.5 ns across a comparison of >= 2 utilization/halo configurations.",
-          "id": "M05-G2"
+          "criterion": "Skrip SDC mencakup definisi create_clock, set_clock_uncertainty, dan input/output delay yang valid tanpa 0 peringatan sintaks OpenSTA.",
+          "id": "M08-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Target 1 tile (not the full chip) so peak WSL2 RAM stays <= 16 GB.",
-          "Compare >= 2 floorplan variations and include congestion map screenshots.",
-          "Stick to floorplanning, global placement, and early timing before detailed routing."
+          "Target frekuensi wajib 500 MHz (periode 2.0 ns).",
+          "Wajib menyertakan perbandingan laporan OpenSTA sebelum dan sesudah penyetelan jalur kritis."
         ],
-        "description": "Put together an RTL-to-GDSII Implementation Feasibility Audit for one accelerator tile using Yosys, OpenROAD, and OpenSTA. Include your floorplan settings, congestion heat map findings, and early WNS/TNS numbers.",
-        "title": "Physical Fit Audit Report for Your Accelerator Tile"
+        "description": "Tutup target kecepatan 500 MHz pada subsistem Anda dengan menyetel jalur kritis di RTL, mensintesis ulang di Yosys, dan memverifikasi slack positif di OpenSTA.",
+        "title": "Signoff Kecepatan 500 MHz dengan OpenSTA"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 3,
+        "estimated_hours": 10,
         "new_concepts_count": 3,
-        "scaffolding_note": "Start with a working OpenROAD floorplan example first, then tweak macro spacing (halo) and core density (utilization) yourself to see how the wiring heat map reacts.",
+        "scaffolding_note": "Modul inti penutupan timing; pemula dipandu membaca 1 angka kunci (slack) terlebih dahulu sebelum memodifikasi RTL untuk menambah pipeline.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M03",
-        "M04"
+        "M07"
       ],
       "resources": [
         {
-          "note": "Official OpenROAD docs for floorplanning, `rtl_macro_placer`, and reading wiring congestion heat maps.",
-          "title": "OpenROAD Project Documentation",
-          "type": "docs",
-          "url": "https://openroad.readthedocs.io/en/latest/",
-          "verified": true
-        },
-        {
-          "note": "OpenSTA Tcl command guide (`read_liberty`, `read_sdc`, `report_checks`) for early WNS/TNS checks.",
+          "note": "Official OpenSTA Tcl command reference for reading Liberty (.lib) files, SDC rules, and setup/hold timing reports.",
           "title": "OpenSTA",
           "type": "docs",
           "url": "https://opensta.readthedocs.io/en/latest/",
@@ -512,90 +832,201 @@
           "type": "tool",
           "url": "https://github.com/The-OpenROAD-Project/OpenSTA",
           "verified": true
+        },
+        {
+          "author": "J. Bhasker & Rakesh Chadha",
+          "note": "Classic book breaking down setup/hold margins, clock uncertainty, and critical-path analysis.",
+          "title": "Static Timing Analysis for Nanometer Designs: A Practical Approach",
+          "type": "book",
+          "verified": false
         }
       ],
-      "summary": "Test-fit your tile in OpenROAD to spot crowded wiring, memory block spacing issues, and early timing slowdowns before full chip layout.",
+      "summary": "Menganalisis batas waktu sinyal (setup/hold) di OpenSTA dan menyetel jalur kritis hingga subsistem menembus target clock 500 MHz.",
       "theory": {
         "core_concepts": [
-          "Room to Breathe (Floorplan Utilization & Macro Halo): Keep standard-cell density around 40–55% and leave spacing halos around big memory blocks so logic cells do not jam up around pins.",
-          "Spotting Wire Traffic Jams (Global Routing Congestion): Check horizontal and vertical wiring overflow in OpenROAD to catch tight spots before detailed routing.",
-          "Early Speed Check (Early Timing Feasibility): Check WNS and TNS right after rough cell placement to confirm your RTL clock-speed target is realistic on real silicon."
+          "Analogi dunia nyata: Analisis timing seperti memastikan pelari estafet tiba di garis serah terima sebelum peluit berbunyi (setup) dan tidak melepas tongkat terlalu cepat (hold).",
+          "Slack adalah sisa waktu aman; angka slack positif berarti sinyal tiba tepat waktu, sedangkan slack negatif berarti sinyal terlambat.",
+          "Memecah jalur logika panjang dengan 1 register tambahan (pipelining) memangkas waktu tunda per siklus sehingga frekuensi clock bisa naik."
         ],
-        "key_takeaway": "Running a quick physical fit check early saves you from painful wiring jams and timing headaches later in full layout."
+        "key_takeaway": "Kecepatan chip ditentukan oleh jalur sinyal paling lambat; memperpendek jalur kritis adalah kunci mencapai target 500 MHz."
       },
-      "tier_id": "T3",
-      "title": "Checking Physical Fit & Routing Before Full Layout"
+      "tier_id": "T2",
+      "title": "Menyetel Jalur Kritis di OpenSTA hingga 500 MHz"
     },
     {
       "dimensions": [
         "mental_model",
+        "mechanics"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M09-D1",
+          "instructions": "Pelajari contoh jadi alur floorplan OpenROAD untuk sebuah blok kecil beserta peta panas kepadatan kabel (congestion heat map). Kenali warna area hijau (longgar) dan merah (macet).",
+          "title": "Contoh Jadi: Membaca Floorplan & Peta Kepadatan OpenROAD"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D2",
+          "instructions": "Jalankan floorplan awal subsistem Anda di OpenROAD dengan target kepadatan utilitas 60%. Catat dimensi kotak die (lebar x tinggi dalam mikrometer).",
+          "title": "Menjalankan Floorplan Awal di OpenROAD"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M09-D3",
+          "instructions": "Atur penempatan blok memori (macro) menggunakan rtl_macro_placer dan beri jarak lorong (halo/channel) yang cukup untuk jalur kabel. Periksa ulang peta kepadatan.",
+          "title": "Mengatur Penempatan Macro & Jarak Lorong Kabel"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D4",
+          "instructions": "Jalankan estimasi rute awal (global routing) di OpenROAD dan periksa apakah ada jalur kabel yang meluber (routing overflow). Catat jumlah overflow pada laporan.",
+          "title": "Mengecek Routing Overflow pada Estimasi Kabel Awal"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D5",
+          "instructions": "Perbaiki 1 bug tata letak umum di mana dua blok memori ditempel terlalu rapat sehingga memicu zona merah kepadatan kabel. Geser jarak antar blok hingga zona merah hilang.",
+          "title": "Bug-Fix: Mengurai Kemacetan Kabel Antar Blok Memori"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M09-D6",
+          "instructions": "Bandingkan estimasi timing pasca-penempatan OpenROAD dengan laporan OpenSTA dari M08. Catat seberapa besar kabel fisik menambah waktu tunda.",
+          "spaced_review_of": [
+            "M08"
+          ],
+          "title": "Mini-Check & Spaced Review: Dampak Kabel Fisik ke Timing 500 MHz"
+        }
+      ],
+      "id": "M09",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Floorplan OpenROAD selesai dengan utilitas inti antara 50% hingga 70% dan 0 tumpang-tindih (overlap) antar blok memori.",
+          "id": "M09-G1"
+        },
+        {
+          "criterion": "Laporan global routing OpenROAD menunjukkan 0 routing overflow pada seluruh lapisan logam.",
+          "id": "M09-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib menyertakan tangkapan layar peta kepadatan kabel (congestion heat map).",
+          "Beri catatan singkat tentang pengaruh panjang kabel terhadap slack timing awal."
+        ],
+        "description": "Lakukan uji kecocokan fisik (floorplan dan global routing) untuk subsistem Anda di OpenROAD guna memastikan desain bebas kemacetan kabel sebelum tata letak penuh.",
+        "title": "Uji Kecocokan Fisik & Peta Kepadatan OpenROAD"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 10,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Mengenalkan realitas fisik silikon secara visual lewat peta warna kepadatan kabel sebelum masuk ke analisis trade-off penuh.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M08"
+      ],
+      "resources": [
+        {
+          "note": "Official OpenROAD docs for floorplanning, `rtl_macro_placer`, and reading wiring congestion heat maps.",
+          "title": "OpenROAD Project Documentation",
+          "type": "docs",
+          "url": "https://openroad.readthedocs.io/en/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Menguji kecocokan fisik subsistem di OpenROAD untuk mendeteksi kepadatan kabel, jarak blok memori, dan perlambatan timing sejak dini.",
+      "theory": {
+        "core_concepts": [
+          "Analogi dunia nyata: Floorplan chip seperti menata denah kota—jika gedung besar (memori) diletakkan terlalu rapat, jalan raya (kabel sinyal) akan macet total.",
+          "Peta kepadatan (congestion heat map) memperlihatkan area di mana jumlah kabel melebihi kapasitas jalur yang tersedia.",
+          "Kabel yang terlalu panjang menambah hambatan listrik sehingga bisa memperlambat sinyal yang tadinya sudah lolos di OpenSTA."
+        ],
+        "key_takeaway": "Uji tata letak dini di OpenROAD mencegah kejutan kemacetan kabel dan penurunan kecepatan sebelum masuk ke tahap produksi fisik penuh."
+      },
+      "tier_id": "T3",
+      "title": "Cek Kecocokan Fisik & Kepadatan Kabel di OpenROAD"
+    },
+    {
+      "dimensions": [
         "mechanics",
         "judgment"
       ],
       "drills": [
         {
-          "duration_minutes": 30,
-          "id": "M06-D1",
-          "instructions": "Re-run your NoC and cache-coherence checks from M05 in Verilator and SymbiYosys to confirm 0 deadlocks. Log your baseline area and WNS as your capstone starting line.",
+          "duration_minutes": 50,
+          "id": "M10-D1",
+          "instructions": "Pelajari contoh jadi grafik kurva trade-off PPA (Power, Performance, Area) dari 3 titik frekuensi berbeda di OpenROAD-Flow-Scripts (ORFS). Amati titik belok di mana area melonjak tajam.",
+          "title": "Contoh Jadi: Membaca Kurva Trade-Off PPA di ORFS"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M10-D2",
+          "instructions": "Jalankan 3 eksperimen sweep frekuensi di ORFS (misal 350 MHz, 450 MHz, dan 500 MHz) untuk subsistem Anda. Catat angka area, daya, dan slack dari setiap titik.",
+          "title": "Menjalankan Sweep 3 Titik Frekuensi di ORFS"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D3",
+          "instructions": "Plot ketiga titik hasil sweep ke dalam grafik 2D sederhana (Frekuensi vs Area dan Frekuensi vs Daya). Tandai titik operasi paling seimbang (sweet spot).",
+          "title": "Membuat Grafik Kurva PPA & Menandai Sweet Spot"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D4",
+          "instructions": "Susun daftar periksa kesiapan signoff 5 pilar: Arch Spec, CDC, Formal Proof, Timing 500 MHz, dan Congestion 0%. Isi status PASS/FAIL tiap pilar beserta bukti lognya.",
+          "title": "Menyusun Matriks Audit Kesiapan Signoff 5 Pilar"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D5",
+          "instructions": "Perbaiki 1 bug perbandingan PPA umum di mana konfigurasi sweep memakai versi RTL atau aturan SDC yang berbeda antar titik. Samakan baseline lalu jalankan ulang titik yang meleset.",
+          "title": "Bug-Fix: Menyamakan Baseline Eksperimen Sweep PPA"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M10-D6",
+          "instructions": "Cocokkan titik sweet spot PPA Anda dengan anggaran daya awal di M02 dan hasil floorplan M09. Siapkan 3 alasan berbasis data mengapa titik tersebut dipilih.",
           "spaced_review_of": [
-            "M05"
+            "M09"
           ],
-          "title": "Refresher: Baseline Network, Coherence & PPA"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D2",
-          "instructions": "Write formal properties on the tile-to-NoC interface and run SymbiYosys (`prove`, depth >= 30). Follow up with a 10,000-cycle Cocotb stress test with 0 hangs or protocol violations.",
-          "title": "Prove Zero Deadlock & Run a 10,000-Cycle Stress Test"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D3",
-          "instructions": "Run Yosys synthesis and OpenSTA/OpenROAD across >= 3 design settings (such as bus width or buffer size) within 16 GB RAM. Plot a Pareto curve comparing Area vs. Frequency vs. Power.",
-          "title": "Map Your Speed, Power & Area Trade-Off Curve (PPA Pareto)"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M06-D4",
-          "instructions": "Run a mock 45-minute Architecture Design Review: walk through your Arch Spec and Pareto curve in 15 minutes, then answer >= 5 tough questions on bottlenecks and trade-offs for 30 minutes.",
-          "title": "Practice a 45-Minute Architecture Design Review"
+          "title": "Mini-Check & Spaced Review: Justifikasi Titik Operasi PPA"
         }
       ],
-      "id": "M06",
-      "is_capstone": true,
+      "id": "M10",
+      "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Complete Arch Spec passes SymbiYosys formal proof (depth >= 30) with 0 assertion failures and 0 deadlocks across 10,000 Cocotb cycles.",
-          "id": "M06-G1"
+          "criterion": "Kurva trade-off PPA memuat minimal 3 titik frekuensi berbeda dengan data lengkap (MHz, area um2, daya mW, dan WNS ns) dari baseline RTL yang konsisten.",
+          "id": "M10-G1"
         },
         {
-          "criterion": "PPA Pareto report includes >= 3 valid configuration points with WNS >= 0 ps at the target frequency.",
-          "id": "M06-G2"
-        },
-        {
-          "criterion": "45-minute Design Review simulation completed, defending >= 5 trade-off decisions using PPA data and waveforms.",
-          "id": "M06-G3"
+          "criterion": "Matriks audit kesiapan signoff mencatat status PASS pada 5 dari 5 pilar dengan tautan log/laporan yang dapat diverifikasi.",
+          "id": "M10-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Work through it step by step in 60-minute sessions on WSL2 Ubuntu (16 GB RAM limit).",
-          "Use only the open-source toolchain: Verilator, SymbiYosys, Cocotb, Yosys, OpenSTA, and OpenROAD.",
-          "Pick one flagship architecture: Multi-Tile AI Accelerator or Coherent OoO Tile."
+          "Gunakan skrip ORFS yang dapat direproduksi ulang untuk seluruh titik sweep.",
+          "Sertakan penjelasan singkat (<= 150 kata) mengenai trade-off terbesar pada desain Anda."
         ],
-        "description": "Build your flagship silicon architecture portfolio for either a Multi-Tile AI Accelerator or a Coherent OoO Tile. Deliver a full Architecture Specification, a 0-deadlock formal proof, a PPA Pareto report, and your Design Review deck.",
-        "title": "Flagship Silicon Architecture Portfolio & Design Review"
+        "description": "Hasilkan laporan kurva trade-off PPA dari 3 titik frekuensi di ORFS beserta matriks audit kesiapan signoff 5 pilar sebagai bahan utama sidang desain.",
+        "title": "Laporan Kurva Trade-Off PPA & Audit Signoff 5 Pilar"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 6,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Use your one-page Arch Spec template and the OpenROAD-flow-scripts Makefile setup from M05 so you can put all your energy into exploring architecture trade-offs and sharpening your design defense.",
+        "estimated_hours": 10,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Jembatan terakhir sebelum sidang capstone: melatih pemula mengambil keputusan engineering berbasis data kurva PPA, bukan tebakan.",
         "session_minutes": 60,
-        "sessions_count": 6
+        "sessions_count": 10
       },
       "prerequisites": [
-        "M05"
+        "M09"
       ],
       "resources": [
         {
@@ -606,24 +1037,133 @@
           "verified": true
         },
         {
-          "note": "Official reference for `.sby` setup, `bmc`/`prove` (k-induction) modes, and debugging `.vcd` waveform traces.",
-          "title": "SymbiYosys (sby) Official Documentation",
-          "type": "docs",
-          "url": "https://yosyshq.readthedocs.io/projects/sby/",
+          "author": "John L. Hennessy, David A. Patterson",
+          "note": "Classic go-to guide for using hard numbers to plan delay, data-flow budgets, and power-vs-speed trade-offs.",
+          "title": "Computer Architecture: A Quantitative Approach",
+          "type": "book",
           "verified": true
         }
       ],
-      "summary": "Bring everything together in your flagship chip portfolio: architecture spec, zero-deadlock formal proof, PPA trade-off curves, and a live-style Design Review Defense.",
+      "summary": "Menjalankan sweep PPA lintas frekuensi di OpenROAD-Flow-Scripts untuk memetakan kurva trade-off dan menyusun matriks audit kesiapan signoff.",
       "theory": {
         "core_concepts": [
-          "Flagship Blueprint (Silicon Architecture Spec): Lock down wire contracts, memory maps, and power/speed/area (PPA) budgets before finalizing RTL.",
-          "Safety + Trade-Off Curves (Formal & PPA Pareto): Pair a math-backed 0-deadlock proof (SymbiYosys) with Area-Speed-Power trade-off curves (Yosys/OpenSTA/OpenROAD).",
-          "Backing Up Your Choices (Design Review Defense): Defend every design choice with real PPA measurements and signal waveforms—never guesswork."
+          "Analogi dunia nyata: Memilih titik PPA seperti memilih spesifikasi mobil balap—menaikkan kecepatan 10% terakhir sering kali membuat konsumsi bahan bakar dan ukuran mesin melonjak dua kali lipat.",
+          "Kurva Pareto PPA memperlihatkan batas efisiensi desain sehingga Anda bisa menjelaskan secara objektif mengapa target 500 MHz layak atau perlu kompromi.",
+          "Audit kesiapan signoff memastikan tidak ada satu pun celah (CDC, formal, timing, atau kabel) yang tertinggal sebelum presentasi akhir."
         ],
-        "key_takeaway": "Great chip architectures stand up to both math proofs and hard data: zero deadlock in theory, and proven power-speed-area trade-offs on the Pareto curve."
+        "key_takeaway": "Insinyur arsitektur tidak hanya membuat chip berjalan, tetapi membuktikan lewat data kurva PPA bahwa desainnya berada di titik kompromi terbaik."
       },
       "tier_id": "T3",
-      "title": "Level 10A Apex Capstone: Flagship Chip & Design Review Defense"
+      "title": "Mengukur Kurva Trade-Off PPA & Audit Kesiapan Signoff"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M11-D1",
+          "instructions": "Pelajari contoh jadi dek presentasi Design Review 8 slide untuk sebuah subsistem chip. Amati urutan cerita: masalah, arsitektur, bukti verifikasi, kurva PPA, dan risiko tersisa.",
+          "title": "Contoh Jadi: Bedah Dek Presentasi Design Review 8 Slide"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D2",
+          "instructions": "Kumpulkan seluruh artefak akhir subsistem Anda ke dalam satu repositori portofolio rapi: Arch Spec, RTL, bukti SymbiYosys, testbench Cocotb, laporan OpenSTA, dan grafik ORFS.",
+          "title": "Mengemas Repositori Portofolio Chip Flagship"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D3",
+          "instructions": "Susun dek presentasi Design Review maksimal 10 slide yang merangkum keputusan arsitektur, hasil verifikasi anti-macet, dan kurva trade-off PPA Anda.",
+          "title": "Menyusun Dek Presentasi Sidang Desain (10 Slide)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D4",
+          "instructions": "Siapkan jawaban tertulis berbasis data untuk 5 pertanyaan kritis penguji (misal: alasan ukuran buffer, penanganan CDC, dan biaya area di 500 MHz).",
+          "title": "Menyiapkan Jawaban 5 Pertanyaan Kritis Sidang Desain"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M11-D5",
+          "instructions": "Perbaiki 1 kelemahan umum presentasi teknis berupa klaim tanpa bukti angka (misal menulis 'chip cepat dan hemat daya'). Ganti setiap klaim dengan metrik nyata dari log M05-M10.",
+          "title": "Bug-Fix: Mengganti Klaim Kabur dengan Bukti Angka Nyata"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M11-D6",
+          "instructions": "Lakukan simulasi presentasi Design Review selama 10 menit penuh dan periksa ulang seluruh angka terhadap Arch Spec M01 serta kurva PPA M10.",
+          "spaced_review_of": [
+            "M10"
+          ],
+          "title": "Mini-Check & Spaced Review: Gladi Bersih Sidang Desain 10 Menit"
+        }
+      ],
+      "id": "M11",
+      "is_capstone": true,
+      "mastery_gates": [
+        {
+          "criterion": "Portofolio flagship memuat 100% artefak lengkap (Arch Spec, RTL, bukti formal PASS, stress-test 1.000 transaksi PASS, OpenSTA >= 500 MHz, floorplan 0 overflow, dan kurva PPA 3 titik).",
+          "id": "M11-G1"
+        },
+        {
+          "criterion": "Presentasi Design Review selesai dalam durasi <= 10 menit dengan 0 klaim tanpa angka dan berhasil menjawab 5 dari 5 pertanyaan kritis berbasis bukti log.",
+          "id": "M11-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Seluruh artefak harus dapat direproduksi ulang dari repositori portofolio.",
+          "Dek presentasi maksimal 10 slide dengan 1 grafik PPA dan 1 peta kepadatan OpenROAD."
+        ],
+        "description": "Rakit portofolio chip flagship lengkap dan pertahankan keputusan desain Anda dalam simulasi Design Review Defense berdurasi 10 menit.",
+        "title": "Portofolio Flagship Chip & Sidang Design Review Defense"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 10,
+        "new_concepts_count": 1,
+        "scaffolding_note": "Puncak kurikulum: menyatukan seluruh hasil kerja dari T1 hingga T3 ke dalam portofolio siap-industri dan latihan mempertahankan keputusan desain.",
+        "session_minutes": 60,
+        "sessions_count": 10
+      },
+      "prerequisites": [
+        "M05",
+        "M06",
+        "M08",
+        "M10"
+      ],
+      "resources": [
+        {
+          "author": "John L. Hennessy, David A. Patterson",
+          "note": "Classic go-to guide for using hard numbers to plan delay, data-flow budgets, and power-vs-speed trade-offs.",
+          "title": "Computer Architecture: A Quantitative Approach",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Official guide to orchestrating RTL-to-GDSII runs with Yosys, OpenROAD, and OpenSTA for PPA sweeps.",
+          "title": "OpenROAD-Flow-Scripts (ORFS) Documentation",
+          "type": "docs",
+          "url": "https://openroad-flow-scripts.readthedocs.io/en/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Menyatukan seluruh artefak desain ke dalam portofolio flagship dan mempertahankan keputusan arsitektur dalam simulasi Design Review Defense.",
+      "theory": {
+        "core_concepts": [
+          "Analogi dunia nyata: Design Review Defense seperti sidang arsitektur bangunan di depan investor—Anda harus membuktikan gedung aman, sesuai anggaran, dan siap dibangun dengan data uji nyata.",
+          "Setiap klaim kecepatan, keamanan, dan efisiensi daya wajib didukung bukti log dari alat (SymbiYosys, Cocotb, OpenSTA, OpenROAD).",
+          "Mengakui keterbatasan dan trade-off desain secara jujur justru menunjukkan kematangan seorang arsitek chip."
+        ],
+        "key_takeaway": "Kemampuan mempertahankan keputusan arsitektur dengan bukti kuantitatif adalah penanda kelulusan dari pemula menjadi perancang chip yang siap bekerja di industri."
+      },
+      "tier_id": "T3",
+      "title": "Capstone Level 10A: Portofolio Chip & Sidang Desain"
     }
   ]
 }

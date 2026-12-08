@@ -50,61 +50,73 @@
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 35,
+          "duration_minutes": 50,
           "id": "M01-D1",
-          "instructions": "Convert a combinational and clocked module in `alu_reg.sv` from Verilog-2001 to chip-ready SystemVerilog using `logic`, `always_comb`, and `always_ff`. Finish the operations, then deliberately drive one signal from two places to watch the linter report `MULTIDRIVEN` before fixing it back to 0 warnings.",
-          "title": "Switch Verilog-2001 to logic, always_comb, and always_ff"
+          "instructions": "Buka contoh modul `mux_clean.sv` yang sudah memakai `logic`, `always_comb`, dan `typedef enum`. Jalankan `verilator --lint-only -Wall mux_clean.sv` dan amati output bersih dengan 0 warning.",
+          "title": "Contoh Jadi: Modul SystemVerilog Bersih Tanpa Warning"
         },
         {
-          "duration_minutes": 40,
+          "duration_minutes": 55,
           "id": "M01-D2",
-          "instructions": "Upgrade a 4-state Moore state machine (FSM) from plain integer constants to `typedef enum logic [1:0]` with `unique case` inside `always_comb`. Check every state path so elaboration finishes with zero accidental latches (inferred latches) and zero `CASEINCOMPLETE` warnings.",
-          "title": "Build a Moore State Machine with typedef enum and unique case"
+          "instructions": "Ubah modul lama `alu_old.v` dari `reg`/`wire` menjadi `logic` dan ganti `always @(*)` menjadi `always_comb`. Pastikan tidak ada error kompilasi saat diperiksa Verilator.",
+          "title": "Konversi Tipe Data ke logic & always_comb"
         },
         {
-          "duration_minutes": 45,
+          "duration_minutes": 55,
           "id": "M01-D3",
-          "instructions": "Keep chip-ready hardware (RTL) and simulation-only test code strictly apart in `fsm_ctrl.sv` and `tb_fsm_ctrl.sv`. Temporarily drop an `initial` block or `#5` delay into the RTL file to see the linter and synthesis tool reject it, then clean it up and inspect the VCD waveform.",
-          "title": "Separate Chip Hardware (RTL) from Testbenches & Run Strict Lint"
+          "instructions": "Tulis register 8-bit dengan reset sinkron memakai `always_ff @(posedge clk)` dan operator non-blocking `<=`. Verifikasi tidak ada warning `BLKSEQ` dari Verilator.",
+          "title": "Menulis Flip-Flop Aman dengan always_ff"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M01-D4",
+          "instructions": "Buat `typedef enum logic [1:0]` untuk 4 mode operasi dan pisahkan file RTL (`rtl/`) dari file testbench (`tb/`). Pastikan tidak ada blok `initial` di dalam file RTL.",
+          "title": "Enum Terstruktur & Pemisahan File RTL vs Testbench"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M01-D5",
+          "instructions": "Perbaiki bug sengaja pada `broken_latch.sv` yang memicu warning `LATCH` dan `CASEINCOMPLETE` karena cabang `default` hilang. Jalankan ulang linter hingga 0 warning.",
+          "title": "Bug-Fix: Menghilangkan Latch Tak Sengaja & Case Tak Lengkap"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M01-D6",
+          "instructions": "Uji modul register-mux gabunganmu dengan `verilator --lint-only -Wall --Werror` dalam satu perintah. Catat daftar 3 jenis warning yang berhasil kamu cegah.",
+          "title": "Mini-Check: Audit Linter Nol-Warning"
         }
       ],
       "id": "M01",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Every RTL file in your mini-project passes linting with 0 errors and 0 warnings, without using any warning-hiding pragmas.",
+          "criterion": "Semua file RTL di folder `rtl/` lolos `verilator --lint-only -Wall` dengan 0 error dan 0 warning (termasuk `LATCH`, `WIDTH`, `CASEINCOMPLETE`).",
           "id": "M01-G1"
         },
         {
-          "criterion": "Synthesis elaboration across all RTL files produces 0 inferred latches (`$dlatch` = 0).",
+          "criterion": "100% blok kombinasional memakai `always_comb` dan 100% blok sekuensial memakai `always_ff` tanpa satu pun `always @(*)` atau `reg`/`wire` lama.",
           "id": "M01-G2"
-        },
-        {
-          "criterion": "Your testbench runs at least 8 test vectors that exercise every FSM state transition with 0 assertion mismatches.",
-          "id": "M01-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use only `logic`, `always_comb`, `always_ff`, and `typedef enum`—no `reg`, `wire`, or `always @(*)`.",
-          "Keep chip hardware (RTL) files and testbench files cleanly separated.",
-          "Finish within one focused 60-minute session."
+          "Hanya gunakan `logic`, `always_comb`, `always_ff`, dan `typedef enum`.",
+          "Wajib lolos `verilator --lint-only -Wall` dengan 0 warning."
         ],
-        "description": "Build a 4-state controller (`uart_tx_lite_ctrl` or `mac_acc_ctrl`) in pure, chip-ready SystemVerilog. Pair it with a separate testbench that checks every state transition and combinational output.",
-        "title": "Zero-Warning SystemVerilog Controller & Clean Testbench"
+        "description": "Bangun modul `mini_alu_clean.sv` (4 operasi: ADD, SUB, AND, OR) lengkap dengan register output dan enum opcode yang terpisah dari testbench.",
+        "title": "Mini ALU 8-Bit SystemVerilog Bersih"
       },
       "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "cognitive_load": "ringan",
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "You will start Drill 1 with a ready-made SystemVerilog skeleton so you can see the syntax changes and linter messages side by side before writing a module on your own.",
+        "scaffolding_note": "Mulai dari contoh jadi yang langsung lulus linter agar pemula melihat bentuk kode chip-ready sebelum menulis sendiri.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [],
       "resources": [
@@ -131,107 +143,220 @@
           "verified": true
         }
       ],
-      "summary": "Upgrade from Verilog-2001 to chip-ready SystemVerilog (`logic`, `always_comb`, `always_ff`, `typedef enum`), keep test code separate from chip code, and clear every linter warning.",
+      "summary": "Beralih dari Verilog lama ke kebiasaan SystemVerilog siap-chip (`logic`, `always_comb`, `always_ff`, `typedef enum`), pisahkan kode RTL dari testbench, dan bersihkan seluruh warning linter.",
       "theory": {
         "core_concepts": [
-          "The `logic` Type & Single-Driver Rule: Replace old `reg` and `wire` types with `logic`, which automatically flags a bug if two blocks or `assign` statements try to drive the same wire.",
-          "Intent-Locking Blocks (`always_comb` & `always_ff`): Tell the tool whether you want instant combinational logic or clocked flip-flops so it fills sensitivity lists and catches hidden latches (inferred latches) for you.",
-          "Safe State Names (`typedef enum`) & Strict Linting: Give state-machine states clear, type-checked names and run strict linting to catch mismatched bit widths or missing `case` branches before simulation."
+          "Analogi: `always_comb` dan `always_ff` seperti aturan ketat di dapur profesional—alat masak panas dan dingin dipisah agar tidak ada kecelakaan latch saat chip dicetak.",
+          "Tipe `logic` menggantikan `reg` dan `wire` untuk sinyal berdriver tunggal, sementara `typedef enum` membuat nama state dan opcode terbaca jelas di waveform.",
+          "Linter `verilator --lint-only -Wall` bertindak seperti compiler ketat yang menangkap bug lebar bit dan latch sebelum simulasi berjalan."
         ],
-        "key_takeaway": "Chip-ready SystemVerilog acts like a safety contract that checks your combinational and clocked hardware intent before you even run a simulation."
+        "key_takeaway": "Kode SystemVerilog yang bersih sejak baris pertama mencegah bug simulasi-vs-hardware yang mahal di tahap lanjut."
       },
       "tier_id": "T1",
-      "title": "Clean SystemVerilog Habits & Strict Linting"
+      "title": "Kebiasaan SystemVerilog Bersih & Linting Ketat"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 45,
-          "id": "M02-D1",
-          "instructions": "Create `param_reg_adder.sv` using `parameter` (`WIDTH`, `DEPTH`) and `localparam` with `$clog2(DEPTH)` to size the internal counter. Test instantiating it at both `WIDTH=8` and `WIDTH=16` with 0 lint warnings.",
-          "title": "Size Modules Flexibly with parameter, localparam, and $clog2"
-        },
-        {
           "duration_minutes": 50,
-          "id": "M02-D2",
-          "instructions": "Build `gen_pipe_bank.sv` using `generate for` for bit-slices and `generate if` to switch between `PIPELINED=1` and a direct combinational bypass (`PIPELINED=0`). Give every `generate` block a clear label and lint-check both modes.",
-          "title": "Build Hardware Patterns with generate for and generate if"
+          "id": "M02-D1",
+          "instructions": "Pelajari contoh jadi `param_reg.sv` yang memakai `parameter WIDTH = 8` dan `localparam`. Jalankan simulasi untuk lebar 8-bit dan 16-bit tanpa mengubah isi modul.",
+          "title": "Contoh Jadi: Modul Register Berparameter"
         },
         {
           "duration_minutes": 55,
+          "id": "M02-D2",
+          "instructions": "Tambahkan `parameter DEPTH = 16` dan hitung lebar alamat otomatis memakai `localparam ADDR_W = $clog2(DEPTH)`. Uji nilai `DEPTH = 8` dan `DEPTH = 32`.",
+          "title": "Menghitung Lebar Alamat Otomatis dengan $clog2"
+        },
+        {
+          "duration_minutes": 60,
           "id": "M02-D3",
-          "instructions": "Build `tb_param_adder.sv` using `!==` and `$error` to automatically test both `WIDTH=8` and `WIDTH=16`. Inject one temporary bug into your design under test (DUT) to confirm `$error` catches it right away.",
-          "title": "Write a Multi-Width Self-Checking Testbench"
+          "instructions": "Gunakan blok `generate for` untuk menyusun `N` buah gerbang atau sel full-adder secara berulang. Tambahkan `generate if` untuk memilih opsi output teregister atau langsung.",
+          "title": "Menyusun Struktur Berulang dengan generate for/if"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M02-D4",
+          "instructions": "Tulis testbench self-checking yang membandingkan output DUT dengan nilai referensi memakai `!==` dan `$error`. Cetak ringkasan jumlah tes lulus di akhir simulasi.",
+          "title": "Testbench Self-Checking dengan !== dan $error"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M02-D5",
+          "instructions": "Perbaiki bug sengaja pada `tb_broken_eq.sv` yang memakai `!=` sehingga nilai `X` lolos tanpa terdeteksi. Ganti ke `!==` dan buktikan bug langsung tertangkap.",
+          "title": "Bug-Fix: Menangkap Nilai X yang Lolos di Testbench"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M02-D6",
+          "instructions": "Jalankan testbench self-checking pada 3 konfigurasi lebar bit (`WIDTH = 4, 8, 16`) dalam satu skrip. Pastikan seluruh 3 konfigurasi mencetak `PASS` dengan 0 error.",
+          "title": "Mini-Check: Uji Multi-Konfigurasi Otomatis"
         }
       ],
       "id": "M02",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Your parameterized RTL compiles with 0 warnings and 0 errors for both `WIDTH=8` and `WIDTH=16`.",
+          "criterion": "Modul berparameter lolos simulasi self-checking pada minimal 3 konfigurasi lebar bit berbeda (`WIDTH = 4, 8, 16`) dengan 0 `$error`.",
           "id": "M02-G1"
         },
         {
-          "criterion": "Your self-checking testbench runs at least 100 test vectors for `WIDTH=8` and 100 vectors for `WIDTH=16` with `err_count == 0`.",
+          "criterion": "Testbench sengaja diberi 1 nilai output salah dan wajib berhenti/melaporkan minimal 1 pesan `$error` memakai operator `!==`.",
           "id": "M02-G2"
-        },
-        {
-          "criterion": "Injecting 1 intentional bug into the RTL triggers an automatic `$error` in your testbench within <= 10 simulation cycles.",
-          "id": "M02-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Pass linting with 0 warnings for both `WIDTH=8` and `WIDTH=16`.",
-          "Pass simulation with 0 errors across at least 100 random vectors per size.",
-          "Complete within one focused 60-minute session."
+          "Wajib memakai `parameter`, `localparam`, `$clog2`, dan minimal 1 blok `generate for`.",
+          "Testbench harus self-checking tanpa inspeksi waveform manual."
         ],
-        "description": "Build a flexible accumulator (supporting `WIDTH=8` and `16`, plus `PIPELINED=0/1` via `generate if`) with a register bank built using `generate for`. Prove both sizes work using a self-checking SystemVerilog testbench.",
-        "title": "Flexible Pipelined Accumulator & Multi-Width Test Suite"
+        "description": "Bangun modul `param_mux_bank.sv` yang dapat dikonfigurasi jumlah kanal dan lebar datanya, lengkap dengan testbench self-checking otomatis.",
+        "title": "Bank Multiplexer Berparameter & Testbench Otomatis"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 gives you a starter parameterized module and testbench shell so you can compile in `iverilog -g2012` and `verilator --lint-only -Wall` within your first 10 minutes before testing `WIDTH=8` and `WIDTH=16`.",
+        "scaffolding_note": "Gunakan pola satu modul untuk banyak ukuran agar pemula tidak menyalin-tempel kode berulang kali.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
         "M01"
       ],
       "resources": [
         {
-          "author": "Stuart Sutherland",
-          "note": "Core reference for writing chip-ready SystemVerilog with parameters and generate blocks.",
-          "title": "RTL Modeling with SystemVerilog for Simulation and Synthesis",
-          "type": "book",
-          "verified": true
-        },
-        {
           "note": "Practical SystemVerilog tutorials covering parameterized modules, generate blocks, and self-checking testbenches using `$error` and `!==`.",
           "title": "ChipVerify: Learn VLSI, Chip Design and Verification",
           "type": "docs",
           "url": "https://www.chipverify.com/",
           "verified": true
+        },
+        {
+          "note": "Verilator CLI flags reference, including `--lint-only` and `-Wall` for static RTL checks.",
+          "title": "verilator Arguments — Verilator Documentation",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/exe_verilator.html",
+          "verified": true
         }
       ],
-      "summary": "Make flexible hardware blocks using parameters (`parameter`, `localparam`, `$clog2`), build repeating structures with `generate for/if`, and write self-checking tests across multiple bit widths.",
+      "summary": "Bangun blok hardware fleksibel dengan `parameter`, `localparam`, dan `$clog2`, susun rangkaian berulang lewat `generate for/if`, serta tulis testbench self-checking lintas lebar bit.",
       "theory": {
         "core_concepts": [
-          "Flexible Sizing (`parameter`, `localparam`, & `$clog2()`): Let each instance pick its own size (like bit width or depth) while automatically calculating internal counter widths during setup (elaboration).",
-          "Build-Time Hardware Loops (`generate for` & `generate if`): Stamp out repeated hardware slices or swap between optional features before synthesis, using clear block labels.",
-          "Self-Checking Testbenches: Compare your design's outputs against a reference check using `!==` (to catch unknown `X`/`Z` signals) and `$error` so bugs announce themselves automatically."
+          "Analogi: `parameter` dan `generate` seperti cetakan kue yang ukurannya bisa diatur—satu desain bisa mencetak modul 8-bit, 16-bit, atau 32-bit tanpa tulis ulang.",
+          "`$clog2(N)` menghitung jumlah bit alamat minimum secara otomatis sehingga perubahan ukuran memori tidak memicu bug lebar sinyal.",
+          "Operator `!==` di testbench membandingkan 4-state (`0, 1, X, Z`) sehingga sinyal tak terdefinisi (`X`) langsung tertangkap oleh `$error`."
         ],
-        "key_takeaway": "Parameters and `generate` blocks let one clean codebase stamp out many hardware sizes, while self-checking testbenches prove every size works."
+        "key_takeaway": "Modul berparameter plus testbench self-checking menghemat waktu debugging dan menjamin desain tetap benar saat skalanya berubah."
       },
       "tier_id": "T1",
-      "title": "Reusable Modules, Generate Blocks & Self-Checking Tests"
+      "title": "Modul Reusable, Generate Blocks & Testbench Self-Checking"
+    },
+    {
+      "dimensions": [
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M03-D1",
+          "instructions": "Buka proyek contoh `triage_demo.sv` yang sengaja memiliki 1 warning `WIDTH` dan 1 sinyal `X` di waveform. Ikuti panduan langkah demi langkah membaca log Verilator dan melacak penyebabnya.",
+          "title": "Contoh Jadi: Membaca Log Linter & Melacak Sinyal X"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D2",
+          "instructions": "Perbaiki 3 kasus `WIDTH` mismatch menggunakan padding eksplisit `{1'b0, a}` dan casting lebar bit tanpa mengubah hasil aritmetika. Pastikan 0 warning `WIDTH`.",
+          "title": "Menjinakkan Warning WIDTH dengan Padding Eksplisit"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D3",
+          "instructions": "Aktifkan `--trace` di Verilator untuk menghasilkan file `.vcd` dan buka di viewer waveform. Tandai titik reset, tepi naik clock, dan siklus saat output mulai valid.",
+          "title": "Inspeksi Waveform: Reset, Tepi Clock & Latensi Siklus"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M03-D4",
+          "instructions": "Bandingkan dua sinyal yang bergeser 1 siklus clock (off-by-one) pada waveform. Catat mengapa register output menunda data tepat 1 `posedge clk`.",
+          "title": "Mendiagnosis Bug Off-by-One di Waveform"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M03-D5",
+          "instructions": "Perbaiki bug sengaja `MULTIDRIVEN` pada `dual_driver_bug.sv` tempat dua blok `always_comb` menggerakkan sinyal yang sama. Gabungkan logika ke satu driver tunggal.",
+          "title": "Bug-Fix: Menyelesaikan Konflik MULTIDRIVEN"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M03-D6",
+          "instructions": "Jalankan checklist triage pada 1 modul misteri berisi 3 bug gabungan (`WIDTH`, `LATCH`, dan `off-by-one`). Selesaikan seluruh bug hingga linter dan testbench lulus 100%.",
+          "title": "Mini-Check: Triage 3 Bug Gabungan Sampai Lulus"
+        }
+      ],
+      "id": "M03",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Menemukan dan memperbaiki 3 bug (1 `WIDTH`, 1 `MULTIDRIVEN`, 1 `off-by-one`) pada modul latihan dalam waktu <= 30 menit dengan 0 warning linter.",
+          "id": "M03-G1"
+        },
+        {
+          "criterion": "Menghasilkan file waveform `.vcd` dan menandai tepat 3 penanda waktu (reset selesai, input masuk, output valid) yang sesuai dengan log testbench.",
+          "id": "M03-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Dilarang membungkam warning dengan pragma `/* verilator lint_off */`.",
+          "Wajib menyertakan skrip jalankan lint + simulasi + trace VCD."
+        ],
+        "description": "Bersihkan dan debug repositori mini `buggy_counter_pack.sv` berisi 4 kesalahan umum SystemVerilog hingga lulus lint ketat dan testbench otomatis.",
+        "title": "Klinik Debugging SystemVerilog & Waveform Triage"
+      },
+      "pedagogy": {
+        "cognitive_load": "ringan",
+        "estimated_hours": 9,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Node jembatan ini melatih insting debugging sebelum pemula masuk ke aritmetika biner dan memori di Tier 2.",
+        "session_minutes": 60,
+        "sessions_count": 9
+      },
+      "prerequisites": [
+        "M02"
+      ],
+      "resources": [
+        {
+          "note": "Official guide to `--lint-only`, `-Wall`, and Verilator warning codes (`WIDTH`, `LATCH`, `CASEINCOMPLETE`, `MULTIDRIVEN`).",
+          "title": "Verilator User's Guide — Linting & Warnings",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/warnings.html",
+          "verified": true
+        },
+        {
+          "note": "Official docs for `--lint-only -Wall`, `--trace`, and SystemVerilog linting and synthesis rules.",
+          "title": "Verilator User's Guide",
+          "type": "docs",
+          "url": "https://verilator.org/guide/latest/",
+          "verified": true
+        }
+      ],
+      "summary": "Latih kebiasaan membaca pesan linter Verilator, menuntaskan bug `WIDTH` dan `MULTIDRIVEN`, serta melacak sinyal `X` dan pergeseran 1 siklus di waveform sebelum masuk ke Tier 2.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Waveform dan log linter seperti foto rontgen di rumah sakit—daripada menebak-nebak, kamu melihat persis di siklus clock mana sinyal berubah salah.",
+          "Sebagian besar bug pemula di RTL berasal dari 3 sumber: lebar bit tidak cocok (`WIDTH`), sinyal digerakkan dua tempat (`MULTIDRIVEN`), atau lupa jeda 1 siklus register."
+        ],
+        "key_takeaway": "Kemampuan triage log linter dan waveform membuat debugging modul aritmetika dan pipeline di tahap berikutnya jauh lebih cepat."
+      },
+      "tier_id": "T1",
+      "title": "Debugging Linter, Lebar Bit & Triage Waveform"
     },
     {
       "dimensions": [
@@ -241,62 +366,75 @@
       ],
       "drills": [
         {
-          "duration_minutes": 45,
-          "id": "M03-D1",
-          "instructions": "Build a 4-bit ripple-carry adder and a 4-bit carry-lookahead adder (`cla4`) using Generate/Propagate signals plus signed overflow detection (`c[3] ^ c[4]`). Run an exhaustive testbench across all 512 input combinations until you hit 0 errors and 0 warnings.",
+          "duration_minutes": 50,
+          "id": "M04-D1",
+          "instructions": "Pelajari contoh jadi `rca_8bit.sv` (Ripple-Carry Adder) yang menyusun 8 full-adder memakai `generate for`. Jalankan Yosys `stat` dan `ltp` untuk mencatat jumlah sel dan kedalaman logika awalnya.",
+          "title": "Contoh Jadi: Ripple-Carry Adder 8-Bit & Baseline Yosys"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D2",
+          "instructions": "Tulis blok sinyal Generate (`G = A & B`) dan Propagate (`P = A ^ B`) untuk 4-bit Carry-Lookahead Adder (CLA). Verifikasi carry keluar tanpa menunggu rantai bit per bit.",
+          "title": "Membangun Sinyal Generate & Propagate (CLA 4-Bit)"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M04-D3",
+          "instructions": "Skalakan CLA menjadi 16-bit atau bangun pohon prefix Kogge-Stone 16-bit berparameter. Pastikan hasil penjumlahan cocok 100% dengan operator `+` pada 1.000 vektor acak.",
+          "title": "Pohon Prefix Kogge-Stone 16-Bit"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D4",
+          "instructions": "Tambahkan deteksi signed overflow (`ovf`) untuk bilangan two's complement pada adder 16-bit. Uji kasus batas (`+32767 + 1` dan `-32768 - 1`).",
+          "title": "Deteksi Signed Overflow Two's Complement"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M04-D5",
+          "instructions": "Perbaiki bug sengaja pada `cla_buggy.sv` di mana indeks carry grup tergeser 1 bit sehingga penjumlahan besar gagal. Verifikasi perbaikan lewat testbench acak.",
+          "title": "Bug-Fix: Kesalahan Indeks Carry Grup pada CLA"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M04-D6",
+          "instructions": "Bandingkan hasil `yosys stat` dan `yosys ltp` antara RCA 16-bit dan Kogge-Stone 16-bit dalam tabel singkat. Pastikan semua file lolos `verilator --lint-only -Wall`.",
           "spaced_review_of": [
-            "M02"
+            "M03"
           ],
-          "title": "4-Bit Ripple-Carry vs. Lookahead Adder & Exhaustive Overflow Check"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M03-D2",
-          "instructions": "Wire up a 16-bit Kogge-Stone parallel prefix adder (`prefix_adder_16`) in 4 tree stages (strides 1, 2, 4, 8). Test it against 10,000 random vectors plus signed overflow edge cases (`16'h7FFF + 16'h0001` and `16'h8000 + 16'h8000`).",
-          "title": "Build a 16-Bit Kogge-Stone Parallel Prefix Adder"
-        },
-        {
-          "duration_minutes": 50,
-          "id": "M03-D3",
-          "instructions": "Synthesize 16-bit RCA, 16-bit CLA, and 16-bit Kogge-Stone adders in Yosys to compare total cell count and Longest Topological Path (`ltp`). Log your numbers in a side-by-side table to see the area-vs-speed trade-off.",
-          "title": "Measure Size vs. Speed in Yosys (Gate Count vs. ltp)"
+          "title": "Mini-Check: Perbandingan Kecepatan vs Luas & Review Linting"
         }
       ],
-      "id": "M03",
+      "id": "M04",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "`cla4` passes 100% of all 512 exhaustive vectors, and `prefix_adder_16` passes 10,000 random vectors plus edge cases with 0 mismatches.",
-          "id": "M03-G1"
+          "criterion": "Adder 16-bit (RCA dan Prefix/CLA) lulus 1.000 vektor uji acak plus 4 kasus batas signed overflow dengan 0 `$error`.",
+          "id": "M04-G1"
         },
         {
-          "criterion": "Every RTL file passes linting with 0 warnings and 0 errors.",
-          "id": "M03-G2"
-        },
-        {
-          "criterion": "Yosys synthesis reports show the 16-bit Kogge-Stone longest topological path is at least 40% shorter than the 16-bit RCA.",
-          "id": "M03-G3"
+          "criterion": "Laporan `yosys ltp` menunjukkan kedalaman jalur terpanjang Prefix/CLA 16-bit minimal 30% lebih pendek dibanding RCA 16-bit.",
+          "id": "M04-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use identical ports (`a`, `b`, `cin`, `sum`, `cout`, `ovf`) for both 16-bit RCA and Kogge-Stone adders.",
-          "Check at least 20,000 vectors in a self-checking testbench against `$signed(a) + $signed(b) + cin`.",
-          "Record cell counts and `ltp` across 8-, 16-, and 32-bit widths."
+          "Wajib menyertakan versi RCA dan versi CLA/Kogge-Stone dengan antarmuka port identik.",
+          "Sertakan output `yosys stat` dan `yosys ltp` sebagai bukti perbandingan."
         ],
-        "description": "Create a clean 16-bit adder pair (Ripple-Carry vs. Kogge-Stone Prefix) with signed 2's complement overflow detection. Check accuracy across 20,000 test vectors and benchmark area against logic depth.",
-        "title": "16-Bit Fast Adder Benchmark Suite (RCA vs. Prefix)"
+        "description": "Rancang pustaka adder 16-bit (`rca_16.sv` vs `prefix_adder_16.sv`) lengkap dengan flag signed overflow dan laporan trade-off luas vs kedalaman logika.",
+        "title": "Benchmark Adder Cepat 16-Bit (RCA vs Prefix)"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "You will start with starter skeletons for the 4-bit lookahead adder and Kogge-Stone black-cell in the drills before wiring up the full 16-bit prefix tree yourself.",
+        "scaffolding_note": "Mulai dari Ripple-Carry yang intuitif agar pemula merasakan sendiri mengapa carry berantai lambat sebelum belajar pohon prefix.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M02"
+        "M03"
       ],
       "resources": [
         {
@@ -321,82 +459,94 @@
           "verified": true
         }
       ],
-      "summary": "Speed up binary addition by moving from slow ripple-carry adders to carry-lookahead and Kogge-Stone prefix trees, catch signed overflow, and compare size vs. speed.",
+      "summary": "Percepat penjumlahan biner dari ripple-carry yang lambat menuju carry-lookahead dan pohon prefix Kogge-Stone, deteksi signed overflow, serta bandingkan luas vs kecepatan di Yosys.",
       "theory": {
         "core_concepts": [
-          "Generate (`G_i = A_i & B_i`) & Propagate (`P_i = A_i ^ B_i`): Spot where carries start or pass through in parallel so you break the slow $O(N)$ carry chain of a ripple-carry adder.",
-          "Parallel Prefix Trees: Kogge-Stone cuts adder depth down to $O(\\log_2 N)$ using denser wiring, while Brent-Kung uses fewer wires and less area in exchange for a slightly longer path.",
-          "Signed 2's Complement Overflow: Detect when signed addition wraps past the limit by checking whether the carry going into the sign bit (MSB) differs from the carry coming out (`c_msb_in ^ c_msb_out`)."
+          "Analogi: Ripple-Carry seperti estafet domino satu per satu, sedangkan Carry-Lookahead dan Prefix Tree seperti pesan grup yang dikirim paralel agar semua tahu carry lebih cepat.",
+          "Sinyal Generate (`G`) menandakan posisi bit pasti menghasilkan carry, sementara Propagate (`P`) menandakan bit akan meneruskan carry dari kanan.",
+          "Semakin dangkal pohon logika (`ltp`), semakin cepat clock bisa berjalan, dengan trade-off jumlah gerbang (`stat`) yang lebih banyak."
         ],
-        "key_takeaway": "Generate/Propagate prefix trees shrink an adder's slowest path from $O(N)$ down to $O(\\log_2 N)$ with a clear, measurable trade-off in area and wiring."
+        "key_takeaway": "Memilih arsitektur adder adalah keputusan engineering antara kecepatan jalur kritis dan biaya luas chip."
       },
       "tier_id": "T2",
-      "title": "Fast Hardware Adders (Ripple-Carry to Prefix)"
+      "title": "Adder Hardware Cepat: Ripple-Carry ke Prefix Tree"
     },
     {
       "dimensions": [
         "mental_model",
-        "mechanics",
-        "judgment"
+        "mechanics"
       ],
       "drills": [
         {
-          "duration_minutes": 15,
-          "id": "M04-D1",
-          "instructions": "Build a 16-bit signed adder (`sat_add16`) that flags 2's complement overflow and passes linting with 0 warnings. Test 4 edge cases (`32767+1`, `-32768+-1`, `100+-50`, `0+0`) to confirm `ovf` fires only on the first two.",
+          "duration_minutes": 50,
+          "id": "M05-D1",
+          "instructions": "Buka contoh jadi `mul_array_4bit.sv` yang membentuk produk parsial dengan gerbang AND dan menjumlahkannya. Amati mengapa hasil perkalian 4-bit x 4-bit membutuhkan 8 bit.",
+          "title": "Contoh Jadi: Multiplier Produk Parsial 4x4 Bit"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D2",
+          "instructions": "Tulis multiplier unsigned 8x8 bit dengan penjumlahan produk parsial memakai `generate for`. Verifikasi hasilnya terhadap `a * b` pada 500 vektor uji.",
+          "title": "Multiplier Unsigned 8x8 Bit Berparameter"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M05-D3",
+          "instructions": "Tambahkan dukungan bilangan bertanda (`signed`) pada multiplier 8x8 bit memakai `logic signed`. Uji 4 kuadran tanda (`+/+`, `+/-`, `-/+`, `-/-`).",
+          "title": "Perkalian Signed Two's Complement 4 Kuadran"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M05-D4",
+          "instructions": "Representasikan bilangan pecahan dalam format fixed-point `Q4.4` (4 bit bulat, 4 bit pecahan). Hitung di atas kertas lalu di RTL mengapa `Q4.4 * Q4.4` menghasilkan `Q8.8`.",
+          "title": "Format Fixed-Point Qm.n & Pertumbuhan Bit Perkalian"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M05-D5",
+          "instructions": "Perbaiki bug sengaja pada `signed_mul_bug.sv` yang mencampur sinyal `unsigned` dan `signed` sehingga hasil negatif menjadi positif besar. Pastikan semua operan bertanda konsisten.",
+          "title": "Bug-Fix: Pencampuran Signed & Unsigned di Perkalian"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M05-D6",
+          "instructions": "Bandingkan kedalaman logika `yosys ltp` multiplier 8x8 bit dengan adder 16-bit dari `M04`. Catat berapa kali lipat lebih dalam jalur multiplier.",
           "spaced_review_of": [
-            "M03"
+            "M04"
           ],
-          "title": "Quick Refresher: Signed Adder & Verilator Width Hygiene"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D2",
-          "instructions": "Build an 8x8 partial-product array multiplier (`array_mul8`) and check it against `a * b` across 256 random pairs. Synthesize both and compare combinational cell counts against the built-in `*` operator.",
-          "title": "Partial-Product Array Multiplier vs. the * Operator"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M04-D3",
-          "instructions": "Build a signed Q8.8 multiplier (`q8_8_mul_sat`) with round-half-up (`+ 128` before shifting) and min/max saturation clamping. Check edge cases (`0x8000 * 0x8000`, `0x7FFF * 0x7FFF`) against a Python 3 golden script until you get 0 mismatches.",
-          "title": "Q8.8 Fixed-Point Rounding & Saturation Clamping"
+          "title": "Mini-Check: Analisis Kedalaman Multiplier & Review Adder"
         }
       ],
-      "id": "M04",
+      "id": "M05",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Linting `q8_8_pipelined_mul.sv` finishes with 0 warnings and 0 errors.",
-          "id": "M04-G1"
+          "criterion": "Multiplier signed 8x8 bit lulus 1.000 vektor uji lintas 4 kuadran tanda dengan 0 `$error`.",
+          "id": "M05-G1"
         },
         {
-          "criterion": "Simulation passes 1,000 random plus edge-case test vectors with 0 mismatches against your Python 3 golden model.",
-          "id": "M04-G2"
-        },
-        {
-          "criterion": "Waveforms confirm a steady 2-clock-cycle pipeline latency, with `sat_flag` pulsing high for 1 cycle whenever a result exceeds the Q8.8 range.",
-          "id": "M04-G3"
+          "criterion": "Skrip uji fixed-point `Q4.4 * Q4.4 -> Q8.8` menghasilkan nilai bit-exact pada minimal 20 pasangan angka pecahan (termasuk negatif dan nol).",
+          "id": "M05-G2"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use a 2-stage pipeline with `sat_flag` and `valid_out`, passing lint with 0 warnings and no suppress pragmas.",
-          "Achieve 0 mismatches across 1,000 test vectors from your Python 3 reference script.",
-          "Spread across 3 focused 60-minute sessions."
+          "Wajib mendukung input `logic signed` 8-bit dan output 16-bit penuh.",
+          "Lolos `verilator --lint-only -Wall` dengan 0 warning."
         ],
-        "description": "Design `q8_8_pipelined_mul.sv` as a 2-stage pipeline (16x16 signed multiply in stage 1, rounding plus saturation clamping in stage 2). Prove it against 1,000 vectors generated by a Python 3 golden script.",
-        "title": "2-Stage Pipelined Q8.8 Multiplier with Saturation & Python Check"
+        "description": "Bangun modul `q_multiplier.sv` untuk perkalian signed fixed-point `Q1.7 x Q1.7 -> Q2.14` lengkap dengan testbench 4 kuadran.",
+        "title": "Multiplier Signed Fixed-Point Q1.7"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 opens with a quick refresher on your M03 signed adder before jumping into ready-to-compile skeletons for `array_mul8.sv` and `q8_8_mul_sat.sv`, so you can see bit-growth in simulation within 10 minutes.",
+        "scaffolding_note": "Fokus penuh pada perkalian biner dan representasi Qm.n dulu; pembulatan dan saturasi dipisah ke M06 agar beban kognitif terjaga.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M03"
+        "M04"
       ],
       "resources": [
         {
@@ -407,31 +557,24 @@
           "verified": true
         },
         {
-          "note": "Official Verilator warning guide (`WIDTH`, `LATCH`, `BLKANDNBLK`) to help you keep your RTL at 0 warnings.",
-          "title": "Verilator Errors and Warnings Documentation",
+          "note": "Official Yosys command reference (check `ltp` and `stat` to measure combinational logic depth and cell count).",
+          "title": "YosysHQ Documentation: Yosys Open SYnthesis Suite",
           "type": "docs",
-          "url": "https://verilator.org/guide/latest/warnings.html",
-          "verified": true
-        },
-        {
-          "note": "Verilator CLI flags reference, including `--lint-only` and `-Wall` for static RTL checks.",
-          "title": "verilator Arguments — Verilator Documentation",
-          "type": "docs",
-          "url": "https://verilator.org/guide/latest/exe_verilator.html",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/",
           "verified": true
         }
       ],
-      "summary": "Build partial-product multipliers, work with fixed-point fractional numbers (Qm.n), apply clean rounding and overflow clamping (saturation), and check results against a Python golden model.",
+      "summary": "Bangun multiplier produk parsial untuk bilangan unsigned dan signed, lalu pahami cara kerja angka pecahan fixed-point (`Qm.n`) dan pertumbuhan lebar bit hasil perkalian.",
       "theory": {
         "core_concepts": [
-          "Partial Products & Booth Intuition: Multiplying two $N$-bit numbers creates $N$ partial rows to add; radix-4 Booth encoding cuts those rows in half to save area and time.",
-          "Fixed-Point Qm.n & Bit-Growth: Multiplying two $W$-bit Qm.n numbers yields a full $2W$-bit Q(2m).(2n) product that needs a clean right-shift back to size.",
-          "Rounding & Overflow Clamping (Saturation): Adding 0.5 LSB before shifting stops negative rounding bias, while clamping to the min/max limits prevents sudden wrap-around glitches."
+          "Analogi: Fixed-point `Qm.n` seperti menulis harga dalam sen alih-alih dolar—kamu tetap memakai bilangan bulat di hardware, cukup ingat di mana letak koma imajinernya.",
+          "Perkalian dua bilangan `N`-bit selalu membutuhkan `2N` bit agar tidak kehilangan informasi, dan posisi koma bergeser menjadi `n1 + n2`.",
+          "Di SystemVerilog, mencampur satu saja operan `unsigned` dalam ekspresi `signed` memaksa seluruh perhitungan menjadi unsigned."
         ],
-        "key_takeaway": "Fixed-point multipliers keep full $2W$-bit precision during the multiply, then round and clamp cleanly back into your target Qm.n format."
+        "key_takeaway": "Fixed-point memungkinkan hardware menghitung angka pecahan dengan cepat dan hemat area tanpa unit floating-point yang rumit."
       },
       "tier_id": "T2",
-      "title": "Hardware Multipliers & Fixed-Point Q-Format Math"
+      "title": "Multiplier Biner & Aritmetika Fixed-Point Q-Format"
     },
     {
       "dimensions": [
@@ -441,169 +584,401 @@
       ],
       "drills": [
         {
-          "duration_minutes": 20,
-          "id": "M05-D1",
-          "instructions": "Add a 4-entry x 16-bit register bank with synchronous write-enable to your M02 module. Run the linter and simulator to confirm 0 warnings, 0 width mismatches, and 0 inferred latches.",
-          "spaced_review_of": [
-            "M02"
-          ],
-          "title": "Quick Refresher: Clocked Register Bank & Lint Check"
-        },
-        {
-          "duration_minutes": 45,
-          "id": "M05-D2",
-          "instructions": "Build `regfile_2r1w.sv` (32x32-bit, with entry 0 permanently wired to 0) and a `BYPASS_EN` option for write-first forwarding. Check the waveform to confirm that when `we && (waddr == raddr1) && (waddr != 0)`, `rdata1` immediately mirrors `wdata`.",
-          "title": "2R1W Register File with Write-First Bypass"
-        },
-        {
           "duration_minutes": 50,
-          "id": "M05-D3",
-          "instructions": "Build a 256x32-bit Single-Port Synchronous SRAM (`sram_sp_be.sv`) with 1-cycle read latency and 4-bit byte write-enable (`wstrb`). Run Yosys memory synthesis to confirm it maps to a `$mem`/`$mem_v2` cell instead of thousands of individual flip-flops.",
-          "title": "Behavioral Synchronous SRAM & Byte Write-Enable"
+          "id": "M06-D1",
+          "instructions": "Pelajari contoh jadi `q_round_sat.sv` yang mengembalikan hasil `Q2.14` menjadi `Q1.7` dengan pembulatan ke bilangan terdekat dan clamping (saturasi). Jalankan testbench contohnya.",
+          "title": "Contoh Jadi: Pembulatan & Saturasi Fixed-Point"
         },
         {
           "duration_minutes": 55,
-          "id": "M05-D4",
-          "instructions": "Build a Dual-Port SRAM (`sram_dp_be.sv`) and testbench (`tb_sram_dp_be.sv`) running 1,000 random transactions. Force same-address collisions (`waddr == raddr`) to verify both `READ_FIRST` and `WRITE_FIRST` behavior.",
-          "title": "Dual-Port SRAM & Random Read/Write Collision Testbench"
-        }
-      ],
-      "id": "M05",
-      "is_capstone": false,
-      "mastery_gates": [
-        {
-          "criterion": "Linting `regfile_2r1w.sv`, `sram_sp_be.sv`, and `sram_dp_be.sv` produces 0 warnings and 0 errors.",
-          "id": "M05-G1"
+          "id": "M06-D2",
+          "instructions": "Implementasikan dua mode pemotongan bit: truncation (potong langsung) dan round-half-up (tambah `0.5` LSB sebelum geser kanan). Bandingkan selisih error rata-ratanya.",
+          "title": "Truncation vs Round-Half-Up pada Geser Kanan"
         },
         {
-          "criterion": "`tb_sram_dp_be` passes 100% of at least 1,000 random transactions (including partial byte writes and RDW collisions) with 0 mismatches.",
-          "id": "M05-G2"
+          "duration_minutes": 60,
+          "id": "M06-D3",
+          "instructions": "Tambahkan logika saturasi (clamping) agar nilai yang melewati `+MAX` tertahan di `+MAX` dan di bawah `-MIN` tertahan di `-MIN`, bukan membungkus (wrap-around). Uji kasus `-1.0 * -1.0`.",
+          "title": "Clamping (Saturasi) untuk Mencegah Wrap-Around"
         },
         {
-          "criterion": "Yosys memory synthesis infers at least 1 `$mem` or `$mem_v2` cell for `sram_dp_be` instead of exploding the array into discrete flip-flops.",
-          "id": "M05-G3"
-        }
-      ],
-      "mini_project": {
-        "constraints": [
-          "Size `mac_weight_sram.sv` at 256x32-bit with byte-enables and an `RDW_MODE` parameter, passing lint with 0 warnings.",
-          "Use `regfile_2r1w.sv` to hold 8 temporary accumulators and verify it alongside SRAM for 1,000+ random cycles.",
-          "Verify via synthesis that the tool infers `$mem`/`$mem_v2` memory primitives."
-        ],
-        "description": "Build the memory subsystem for your Vector MAC Engine: a Dual-Port Behavioral SRAM (`mac_weight_sram.sv`) and a 2R1W Register File (`regfile_2r1w.sv`). Prove both with a randomized self-checking testbench and check Yosys memory inference.",
-        "title": "Dual-Port Weight SRAM & Scratchpad Register File"
-      },
-      "pedagogy": {
-        "cognitive_load": "sedang",
-        "estimated_hours": 3,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Each drill starts with a ready-to-compile SystemVerilog skeleton for WSL2 (`iverilog -g2012` and `verilator --lint-only -Wall`) so you can focus right away on collision rules, 1-cycle timing, and byte masks without boilerplate.",
-        "session_minutes": 60,
-        "sessions_count": 3
-      },
-      "prerequisites": [
-        "M02"
-      ],
-      "resources": [
-        {
-          "author": "David Money Harris, Sarah L. Harris",
-          "note": "Chapters 5 & 7 cover 2R1W Register File structure, synchronous memory arrays, and memory timing paths.",
-          "title": "Digital Design and Computer Architecture (RISC-V Edition)",
-          "type": "book",
-          "verified": true
+          "duration_minutes": 60,
+          "id": "M06-D4",
+          "instructions": "Tulis skrip Python golden model (`golden_qmac.py`) yang memakai integer persis seperti hardware untuk menghasilkan 500 vektor input dan output referensi ke file `.hex`.",
+          "title": "Python Golden Model Bit-Exact untuk Testbench"
         },
         {
-          "note": "Official YosysHQ guide on memory handling, `$mem` / `$mem_v2` array inference, and mapping SystemVerilog arrays.",
-          "title": "YosysHQ Documentation",
-          "type": "docs",
-          "url": "https://yosyshq.readthedocs.io/projects/yosys/",
-          "verified": true
-        }
-      ],
-      "summary": "Choose between fast flip-flop register files (2R1W) and compact synchronous SRAM (1-cycle delay), handle simultaneous read/write collisions, and support byte-level writes.",
-      "theory": {
-        "core_concepts": [
-          "Register Files vs. Synchronous SRAM: Register files let you read data immediately in 0 cycles, while SRAM waits 1 clock cycle to read in exchange for much smaller chip area.",
-          "Read-During-Write (RDW) Collisions: When a read and write hit the same address on the same clock tick, your code must explicitly pick `READ_FIRST`, `WRITE_FIRST`, or `NO_CHANGE`.",
-          "Byte Write-Enable (`wstrb`): Update individual 8-bit slices inside a wider SRAM word without having to read and rewrite the whole word outside."
-        ],
-        "key_takeaway": "Small, fast scratchpads use flip-flop register files with instant reads, while larger memories use 1-cycle synchronous SRAM with clear collision rules and byte masks."
-      },
-      "tier_id": "T2",
-      "title": "Register Files, Dual-Port Memories & SRAM Modeling"
-    },
-    {
-      "dimensions": [
-        "mental_model",
-        "mechanics",
-        "judgment"
-      ],
-      "drills": [
+          "duration_minutes": 55,
+          "id": "M06-D5",
+          "instructions": "Perbaiki bug sengaja pada `sat_buggy.sv` di mana tanda negatif tidak di-sign-extend saat pergeseran aritmetika (`>>>`), merusak hasil negatif. Buktikan 0 mismatch terhadap Python golden model.",
+          "title": "Bug-Fix: Pergeseran Aritmetika >>> vs Logika >>"
+        },
         {
-          "duration_minutes": 20,
-          "id": "M06-D1",
-          "instructions": "Build a single-cycle unpipelined MAC (`mac_unpipelined.sv`) and measure its longest topological path in Yosys before adding pipelines. Save the longest cell-depth count as your before-and-after benchmark.",
+          "duration_minutes": 50,
+          "id": "M06-D6",
+          "instructions": "Gabungkan `q_multiplier.sv` dari `M05` dengan blok pembulatan & saturasi, lalu verifikasi 500 vektor acak dari Python golden model hingga 0 mismatch.",
           "spaced_review_of": [
-            "M04",
             "M05"
           ],
-          "title": "Measure Baseline Longest Path of an Unpipelined MAC in Yosys"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M06-D2",
-          "instructions": "Split the MAC datapath into 3 pipeline stages (`mac_pipe3.sv`) with valid-bit propagation (`v_s1 -> v_s2 -> valid_out`). Check for 0 lint warnings and measure how much your longest topological path dropped compared to the baseline.",
-          "title": "Build a 3-Stage Pipelined MAC with Valid-Bit Tracking"
-        },
-        {
-          "duration_minutes": 40,
-          "id": "M06-D3",
-          "instructions": "Run `tb_mac_pipe3.sv` with an 8-vector burst followed by 2 idle cycles (`valid_in = 0`). Check the waveform to prove `acc_out` stays frozen during idle bubbles and matches your Python golden script 100%.",
-          "title": "Test Back-to-Back Bursts & Idle Gaps Against Python"
+          "title": "Mini-Check: Verifikasi Bit-Exact 500 Vektor vs Python"
         }
       ],
       "id": "M06",
       "is_capstone": false,
       "mastery_gates": [
         {
-          "criterion": "Linting `mac_pipe3.sv` finishes with 0 warnings and 0 errors.",
+          "criterion": "Modul perkalian + rounding + saturasi `Q1.7` lulus 500 vektor uji dari Python golden model dengan 0 bit mismatch.",
           "id": "M06-G1"
         },
         {
-          "criterion": "The longest topological path of `mac_pipe3` drops by at least 40% compared to the `mac_unpipelined` baseline.",
+          "criterion": "Kasus sudut `-1.0 * -1.0` (`-128 * -128` pada Q1.7) tersaturasi tepat ke `+127` (`0x7F`), bukan wrap-around menjadi `-128`.",
           "id": "M06-G2"
-        },
-        {
-          "criterion": "`tb_mac_pipe3.sv` sustains 1 operation/cycle during bursts, holds exact 3-cycle latency, and finishes with 0 mismatches across at least 20 random vectors including idle bubbles.",
-          "id": "M06-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Use up to 3 pipeline stages with valid-bit propagation (`v_s1`, `v_s2`, `valid_out`) and no external stall signal.",
-          "Pass linting with 0 warnings and show a measured longest-path drop against the unpipelined baseline.",
-          "Spread across 3 focused 60-minute sessions."
+          "Wajib memakai skrip Python untuk membangkitkan minimal 500 vektor uji otomatis.",
+          "Dilarang memakai tipe `real` di dalam file RTL."
         ],
-        "description": "Combine a 3-stage pipelined Q-format multiplier and fast saturating accumulator into `mac_pipe3_sat` under valid-bit tracking. Test 100 vectors against a Python golden model, including saturation hits and idle bubbles.",
-        "title": "3-Stage Pipelined Q-Format MAC with Valid Tracking"
+        "description": "Bangun unit `q_mul_round_sat.sv` lengkap dengan skrip Python golden model yang menguji pembulatan, saturasi, dan kasus sudut secara bit-exact.",
+        "title": "Unit Perkalian Q-Format dengan Saturasi & Python Golden Model"
       },
       "pedagogy": {
         "cognitive_load": "sedang",
-        "estimated_hours": 3,
+        "estimated_hours": 9,
         "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 measures your unpipelined MAC baseline from M04/M05 in Yosys first, then Drill 2 gives you a commented `mac_pipe3.sv` skeleton so splitting the stages feels natural.",
+        "scaffolding_note": "Node jembatan ini memisahkan pembulatan, saturasi, dan verifikasi Python agar alur kerja golden-model terasa alami sebelum masuk ke pipeline.",
         "session_minutes": 60,
-        "sessions_count": 3
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M04",
         "M05"
       ],
       "resources": [
         {
-          "author": "David Money Harris, Sarah L. Harris",
-          "note": "Chapter 7 (Microarchitecture) shows how to slice datapaths into pipeline stages and trade latency for throughput.",
+          "author": "David Money Harris & Sarah L. Harris",
+          "note": "Chapter 5 (Digital Building Blocks) explains Ua.b/Sa.b fixed-point numbers, binary multiplication, and datapath bit-growth clearly.",
           "title": "Digital Design and Computer Architecture",
+          "type": "book",
+          "verified": true
+        },
+        {
+          "note": "Practical SystemVerilog tutorials covering parameterized modules, generate blocks, and self-checking testbenches using `$error` and `!==`.",
+          "title": "ChipVerify: Learn VLSI, Chip Design and Verification",
+          "type": "docs",
+          "url": "https://www.chipverify.com/",
+          "verified": true
+        }
+      ],
+      "summary": "Terapkan pembulatan bersih dan saturasi (clamping) untuk mencegah overflow wrap-around pada angka fixed-point, lalu buktikan kebenaran bit-exact memakai Python golden model.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Saturasi (clamping) seperti volume speaker yang mentok di angka 100—tidak tiba-tiba melompat ke 0 atau suara pecah terbalik seperti wrap-around.",
+          "Menggeser kanan bilangan bertanda wajib memakai `>>>` (arithmetic shift) agar bit tanda (MSB) tetap terjaga.",
+          "Python golden model berbasis integer menjadi sumber kebenaran objektif yang membebaskanmu dari menghitung ratusan vektor uji secara manual."
+        ],
+        "key_takeaway": "Saturasi dan Python golden model adalah standar industri agar datapath aritmetika tidak gagal diam-diam pada nilai ekstrem."
+      },
+      "tier_id": "T2",
+      "title": "Pembulatan Fixed-Point, Saturasi & Verifikasi Python Golden"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M07-D1",
+          "instructions": "Buka contoh jadi `regfile_2r1w.sv` (2 port baca asinkron, 1 port tulis sinkron) berukuran 16x16 bit. Amati di waveform bagaimana pembacaan langsung muncul di siklus yang sama.",
+          "title": "Contoh Jadi: Register File 2R1W Berbasis Flip-Flop"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D2",
+          "instructions": "Bangun modul `sram_sp_sync.sv` (Single-Port Synchronous SRAM 256x16 bit) dengan baca teregister (latensi 1 siklus clock). Verifikasi di Yosys bahwa memori terinferensi sebagai `$mem`.",
+          "title": "Synchronous SRAM dengan Latensi Baca 1 Siklus"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M07-D3",
+          "instructions": "Tambahkan dukungan byte-enable (`we_mask [1:0]`) pada SRAM 16-bit agar kamu bisa menulis byte bawah saja, byte atas saja, atau keduanya. Uji seluruh 4 kombinasi mask.",
+          "title": "Menulis Sebagian Data dengan Byte-Enable Mask"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M07-D4",
+          "instructions": "Bangun Simple Dual-Port SRAM (1 port tulis + 1 port baca independen) dan tangani tabrakan baca-tulis di alamat yang sama (read-first vs write-first). Uji tabrakan alamat di testbench.",
+          "title": "Dual-Port SRAM & Penanganan Tabrakan Baca-Tulis"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M07-D5",
+          "instructions": "Perbaiki bug sengaja pada `sram_reset_bug.sv` yang mencoba me-reset seluruh 256 baris SRAM dalam 1 siklus sehingga Yosys gagal menginferensi memori dan meledakkan jumlah flip-flop.",
+          "title": "Bug-Fix: Menghapus Reset Massal yang Merusak Inferensi SRAM"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M07-D6",
+          "instructions": "Jalankan testbench self-checking pada Register File dan Dual-Port SRAM untuk 200 transaksi baca/tulis acak. Pastikan semua file lolos `verilator --lint-only -Wall`.",
+          "spaced_review_of": [
+            "M02"
+          ],
+          "title": "Mini-Check: Uji 200 Transaksi Memori & Review Parameter"
+        }
+      ],
+      "id": "M07",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "`yosys stat` menginferensi blok memori `$mem` (bukan ribuan flip-flop individual) untuk SRAM 256x16 bit.",
+          "id": "M07-G1"
+        },
+        {
+          "criterion": "Testbench memverifikasi 100% dari 200 transaksi baca/tulis acak, 4 kombinasi byte-enable, dan minimal 5 kasus tabrakan alamat sama dengan 0 `$error`.",
+          "id": "M07-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib berparameter `DEPTH` dan `DATA_W` memakai `$clog2`.",
+          "Wajib memiliki dokumentasi perilaku saat read/write di alamat yang sama."
+        ],
+        "description": "Bangun modul `sram_bank_dp.sv` (Simple Dual-Port SRAM 256x16 bit dengan byte-enable) yang siap dipakai sebagai bank vektor A dan B di Capstone.",
+        "title": "Bank Memori Dual-Port SRAM Siap-Capstone"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 9,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Menekankan perbedaan nyata antara register file kecil (baca 0 siklus) dan SRAM padat (baca 1 siklus) agar pemula tidak kaget saat menyambungkan ke pipeline.",
+        "session_minutes": 60,
+        "sessions_count": 9
+      },
+      "prerequisites": [
+        "M03"
+      ],
+      "resources": [
+        {
+          "note": "Official YosysHQ guide on memory handling, `$mem` / `$mem_v2` array inference, and mapping SystemVerilog arrays.",
+          "title": "YosysHQ Documentation",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/",
+          "verified": true
+        },
+        {
+          "author": "Stuart Sutherland",
+          "note": "Your go-to book for how `logic`, `always_comb`, `always_ff`, and `enum` behave in simulation and synthesis.",
+          "title": "RTL Modeling with SystemVerilog for Simulation and Synthesis",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Pilih antara register file flip-flop yang cepat (2R1W) dan synchronous SRAM yang hemat ruang (latensi 1 siklus), tangani tabrakan baca-tulis, serta dukung penulisan per-byte.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Register file seperti catatan tempel di meja kerja (cepat diakses tapi muat sedikit), sedangkan SRAM seperti lemari arsip (muat banyak tapi butuh 1 langkah/siklus untuk mengambil).",
+          "Menambahkan reset asinkron/sinkron ke seluruh array memori memaksa sintesis mengubah SRAM padat menjadi ribuan flip-flop boros area.",
+          "Saat alamat baca dan tulis sama pada satu siklus clock, desain harus eksplisit memilih perilaku read-first (data lama) atau write-first (data baru)."
+        ],
+        "key_takeaway": "Memodelkan SRAM dengan pola sintesis yang benar menjaga luas chip tetap ringkas dan perilaku latensi 1 siklus tetap terprediksi."
+      },
+      "tier_id": "T2",
+      "title": "Register File, Memori Dual-Port & Pemodelan SRAM"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M08-D1",
+          "instructions": "Pelajari contoh jadi `mac_comb.sv` (MAC 1 siklus tanpa pipeline) dan ukur jalur kritisnya dengan `yosys ltp -noff`. Catat angka kedalaman logika awal sebagai baseline.",
+          "title": "Contoh Jadi: Baseline MAC 1-Siklus & Pengukuran ltp"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D2",
+          "instructions": "Sisipkan register tahap 1 (setelah perkalian) dan tahap 2 (setelah akumulasi/penjumlahan) untuk memecah jalur MAC menjadi 3 tahap seimbang. Verifikasi sinyal data bergeser 1 tahap per clock.",
+          "title": "Memecah Datapath MAC Menjadi 3 Tahap Pipeline"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M08-D3",
+          "instructions": "Tambahkan shift-register `valid_s1`, `valid_s2`, `valid_out` yang berjalan sejajar dengan data di setiap tahap. Pastikan output hanya dianggap sah saat `valid_out == 1`.",
+          "title": "Pelacakan Sinyal Valid Paralel di Setiap Tahap"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M08-D4",
+          "instructions": "Kirim aliran 50 pasang data beruntun (1 pasang per siklus clock tanpa jeda) ke MAC 3-tahap. Verifikasi throughput mencapai 1 hasil per siklus clock setelah latensi awal 3 siklus.",
+          "title": "Uji Throughput 1 Hasil/Siklus pada Aliran Beruntun"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M08-D5",
+          "instructions": "Perbaiki bug sengaja pada `pipe_valid_bug.sv` di mana sinyal `valid` tidak di-reset ke `0` saat `rst`, menyebabkan data sampah dianggap valid di awal simulasi.",
+          "title": "Bug-Fix: Reset Sinyal Valid agar Data Sampah Tidak Lolos"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M08-D6",
+          "instructions": "Bandingkan `yosys ltp -noff` antara `mac_comb.sv` dan `mac_pipe3.sv`, lalu cek hasilnya terhadap Python golden model dari `M06`. Pastikan 0 mismatch.",
+          "spaced_review_of": [
+            "M06"
+          ],
+          "title": "Mini-Check: Bukti Speedup ltp & Review Golden Model"
+        }
+      ],
+      "id": "M08",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "`yosys ltp -noff` pada MAC 3-tahap minimal 40% lebih dangkal dibanding versi kombinasional 1-siklus.",
+          "id": "M08-G1"
+        },
+        {
+          "criterion": "Simulasi aliran 50 input beruntun menghasilkan tepat 50 output valid (1 hasil per siklus clock setelah latensi 3 siklus) dengan 0 `$error`.",
+          "id": "M08-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib memiliki 3 tahap register data dan 3 tahap register `valid`.",
+          "Hanya sinyal kontrol (`valid`) yang wajib di-reset; register data boleh tanpa reset agar hemat area."
+        ],
+        "description": "Bangun modul `mac_pipe3.sv` (Multiply-Accumulate 3 tahap dengan guard bits dan pelacakan `valid`) lengkap dengan laporan pengurangan kedalaman `ltp`.",
+        "title": "Unit MAC Pipelined 3-Tahap dengan Valid Tracking"
+      },
+      "pedagogy": {
+        "cognitive_load": "sedang",
+        "estimated_hours": 9,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Memisahkan konsep pipeline murni di M08 sebelum menyambungkannya ke SRAM dan FSM di M09 agar pemula menguasai ritme siklus clock terlebih dahulu.",
+        "session_minutes": 60,
+        "sessions_count": 9
+      },
+      "prerequisites": [
+        "M06"
+      ],
+      "resources": [
+        {
+          "note": "Official Yosys `ltp -noff` command reference for measuring longest paths between flip-flops before and after pipelining.",
+          "title": "Yosys Command Reference: ltp (Longest Topological Path)",
+          "type": "docs",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd_ref.html",
+          "verified": true
+        },
+        {
+          "author": "David Harris & Sarah Harris",
+          "note": "Core guide for building pipelined datapaths, finite state machines, and chip-ready SystemVerilog.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
+          "type": "book",
+          "verified": true
+        }
+      ],
+      "summary": "Potong jalur multiply-accumulate yang lambat menjadi 3 tahap pipeline seimbang dengan pelacakan bit `valid`, ukur speedup jalur kritis di Yosys, dan capai throughput 1 hasil per siklus clock.",
+      "theory": {
+        "core_concepts": [
+          "Analogi: Pipeline seperti jalur cuci mobil 3 stasiun (sabun, bilas, keringkan)—satu mobil tetap butuh 3 menit, tetapi setiap 1 menit ada mobil bersih yang keluar.",
+          "Memasang flip-flop di antara logika berat memperpendek jalur kritis (`ltp -noff`) sehingga frekuensi clock maksimum meningkat.",
+          "Bit `valid` yang ikut bergeser bersama data membedakan hasil komputasi asli dari isi register kosong saat pipeline baru terisi atau dikosongkan."
+        ],
+        "key_takeaway": "Pipelining menukar sedikit tambahan latensi awal demi kecepatan clock yang jauh lebih tinggi dan throughput 1 hasil per siklus."
+      },
+      "tier_id": "T3",
+      "title": "Pipeline Aritmetika Multi-Tahap & Pelacakan Sinyal Valid"
+    },
+    {
+      "dimensions": [
+        "mental_model",
+        "mechanics",
+        "judgment"
+      ],
+      "drills": [
+        {
+          "duration_minutes": 50,
+          "id": "M09-D1",
+          "instructions": "Pelajari contoh jadi `fsm_4state.sv` dengan 4 state (`IDLE`, `RUN`, `DRAIN`, `DONE`) memakai `typedef enum`. Amati di waveform bagaimana state `DRAIN` menunggu pipeline kosong sebelum `DONE` menyala.",
+          "title": "Contoh Jadi: FSM Kontrol 4-State (IDLE-RUN-DRAIN-DONE)"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D2",
+          "instructions": "Hubungkan sinyal `addr` dari FSM ke SRAM baca 1-siklus dari `M07` lalu teruskan data keluar SRAM ke input `mac_pipe3.sv` dari `M08`. Pastikan `valid_in` MAC ditunda tepat 1 siklus mengikuti latensi baca SRAM.",
+          "title": "Menyelaraskan Latensi Baca SRAM 1-Siklus dengan Pipeline MAC"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M09-D3",
+          "instructions": "Implementasikan penghitung `drain_cnt` di state `DRAIN` agar akumulator menunggu seluruh data yang masih berada di dalam 3 tahap pipeline selesai dijumlahkan. Uji untuk panjang vektor `N = 4` dan `N = 16`.",
+          "title": "Mengosongkan Pipeline (Draining) Tanpa Kehilangan Elemen Terakhir"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M09-D4",
+          "instructions": "Tambahkan sinyal `clear_acc` otomatis saat transisi `IDLE -> RUN` agar hasil vektor kedua tidak tercampur sisa akumulator vektor pertama. Uji 2 kali eksekusi beruntun.",
+          "title": "Reset Akumulator Bersih untuk Eksekusi Multi-Vektor"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M09-D5",
+          "instructions": "Perbaiki bug sengaja pada `drain_early_bug.sv` yang menyalakan `DONE` 1 siklus terlalu cepat sehingga elemen vektor terakhir tidak ikut terakumulasi. Verifikasi perbaikannya di waveform dan testbench.",
+          "title": "Bug-Fix: DONE Menyala Terlalu Cepat (Hilang Elemen Terakhir)"
+        },
+        {
+          "duration_minutes": 50,
+          "id": "M09-D6",
+          "instructions": "Jalankan `yosys ltp -noff` pada integrasi SRAM + FSM + MAC dan pastikan tidak ada jalur kombinasional panjang yang bocor dari FSM ke datapath. Verifikasi 0 warning linter.",
+          "spaced_review_of": [
+            "M07",
+            "M08"
+          ],
+          "title": "Mini-Check: Audit Timing Integrasi & Review SRAM-Pipeline"
+        }
+      ],
+      "id": "M09",
+      "is_capstone": false,
+      "mastery_gates": [
+        {
+          "criterion": "Integrasi SRAM + FSM 4-state + MAC 3-tahap menghitung dot-product yang tepat untuk 2 eksekusi beruntun (`N = 4` dan `N = 16`) dengan 0 `$error`.",
+          "id": "M09-G1"
+        },
+        {
+          "criterion": "Sinyal `done` menyala tepat 1 siklus setelah elemen terakhir selesai diakumulasi, tanpa kehilangan elemen pertama maupun terakhir.",
+          "id": "M09-G2"
+        }
+      ],
+      "mini_project": {
+        "constraints": [
+          "Wajib memakai `typedef enum` 4-state (`IDLE`, `RUN`, `DRAIN`, `DONE`).",
+          "Wajib lulus uji 2 vektor beruntun tanpa reset global di antara keduanya."
+        ],
+        "description": "Bangun subsistem kontrol `mac_ctrl_fsm.sv` yang mengoordinasikan pembacaan SRAM berlatensi 1 siklus dan pengosongan pipeline 3 tahap secara presisi.",
+        "title": "Integrasi FSM Kontrol 4-State, SRAM & Pipeline MAC"
+      },
+      "pedagogy": {
+        "cognitive_load": "berat",
+        "estimated_hours": 9,
+        "new_concepts_count": 3,
+        "scaffolding_note": "Node jembatan ini menyelesaikan bagian tersulit (sinkronisasi latensi SRAM + draining pipeline) sebelum perakitan penuh Capstone di M10.",
+        "session_minutes": 60,
+        "sessions_count": 9
+      },
+      "prerequisites": [
+        "M08",
+        "M07"
+      ],
+      "resources": [
+        {
+          "author": "David Harris & Sarah Harris",
+          "note": "Core guide for building pipelined datapaths, finite state machines, and chip-ready SystemVerilog.",
+          "title": "Digital Design and Computer Architecture: RISC-V Edition",
           "type": "book",
           "verified": true
         },
@@ -615,17 +990,17 @@
           "verified": true
         }
       ],
-      "summary": "Slice a slow multiply-accumulate path into 3 balanced pipeline stages with valid-bit tracking, compare longest-path speedups, and sustain 1 result per clock cycle.",
+      "summary": "Sinkronkan latensi baca SRAM 1-siklus dengan pipeline MAC 3-tahap menggunakan FSM kontrol 4-state (`IDLE`, `RUN`, `DRAIN`, `DONE`) dan tuntaskan bug klasik kehilangan elemen terakhir.",
       "theory": {
         "core_concepts": [
-          "3-Stage Pipeline & Balanced Delays: Place flip-flop registers between multiply and accumulate steps so every stage has roughly equal delay, letting your clock run faster ($F_{\\max}$).",
-          "Valid-Bit Tracking (`valid_in` -> `v_s1` -> `v_s2` -> `valid_out`): Pass a simple 'this data is real' flag alongside the numbers so each stage acts only on real data without a complicated controller.",
-          "Throughput vs. Latency: Pipelining adds a 3-cycle wait for the first answer (latency), while keeping the output flowing at 1 full operation per clock cycle once filled (throughput)."
+          "Analogi: State `DRAIN` seperti kasir yang menutup antrean masuk tetapi tetap melayani 3 pelanggan yang sudah berdiri di dalam jalur sampai semuanya selesai.",
+          "Karena SRAM butuh 1 siklus untuk mengeluarkan data, sinyal `valid` ke MAC harus tertunda tepat 1 siklus setelah alamat baca dikirim.",
+          "Memisahkan logika kontrol (FSM) dari jalur data (MAC) menjaga jalur kritis tetap pendek dan mempermudah debugging di waveform."
         ],
-        "key_takeaway": "Balanced pipeline registers paired with simple valid-bit tracking shrink your slowest critical path while still finishing 1 math operation every clock tick."
+        "key_takeaway": "Integrasi memori dan pipeline yang andal bergantung pada ketepatan menyelaraskan latensi baca dan siklus pengosongan (`DRAIN`)."
       },
       "tier_id": "T3",
-      "title": "Multi-Stage Pipelined Math & Valid-Signal Tracking"
+      "title": "Debugging Hazard Pipeline, Timing ltp & Integrasi FSM Kontrol"
     },
     {
       "dimensions": [
@@ -635,68 +1010,80 @@
       ],
       "drills": [
         {
-          "duration_minutes": 30,
-          "id": "M07-D1",
-          "instructions": "Set up your capstone workspace and write a clean `sram_sp.sv` (1-cycle read latency, `ADDR_W=6, DATA_W=16`) with 0 lint warnings. Wire up the top-level ports of `vec_mac_engine.sv` linking the Control FSM, dual-bank SRAMs (A & B), and 3-Stage Pipelined MAC.",
-          "spaced_review_of": [
-            "M06"
-          ],
-          "title": "Quick SRAM Refresher & Top-Level Port Map for vec_mac_engine"
+          "duration_minutes": 50,
+          "id": "M10-D1",
+          "instructions": "Pelajari diagram blok dan antarmuka port top-level `vec_mac_engine.sv` (2 bank SRAM dual-port, 1 FSM 4-state, 1 MAC 3-tahap, 1 blok rounding/saturasi). Cocokkan lebar setiap kabel antar-modul.",
+          "title": "Contoh Jadi: Arsitektur Top-Level Vector MAC Engine"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M10-D2",
+          "instructions": "Instansiasi dua bank SRAM (`sram_a`, `sram_b`) dan hubungkan jalur pengisian data (host write) serta jalur baca paralel menuju unit MAC. Pastikan 0 warning `WIDTH` dari Verilator.",
+          "title": "Merakit Dual-Bank SRAM & Jalur Pengisian Vektor"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M10-D3",
+          "instructions": "Hubungkan akumulator ber-guard-bits (cukup untuk menjumlahkan hingga 64 elemen tanpa overflow internal) ke tahap akhir rounding dan saturasi Q-format. Verifikasi tidak ada pemotongan bit prematur.",
+          "title": "Integrasi Guard Bits Akumulator & Saturasi Akhir"
+        },
+        {
+          "duration_minutes": 60,
+          "id": "M10-D4",
+          "instructions": "Jalankan testbench sistem penuh yang memuat 20 pasang vektor acak (panjang bervariasi `N = 1, 8, 32, 64`) dari Python golden model. Pastikan 100% hasil akhir bit-exact.",
+          "title": "Verifikasi Sistem Penuh 20 Vektor vs Python Golden Model"
+        },
+        {
+          "duration_minutes": 55,
+          "id": "M10-D5",
+          "instructions": "Uji dan perbaiki kasus stres: vektor panjang 64 elemen bernilai maksimum (`+MAX * +MAX`) dan vektor panjang `N = 1` secara beruntun. Pastikan saturasi dan sinyal `done` tetap presisi.",
+          "title": "Bug-Fix & Uji Stres: Saturasi Maksimum & Vektor N=1"
         },
         {
           "duration_minutes": 50,
-          "id": "M07-D2",
-          "instructions": "Implement the 3-stage datapath (SRAM read issue, Q1.15 multiply register, and 40-bit accumulator with 8 guard bits plus Q1.15 clamping) and 4-state FSM (`IDLE`, `RUN`, `DRAIN`, `DONE`) in `vec_mac_engine.sv`. Confirm 0 lint warnings and 0 inferred latches in synthesis.",
-          "title": "Build the 3-Stage Pipelined MAC & 4-State Control FSM"
-        },
-        {
-          "duration_minutes": 55,
-          "id": "M07-D3",
-          "instructions": "Write `gen_vectors.py` to generate 50 random test cases plus 5 edge cases (`N=1`, `N=64`, `0x7FFF`, `0x8000`, alternating signs). Run `tb_vec_mac.sv` to compare `mac_out` and `sat_flag` against your Python golden model until all 55/55 cases pass.",
-          "title": "Build Python Golden Script & Pass 55 Test Cases in Icarus Verilog"
-        },
-        {
-          "duration_minutes": 55,
-          "id": "M07-D4",
-          "instructions": "Dump a `.vcd` waveform from simulation and check 3 details on screen: exact `N + 3` cycle latency from `start` to `done`, zero double-accumulation during `DRAIN`, and `sat_flag` firing right on overflow. Record your final logic cell and flip-flop counts from synthesis.",
-          "title": "Inspect Waveforms in Surfer/GTKWave & Check Verilator Trace"
+          "id": "M10-D6",
+          "instructions": "Jalankan audit akhir: `verilator --lint-only -Wall`, `yosys stat`, dan `yosys ltp -noff` pada `vec_mac_engine.sv`. Simpan ringkasan metrik (jumlah sel, kedalaman logika, hasil tes) di README proyek.",
+          "spaced_review_of": [
+            "M08",
+            "M09"
+          ],
+          "title": "Mini-Check: Audit Sintesis, Linting & Dokumentasi Akhir"
         }
       ],
-      "id": "M07",
+      "id": "M10",
       "is_capstone": true,
       "mastery_gates": [
         {
-          "criterion": "Linting and synthesizing `vec_mac_engine.sv` produces 0 warnings, 0 errors, and 0 inferred latches.",
-          "id": "M07-G1"
+          "criterion": "`vec_mac_engine.sv` lolos `verilator --lint-only -Wall` dengan 0 error dan 0 warning serta terinferensi bersih di Yosys (`$mem` untuk kedua bank SRAM).",
+          "id": "M10-G1"
         },
         {
-          "criterion": "`tb_vec_mac.sv` passes 100% (55/55 test cases: 50 random + 5 edge cases) with bit-exact `mac_out` and `sat_flag` matches against the Python golden model.",
-          "id": "M07-G2"
+          "criterion": "Lulus 100% dari 20 pasang vektor uji (termasuk `N = 1`, `N = 64`, dan kasus saturasi ekstrem) secara bit-exact terhadap Python golden model dengan 0 `$error`.",
+          "id": "M10-G2"
         },
         {
-          "criterion": "The `.vcd` waveform confirms exact `N + 3` clock-cycle latency from `start` to `done` with zero bubbles and zero double-accumulation in `DRAIN`.",
-          "id": "M07-G3"
+          "criterion": "Laporan `yosys ltp -noff` dan waveform membuktikan throughput 1 elemen/siklus clock selama fase `RUN` dan sinyal `done` tepat waktu di akhir fase `DRAIN`.",
+          "id": "M10-G3"
         }
       ],
       "mini_project": {
         "constraints": [
-          "Write all RTL in chip-ready (synthesizable) SystemVerilog with zero simulation-only constructs.",
-          "Use a 40-bit accumulator (8 guard bits) and Q1.15 saturation clamping on the final output.",
-          "Split work across 4 focused sessions of <= 60 minutes each."
+          "Semua subsistem (`sram_bank_dp`, `mac_ctrl_fsm`, `mac_pipe3`, `q_round_sat`) harus terhubung bersih dalam `vec_mac_engine.sv`.",
+          "Wajib menyertakan skrip Python golden model, perintah lint, dan laporan `yosys stat`/`ltp -noff`."
         ],
-        "description": "Build and fully verify `vec_mac_engine.sv` by uniting dual-bank synchronous SRAMs, a 4-state Control FSM, and a 3-stage pipelined fixed-point MAC. Back it up with a Python golden script and waveform proof.",
-        "title": "Capstone: Pipelined Fixed-Point Vector MAC Engine"
+        "description": "Rakit dan verifikasi penuh `vec_mac_engine.sv`: akselerator dot-product fixed-point ber-pipeline 3 tahap dengan dual-bank SRAM, guard bits, saturasi, dan pembuktian bit-exact Python.",
+        "title": "Capstone Level 2: Pipelined Fixed-Point Vector MAC Engine"
       },
       "pedagogy": {
         "cognitive_load": "berat",
-        "estimated_hours": 4,
-        "new_concepts_count": 3,
-        "scaffolding_note": "Drill 1 begins with a quick SRAM refresher from M06 plus the complete top-level port map so moving into the 3-stage pipeline and FSM wiring in Drill 2 feels smooth and clear.",
+        "estimated_hours": 9,
+        "new_concepts_count": 2,
+        "scaffolding_note": "Seluruh komponen sudah dibangun dan diuji di M01-M09; fokus di M10 adalah perakitan top-level, uji stres, dan dokumentasi portofolio.",
         "session_minutes": 60,
-        "sessions_count": 4
+        "sessions_count": 9
       },
       "prerequisites": [
-        "M06"
+        "M09"
       ],
       "resources": [
         {
@@ -714,24 +1101,23 @@
           "verified": true
         },
         {
-          "note": "Official Yosys manual for synthesizing SystemVerilog RTL and inspecting cell counts with `stat`.",
-          "title": "Yosys Open Synthesis Suite Documentation",
+          "note": "Official Yosys `ltp -noff` command reference for measuring longest paths between flip-flops before and after pipelining.",
+          "title": "Yosys Command Reference: ltp (Longest Topological Path)",
           "type": "docs",
-          "url": "https://yosyshq.readthedocs.io/projects/yosys/",
+          "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd_ref.html",
           "verified": true
         }
       ],
-      "summary": "Connect dual-bank SRAMs, a 4-state Control FSM, and your 3-stage pipelined MAC into `vec_mac_engine.sv` with guard bits, clamping, and bit-exact Python proof.",
+      "summary": "Hubungkan dual-bank SRAM, FSM kontrol 4-state, dan MAC pipelined 3-tahap ke dalam `vec_mac_engine.sv` lengkap dengan guard bits, saturasi, dan pembuktian bit-exact Python.",
       "theory": {
         "core_concepts": [
-          "Pipeline Alignment & Drain Control: Match 1-cycle SRAM read latency to the MAC stages using `valid_s1`/`valid_s2` and an explicit `DRAIN` state in the FSM so no data drops or stalls.",
-          "Guard Bits & Final Saturation: Give the 40-bit accumulator (`Q9.30`) 8 extra headroom bits (guard bits) to prevent mid-sum overflow before scaling and clamping down to `Q1.15`.",
-          "Bit-Exact Golden Verification: Check your RTL output bit-for-bit against an integer-exact Python model across random streams and tricky edge cases (`0x7FFF`, `0x8000`)."
+          "Analogi: Vector MAC Engine seperti tim pabrik mini yang sinkron—dua gudang (SRAM A & B) menyuplai bahan, mandor (FSM) mengatur ritme, dan jalur perakitan 3 tahap (MAC) memproduksi hasil akhir bersih.",
+          "Guard bits pada akumulator memberi ruang ekstra sementara selama penjumlahan panjang sehingga saturasi cukup dilakukan satu kali di akhir."
         ],
-        "key_takeaway": "Connecting SRAMs, an FSM controller, and a pipelined math core comes down to keeping `valid` signals aligned across every stage and giving the accumulator enough guard bits to stay bit-exact."
+        "key_takeaway": "Menyatukan memori, kontrol FSM, dan datapath pipelined dengan bukti bit-exact Python menandai kesiapanmu membangun akselerator hardware nyata."
       },
       "tier_id": "T3",
-      "title": "Level 2 Capstone: Pipelined Fixed-Point Vector MAC Engine"
+      "title": "Capstone Level 2: Pipelined Fixed-Point Vector MAC Engine"
     }
   ]
 }

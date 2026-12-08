@@ -1,7 +1,9 @@
 {
   "slug": "chip-l1-foundations",
   "completed_drills": [],
-  "completed_gates": [],
+  "completed_gates": [
+    "M01-G1"
+  ],
   "active_node_id": "M01",
-  "updated_at": "2026-12-03T04:45:49+07:00"
+  "updated_at": "2026-12-03T15:53:20+07:00"
 }
